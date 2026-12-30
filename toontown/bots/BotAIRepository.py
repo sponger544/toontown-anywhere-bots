@@ -27,13 +27,15 @@ from direct.distributed.PyDatagram import PyDatagram
 from panda3d.direct import DCPacker
 
 from otp.distributed.OtpDoGlobals import OTP_DO_ID_TOONTOWN, OTP_ZONE_ID_DISTRICTS, OTP_ZONE_ID_MANAGEMENT, \
-    OTP_DO_ID_FRIEND_MANAGER, OTP_DO_ID_TT_FRIENDS_MANAGER
+    OTP_DO_ID_FRIEND_MANAGER, OTP_DO_ID_TOON_PRESENCE
 from toontown.bots.BotZoneView import BotZoneView, unpackEntry, unpackField
 from toontown.distributed.ToontownInternalRepository import ToontownInternalRepository
 
 PUPPET = 1001 << 32
 ACCOUNT = 1003 << 32
-GLOBALS = {OTP_DO_ID_FRIEND_MANAGER: 'FriendManager', OTP_DO_ID_TT_FRIENDS_MANAGER: 'TTFriendsManager'}
+# ToonPresence is this fork's replacement for classic-bots' TTFriendsManager (presence service:
+# avatarOnline/avatarOffline/friendshipMade), so the bot AI talks to ToonPresence instead.
+GLOBALS = {OTP_DO_ID_FRIEND_MANAGER: 'FriendManager', OTP_DO_ID_TOON_PRESENCE: 'ToonPresence'}
 ENTRY_TYPES = {STATESERVER_OBJECT_ENTER_LOCATION_WITH_REQUIRED: False,
                STATESERVER_OBJECT_ENTER_LOCATION_WITH_REQUIRED_OTHER: True,
                STATESERVER_OBJECT_ENTER_OWNER_WITH_REQUIRED: False,
@@ -52,6 +54,7 @@ class BotAIRepository(ToontownInternalRepository):
         self.unknownTypes = set()
         self.districtView = None
         self.districtId = None
+        self.districtName = ''
         self.botDirector = None
         self.botSenders = set()   # our bots' client channels: their broadcasts echo back, drop them early
         self.doView = {}          # doId -> the view holding it (a broadcast's first target is often not
@@ -114,21 +117,35 @@ class BotAIRepository(ToontownInternalRepository):
             self.__maybeDistrict(obj)
 
     def __checkDistrictField(self, view, obj, fieldName, args, sender):
-        if view is self.districtView and fieldName == 'setAvailable':
+        if view is not self.districtView:
+            return
+        if fieldName == 'setAvailable':
             self.__maybeDistrict(obj)
+        elif fieldName == 'setName':
+            self.__maybeDistrictName(obj, args)
+
+    def __maybeDistrictName(self, obj, args):
+        # ToonPresence.avatarOnline/Offline carry the district name (this fork replaced classic-bots'
+        # TTFriendsManager with it); learn it from the district's setName field
+        if obj.doId == self.districtId and args:
+            self.districtName = args[0]
+            self.notify.info('[TTBOTS] district name is %r' % args[0])
 
     def __maybeDistrict(self, obj):
         if self.districtId or obj.className != 'ToontownDistrict' or not obj.get('setAvailable', (0,))[0]:
             return
         self.districtId = obj.doId
+        name = obj.get('setName', ('?',))[0]
+        self.districtName = name
         self.notify.info('[TTBOTS] district %s (%s) is up (%.1f s after connecting)' % (
-            obj.doId, obj.get('setName', ('?',))[0], __import__("time").time() - getattr(self, "districtAsked", 0.0)))
+            obj.doId, name, __import__("time").time() - getattr(self, "districtAsked", 0.0)))
         messenger.send('botai-district-up', [obj.doId])
 
     def __districtGone(self, view, obj, deleted=False):
         if view is self.districtView and obj.doId == self.districtId:
             self.notify.warning('[TTBOTS] district %s went away' % obj.doId)
             self.districtId = None
+            self.districtName = ''
             messenger.send('botai-district-down')
 
     # ---- views -----------------------------------------------------------------

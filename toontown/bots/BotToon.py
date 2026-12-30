@@ -21,7 +21,7 @@ from direct.distributed.MsgTypes import STATESERVER_OBJECT_DELETE_RAM, STATESERV
 from direct.distributed.PyDatagram import PyDatagram
 from panda3d.core import Point3
 
-from otp.distributed.OtpDoGlobals import OTP_DO_ID_FRIEND_MANAGER, OTP_DO_ID_TT_FRIENDS_MANAGER
+from otp.distributed.OtpDoGlobals import OTP_DO_ID_FRIEND_MANAGER, OTP_DO_ID_TOON_PRESENCE
 from otp.otpbase import OTPGlobals
 from toontown.bots import space
 from toontown.toonbase import ToontownGlobals
@@ -292,8 +292,8 @@ class BotToon:
         if not self.postRemoved:
             # if this process dies, the message director deletes the toon and tells the friends UD
             self.air.addPostRemoveDelete(self.avId, self.channel)
-            self.air.addPostRemoveUpdate(OTP_DO_ID_TT_FRIENDS_MANAGER, 'TTFriendsManager', 'avatarOffline',
-                                         [self.avId])
+            self.air.addPostRemoveUpdate(OTP_DO_ID_TOON_PRESENCE, 'ToonPresence', 'avatarOffline',
+                                         [self.avId, self.air.districtName])
             self.postRemoved = True
 
     def onSeen(self, view, obj):
@@ -302,8 +302,8 @@ class BotToon:
             self.state = 'present'
             self.air.setOwner(self.avId, self.accountId + (1003 << 32))
             self.send('setParent', [ToontownGlobals.SPRender])
-            self.air.sendInternal(OTP_DO_ID_TT_FRIENDS_MANAGER, 'TTFriendsManager', 'avatarOnline',
-                                  [self.avId, self.accountId])
+            self.air.sendInternal(OTP_DO_ID_TOON_PRESENCE, 'ToonPresence', 'avatarOnline',
+                                  [self.avId, self.friendIds(), self.air.districtName, []])
             self.director.syncClock(self)
             if getattr(self.director, 'load', None) is not None:     # P10b
                 self.director.load.loginOk(self)
@@ -342,7 +342,8 @@ class BotToon:
         self.endActivity('logout')
         self.path = []
         if self.state in ('present', 'leaving', 'activating'):
-            self.air.sendInternal(OTP_DO_ID_TT_FRIENDS_MANAGER, 'TTFriendsManager', 'avatarOffline', [self.avId])
+            self.air.sendInternal(OTP_DO_ID_TOON_PRESENCE, 'ToonPresence', 'avatarOffline',
+                                  [self.avId, self.air.districtName])
             dg = PyDatagram()
             dg.addServerHeader(self.avId, self.channel, STATESERVER_OBJECT_DELETE_RAM)
             dg.addUint32(self.avId)
