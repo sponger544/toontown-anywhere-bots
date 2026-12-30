@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>TTA Mod Panel</title>
+<style>
+:root { --bg: #eef3fb; --card: #fff; --ink: #1a2a4a; --mute: #5b6a86; --line: #d3dcec; --accent: #1f4da6; --accent-ink: #fff;
+        --warn: #b4540a; --bad: #b3261e; --ok: #1d7a3a; --chip: #e3eaf7; color-scheme: light }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1522; --card: #172034; --ink: #e4eaf6; --mute: #94a2bd; --line: #2a3650;
+        --accent: #6f9cf2; --accent-ink: #0b1220; --warn: #f0a050; --bad: #ff8077; --ok: #6fd391; --chip: #22304b; color-scheme: dark } }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px;
+        padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) }
+header { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between }
+h1 { margin: 0; font-size: 1.35rem } h2 { margin: 0 0 8px; font-size: 1.05rem }
+.sub { color: var(--mute); font-size: .88rem }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0 }
+input, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100% }
+textarea { resize: vertical; min-height: 60px }
+button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+button.danger { color: var(--bad) } button.danger.solid { background: var(--bad); color: #fff; border-color: var(--bad) }
+button:disabled { opacity: .5; cursor: default }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.grow { flex: 1 1 180px; min-width: 0 }
+.err { color: var(--bad) } .ok { color: var(--ok) }
+.stats { display: flex; gap: 8px; flex-wrap: wrap }
+.stat { background: var(--chip); border-radius: 999px; padding: 3px 12px; font-size: .88rem }
+.stat b { font-variant-numeric: tabular-nums }
+table { width: 100%; border-collapse: collapse; font-size: .93rem }
+th { text-align: left; color: var(--mute); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; border-bottom: 1px solid var(--line) }
+td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+tr:last-child td { border-bottom: 0 }
+.name { font-weight: 650 } .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 0 6px; border-radius: 6px; background: var(--chip); color: var(--mute); margin-left: 4px }
+.tag.battle { color: var(--warn) } .tag.staff { color: var(--accent) }
+.acts { white-space: nowrap; text-align: right }
+.acts button { padding: 4px 9px; font-size: .85rem }
+.tablewrap { overflow-x: auto }
+.empty { color: var(--mute); padding: 6px 0 }
+.panel { border: 2px solid var(--accent); }
+.log { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--mute); max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word }
+.cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap }
+.tabs button { background: transparent; border-color: transparent } .tabs button.on { background: var(--accent); color: var(--accent-ink) }
+.badge { display: inline-block; min-width: 1.4em; padding: 0 5px; border-radius: 999px; background: var(--bad); color: #fff; font-size: .75rem; text-align: center }
+.report { display: grid; gap: 6px } .report.resolved { opacity: .65 }
+.report .top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline }
+.cat { font-weight: 700; color: var(--bad) } .toonlist { display: flex; flex-wrap: wrap; gap: 4px }
+.toonchip { background: var(--chip); border-radius: 6px; padding: 1px 7px; font-size: .85rem } .toonchip.on { outline: 2px solid var(--ok) }
+.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 650; cursor: pointer; text-align: left }
+button.toonchip { border: 0; font-weight: 500; color: var(--ink) } button.toonchip:hover { outline: 2px solid var(--accent) }
+.tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) }
+.tile { background: var(--chip); border-radius: 10px; padding: 8px 10px } .tile .k { font-size: .75rem; color: var(--mute); text-transform: uppercase; letter-spacing: .05em }
+.tile .v { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.toonhead h2 { font-size: 1.4rem; margin: 0 } .tools { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) }
+.tool { display: grid; gap: 6px; align-content: start } .tool h3 { margin: 0; font-size: .95rem }
+.tool input { width: auto; flex: 1 1 90px; min-width: 0 } select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px }
+.picker { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px }
+.picker button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; font-weight: 500 }
+.picker button.sel { background: var(--accent); color: var(--accent-ink) } .picker .sub { font-size: .78rem }
+.mute { color: var(--mute) } .liveonly[disabled] { opacity: .45 }
+.tag.bad { color: var(--bad) }
+.chatlog { max-height: 62vh; overflow: auto; display: grid; gap: 2px; align-content: start }
+.chrow { padding: 4px 8px; border-radius: 8px; border-left: 3px solid transparent; overflow-wrap: anywhere }
+.chrow.whisper { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent) }
+.chrow.hit { outline: 2px solid var(--warn) }
+.chrow .when { color: var(--mute); font-size: .78rem; font-variant-numeric: tabular-nums; margin-right: 6px }
+.chrow .link.sub { font-weight: 500; margin-left: 4px }
+.chday { text-align: center; color: var(--mute); font-size: .78rem; padding: 8px 0 2px }
+#loginCard { max-width: 400px; width: 100%; margin: 6vh auto 0; padding: 22px 20px; display: grid; gap: 14px }
+#loginCard h2 { font-size: 1.3rem; margin: 0 } #loginCard p { margin: 0 }
+#loginForm { display: grid; gap: 14px } #loginForm label { display: grid; gap: 5px; font-size: .82rem; font-weight: 650; color: var(--mute) }
+#loginForm input { padding: 11px 12px; font-size: 16px; color: var(--ink) } #loginForm input:focus { outline: 2px solid var(--accent); outline-offset: 1px }
+.pw { position: relative } .pw input { padding-right: 64px }
+.pw button { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); padding: 4px 9px; font-size: .8rem; background: transparent; border: 0; color: var(--accent) }
+button.big { padding: 11px 14px; font-size: 1rem; width: 100% }
+#lmsg:empty { display: none } #lmsg { background: color-mix(in srgb, var(--bad) 12%, transparent); border-radius: 8px; padding: 8px 10px; font-size: .9rem }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--mute) }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 2s infinite }
+.live.off i { background: var(--bad); animation: none } .live.off { color: var(--bad) }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent) } 70%, 100% { box-shadow: 0 0 0 7px transparent } }
+@media (max-width: 620px) {
+  thead { display: none } table, tbody, tr, td { display: block } tr { padding: 8px 0; border-bottom: 1px solid var(--line) }
+  td { border: 0; padding: 2px 0 } .acts { text-align: left; padding-top: 6px }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Mod Panel</h1><div class="sub">Toontown: Anywhere</div></div>
+    <div class="row" id="who" hidden><span class="live" id="live"><i></i><span id="liveTxt">Live</span></span><span class="sub" id="whoName"></span><button id="signOut">Sign out</button></div>
+  </header>
+
+  <section class="card" id="loginCard" hidden>
+    <div><h2>Sign in</h2><p class="sub">Moderators only</p></div>
+    <form id="loginForm">
+      <label>Account name<input id="lu" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required></label>
+      <label>Password<span class="pw"><input id="lp" type="password" autocomplete="current-password" enterkeyhint="go" required><button type="button" id="pwShow">Show</button></span></label>
+      <button class="primary big" type="submit" id="loginGo">Sign in</button>
+      <p id="lmsg" class="err" role="alert"></p>
+    </form>
+    <p class="sub">Only accounts marked admin can sign in. You stay signed in on this device for 30 days.</p>
+  </section>
+
+  <div id="main" hidden style="display:grid;gap:14px">
+    <nav class="tabs" id="tabs">
+      <button data-tab="online" class="on">Online</button><button data-tab="reports">Reports <span class="badge" id="repBadge" hidden></span></button>
+      <button data-tab="names">Names <span class="badge" id="nameBadge" hidden></span></button><button data-tab="chat">Chat</button><button data-tab="accounts">Accounts</button><button data-tab="push">Events</button><button data-tab="bans">Bans &amp; activity</button><button data-tab="server">Server</button>
+    </nav>
+    <div class="row">
+      <div class="stats" id="stats"></div>
+      <input class="grow" id="filter" placeholder="Search toon, account or place">
+    </div>
+
+    <section class="card panel" id="actCard" hidden>
+      <h2 id="actTitle"></h2>
+      <p class="sub" id="actInfo" style="margin:0 0 8px"></p>
+      <textarea id="actText" maxlength="250"></textarea>
+      <select id="actDur" hidden style="margin-top:8px"><option value="0">Until lifted</option><option value="1">1 hour</option><option value="24">1 day</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option></select>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="actGo"></button><button id="actCancel">Cancel</button>
+        <span id="actMsg" class="sub"></span>
+      </div>
+    </section>
+
+    <div data-pane="online" style="display:grid;gap:14px">
+      <div id="districts"></div>
+      <section class="card">
+        <h2>Message everyone</h2>
+        <textarea id="bcText" maxlength="250" placeholder="Shown to every toon online, in every district"></textarea>
+        <div class="row" style="margin-top:8px"><button class="primary" id="bcGo">Send to everyone</button><span id="bcMsg" class="sub"></span></div>
+      </section>
+    </div>
+
+    <div data-pane="reports" hidden style="display:grid;gap:14px">
+      <div class="row"><label class="sub"><input type="checkbox" id="showResolved" style="width:auto"> Show resolved</label></div>
+      <div id="reports"></div>
+    </div>
+
+    <div data-pane="push" hidden style="display:grid;gap:14px">
+      <section class="card">
+        <h2>Send a notification</h2>
+        <p class="sub" style="margin:0 0 8px" id="pushInfo">Goes to every player who turned notifications on in the game's settings.</p>
+        <div style="display:grid;gap:8px">
+          <div id="pushPresets" class="row" style="gap:6px"></div>
+          <select id="pushTopic"></select>
+          <input id="pushTitle" maxlength="60" placeholder="Title, e.g. Silly Surge starts now">
+          <textarea id="pushText" maxlength="200" placeholder="Message (200 characters)"></textarea>
+          <div class="row"><button class="primary" id="pushGo">Send to everyone</button><button id="presetSave">Save as preset</button><button class="danger" id="presetDel" hidden>Delete preset</button><span id="pushMsg" class="sub"></span></div>
+          <p class="sub" style="margin:0">Tap a preset to fill this in. Use {players} in a message for the number of toons online.</p>
+        </div>
+      </section>
+      <section class="card"><h2>Sent</h2><div id="pushHist"></div></section>
+    </div>
+
+    <div data-pane="accounts" hidden>
+      <section class="card" id="pwBox" hidden></section>
+      <section class="card"><div class="tablewrap" id="accounts"></div></section>
+    </div>
+
+    <div data-pane="toon" hidden style="display:grid;gap:14px">
+      <div class="row"><button id="toonBack">&larr; Back</button><button id="toonReload">Refresh</button><span class="sub" id="toonMsg"></span></div>
+      <div id="toonView"></div>
+    </div>
+
+    <div data-pane="names" hidden style="display:grid;gap:14px">
+      <section class="card">
+        <h2>Names waiting</h2>
+        <p class="sub" style="margin:0 0 8px" id="nameMsg">A player sees the answer the next time they are at the toon picker.</p>
+        <div id="nameList"></div>
+      </section>
+    </div>
+
+    <div data-pane="chat" hidden style="display:grid;gap:14px">
+      <section class="card">
+        <h2>Word list</h2>
+        <form id="wordForm" class="row">
+          <input class="grow" id="wordNew" maxlength="30" placeholder="Word to allow in chat" autocapitalize="off" autocomplete="off" spellcheck="false">
+          <button class="primary" type="submit">Add word</button>
+        </form>
+        <p class="sub" style="margin:8px 0 0" id="wordMsg">A word you add works for each player from their next sign-in.</p>
+        <div class="row" id="wordList" style="margin-top:8px"></div>
+      </section>
+      <section class="card">
+        <form id="chatForm" class="row">
+          <input class="grow" id="chWho" placeholder="Toon, account or toon id" autocapitalize="off" autocomplete="off" spellcheck="false">
+          <input class="grow" id="chText" placeholder="Words in the message" autocapitalize="off" autocomplete="off" spellcheck="false">
+          <select id="chKind"><option value="">Open chat and whispers</option><option value="open">Open chat only</option><option value="whisper">Whispers only</option></select>
+          <select id="chStatus"><option value="">Every message</option><option value="problem">Masked, muted or too fast</option><option value="caught">Bad words masked</option><option value="muted">Dropped: muted</option><option value="flood">Dropped: too fast</option></select>
+          <label class="sub"><input type="checkbox" id="chArch" style="width:auto"> Include older archives</label>
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <p class="sub" style="margin:8px 0 0">Every typed message from every district is in this one log, newest at the bottom. Whispers are private: looking up a toon, words or the whispers is noted in the activity log.</p>
+      </section>
+      <section class="card" id="chBanner" hidden><div class="row"><span id="chBannerTxt" class="grow"></span><button data-chatback="1">Back to results</button></div></section>
+      <section class="card">
+        <div class="row" style="margin-bottom:8px"><span class="sub grow" id="chMsg"></span><label class="sub"><input type="checkbox" id="chLive" checked style="width:auto"> Follow new messages</label></div>
+        <div class="chatlog" id="chat"></div>
+      </section>
+    </div>
+
+    <div data-pane="server" hidden style="display:grid;gap:14px">
+      <section class="card">
+        <h2>Rebuild packs</h2>
+        <p class="sub" style="margin:0 0 8px">Publishes new player files (code pack, resource packs, web page). No restart, nobody is disconnected. Server code is not updated; that needs the full update.</p>
+        <button class="primary" data-update="packs" disabled>Rebuild packs</button>
+      </section>
+      <section class="card">
+        <h2>Full server update</h2>
+        <p class="sub" style="margin:0 0 8px">The same run as 4 AM. It restarts the server and disconnects everyone for a few minutes.</p>
+        <button class="danger" data-update="full" disabled>Update and restart</button>
+      </section>
+      <section class="card"><h2>Last run</h2><p class="sub" id="upState">Checking...</p><div class="log" id="upLog"></div></section>
+    </div>
+
+    <div data-pane="bans" hidden style="display:grid;gap:14px">
+      <section class="card">
+        <h2>Bans</h2>
+        <div class="row"><input class="grow" id="banName" placeholder="Account name" autocapitalize="off"><input class="grow" id="banReason" placeholder="Reason (they see this)"></div>
+        <div class="row" style="margin-top:8px"><button class="danger" id="banGo">Ban account</button><span id="banMsg" class="sub"></span></div>
+        <div id="bans" style="margin-top:10px"></div>
+      </section>
+      <section class="card">
+        <h2>IP bans</h2>
+        <p class="sub" style="margin:0 0 8px">A banned address can't sign in or connect. Several people can share one address (a home, a school, a phone network), so use this for repeat offenders. Ban an account's addresses from the Accounts tab, or type one here.</p>
+        <div class="row"><input class="grow" id="ipAddr" placeholder="IP address" autocapitalize="off" autocomplete="off"><input class="grow" id="ipReason" placeholder="Reason"></div>
+        <div class="row" style="margin-top:8px"><button class="danger" id="ipGo">Ban IP</button><span id="ipMsg" class="sub"></span></div>
+        <div id="ipbans" style="margin-top:10px"></div>
+      </section>
+      <section class="card"><h2>Activity</h2><div class="log" id="log"></div></section>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) } catch (e) { return null } },
+                set(k, v) { for (const s of ['localStorage', 'sessionStorage']) { try { v == null ? window[s].removeItem(k) : window[s].setItem(k, v) } catch (e) {} } } };
+let token = store.get('modToken'), state = null, timer = null, act = null;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ago(t) { const s = Math.max(0, (state ? state.now : Date.now() / 1000) - t);
+  return s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.round(s / 60) + 'm' : Math.floor(s / 3600) + 'h ' + Math.round(s % 3600 / 60) + 'm' }
+async function api(path, body) {
+  const r = await fetch('api/' + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+                                         body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined });
+  let j = {}; try { j = await r.json() } catch (e) {}
+  if (r.status === 401) { signOut(); throw new Error(j.error || 'Sign in again.') }
+  if (!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ').');
+  return j;
+}
+function showLogin(msg) { $('loginCard').hidden = false; $('main').hidden = true; $('who').hidden = true; $('lmsg').textContent = msg || ''; setTimeout(() => $('lu').value ? $('lp').focus() : $('lu').focus(), 50); }
+function signOut() { token = null; store.set('modToken', null); clearInterval(timer); timer = null; showLogin(); }
+$('signOut').onclick = signOut;
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('lmsg').textContent = ''; $('loginGo').disabled = true; $('loginGo').textContent = 'Signing in...';
+  try { const j = await api('login', $('lu').value.trim().toLowerCase() + ':' + $('lp').value); token = j.token; store.set('modToken', token); $('lp').value = ''; start(); }
+  catch (err) { $('lmsg').textContent = err.message }
+  $('loginGo').disabled = false; $('loginGo').textContent = 'Sign in';
+});
+$('pwShow').onclick = () => { const on = $('lp').type === 'password'; $('lp').type = on ? 'text' : 'password'; $('pwShow').textContent = on ? 'Hide' : 'Show' };
+// live: the page asks for fresh numbers every 2 seconds while it is on screen (and straight away when you come back to it)
+let lastOk = 0, fails = 0, busy = false, slow = 0;
+function setLive() {
+  const off = fails >= 2; $('live').classList.toggle('off', off);
+  $('liveTxt').textContent = off ? 'Connection lost, retrying' : lastOk ? 'Live' : 'Connecting';
+}
+function start() {
+  $('loginCard').hidden = true; $('main').hidden = false; $('who').hidden = false; refresh(); clearInterval(timer); timer = setInterval(() => { if (!document.hidden) refresh() }, 2000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token) refresh() });
+addEventListener('online', () => { if (token) refresh() });
+addEventListener('focus', () => { if (token) refresh() });
+async function refresh() {
+  if (busy || !token) return; busy = true;
+  try { state = await api('state'); lastOk = Date.now(); fails = 0; setLive(); render() }
+  catch (e) { if (token) { fails++; setLive(); if (fails >= 2) $('stats').innerHTML = '<span class="err">' + esc(e.message) + '</span>' } busy = false; return }
+  busy = false;
+  // the other tabs and the open toon refresh every other beat (4 s), and only when nothing is half-typed, so a refresh never eats what you are doing
+  if (++slow % 2) return;
+  const typing = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.note !== undefined;
+  if (tab === 'accounts' || tab === 'names' || tab === 'server' || tab === 'push' || tab === 'chat' || (tab === 'reports' && !typing && ![...document.querySelectorAll('[data-note]')].some((i) => i.value))) refreshTab();
+  if (tab === 'toon' && toonId && toonQuiet()) loadToon(true);
+}
+// nothing in the toon's page is focused, changed, or picked: safe to redraw it with fresh numbers
+function toonQuiet() {
+  const v = $('toonView'); if (!v || act || pick) return false;
+  if (v.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return false;
+  return ![...v.querySelectorAll('input')].some((i) => i.value !== i.defaultValue);
+}
+function render() {
+  $('whoName').textContent = 'Signed in as ' + state.you;
+  $('repBadge').hidden = !state.openReports; $('repBadge').textContent = state.openReports || '';
+  $('nameBadge').hidden = !state.waitingNames; $('nameBadge').textContent = state.waitingNames || '';
+  const q = $('filter').value.trim().toLowerCase();
+  const all = state.districts.flatMap((d) => d.toons);
+  $('stats').innerHTML = '<span class="stat"><b>' + all.length + '</b> online</span>' + state.districts.map((d) =>
+    '<span class="stat">' + esc(d.district) + ' <b>' + d.toons.length + '</b>' + (d.stale ? ' <span class="err">not responding</span>' : '') + '</span>').join('') +
+    '<span class="stat"><b>' + state.accountCount + '</b> accounts</span>';
+  $('districts').innerHTML = state.districts.map((d) => {
+    const toons = d.toons.filter((t) => !q || [t.name, t.account, t.where].some((v) => String(v).toLowerCase().includes(q)))
+                         .sort((a, b) => a.name.localeCompare(b.name));
+    const rows = toons.map((t) => '<tr><td>' + toonLink(t.avId, t.name) + (t.access > 0 ? '<span class="tag staff">staff</span>' : '') +
+      (t.battle ? '<span class="tag battle">in battle</span>' : '') + '<div class="sub">' + esc(t.account || 'account unknown') + ' · id ' + t.avId + '</div></td>' +
+      '<td>' + esc(t.where) + '<div class="sub">zone ' + t.zone + '</div></td><td>' + t.hp + '/' + t.maxHp + '</td><td>' + ago(t.since) + '</td>' +
+      '<td class="acts"><button data-chat="' + t.avId + '">Chat</button> <button data-a="message" data-id="' + t.avId + '">Message</button> <button class="danger" data-a="kick" data-id="' + t.avId + '">Kick</button> ' +
+      (t.account ? '<button class="danger" data-a="ban" data-id="' + t.avId + '">Ban</button>' : '') + '</td></tr>').join('');
+    return '<section class="card" style="margin-bottom:14px"><h2>' + esc(d.district) + ' <span class="sub">' + d.toons.length + ' playing</span></h2>' +
+      (rows ? '<div class="tablewrap"><table><thead><tr><th>Toon</th><th>Where</th><th>Laff</th><th>Online</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+            : '<div class="empty">' + (q && d.toons.length ? 'No match.' : 'Nobody here.') + '</div>') + '</section>';
+  }).join('') || '<section class="card empty">No district has reported yet. The game server may be starting.</section>';
+  $('bans').innerHTML = state.banned.length ? '<table><tbody>' + state.banned.map((b) => '<tr><td><span class="name">' + esc(b.name) + '</span><div class="sub">' +
+      esc(b.reason || 'no reason given') + (b.by ? ' · by ' + esc(b.by) : '') + (b.time ? ' · ' + new Date(b.time * 1000).toLocaleString() : '') +
+      (b.until ? ' · until ' + new Date(b.until * 1000).toLocaleString() : '') + '</div></td><td class="acts"><button data-unban="' + esc(b.name) + '">Unban</button></td></tr>').join('') + '</tbody></table>' : '<div class="empty">No banned accounts.</div>';
+  $('ipbans').innerHTML = (state.ipBans || []).length ? '<table><tbody>' + state.ipBans.map((b) => '<tr><td><span class="name">' + esc(b.ip) + '</span><div class="sub">' +
+      esc(b.reason || 'no reason given') + (b.account ? ' · account ' + esc(b.account) : '') + (b.by ? ' · by ' + esc(b.by) : '') + (b.time ? ' · ' + new Date(b.time * 1000).toLocaleString() : '') +
+      '</div></td><td class="acts"><button data-unbanip="' + esc(b.ip) + '">Unban IP</button></td></tr>').join('') + '</tbody></table>' : '<div class="empty">No banned addresses.</div>';
+  $('log').textContent = state.log.join('\n') || 'Nothing yet.';
+}
+let tab = 'online', reports = null, accounts = null, pushInfo = null;
+function setTab(name) {
+  tab = name;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== name });
+  $('filter').placeholder = { online: 'Search toon, account or place', reports: 'Search toon, account or reason', accounts: 'Search account or toon', push: 'Search', bans: 'Search', toon: 'Search', chat: 'Search', server: 'Search', names: 'Search' }[name];
+  $('filter').hidden = name === 'chat' || name === 'server' || name === 'names';
+  refreshTab();
+}
+document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+async function refreshTab() {
+  try {
+    if (tab === 'reports') { reports = await api('reports'); renderReports() }
+    if (tab === 'accounts') { accounts = await api('accounts'); renderAccounts() }
+    if (tab === 'push') { pushInfo = await api('push'); renderPush() }
+    if (tab === 'server') renderUpdate(await api('update'));
+    if (tab === 'names') renderNames((await api('names')).names);
+    if (tab === 'chat') renderWords((await api('words')).words);
+    if (tab === 'chat' && (!chat || chatLiveOn())) loadChat({ quiet: !!chat });
+  } catch (e) {}
+}
+// ---- updates started from here. A script on the game's host does the work; the panel only asks and shows how it went
+function renderUpdate(u) {
+  const s = u.status, running = u.pending || (s && s.state === 'running');
+  document.querySelectorAll('[data-update]').forEach((b) => { b.disabled = !u.available || running });
+  const what = s && (s.kind === 'full' ? 'Full update' : 'Pack rebuild');
+  $('upState').textContent = !u.available ? 'Not set up on this server.' : u.pending ? 'Waiting to start...' : !s ? 'Nothing has been run from here yet.'
+    : what + ' by ' + s.by + ', ' + new Date(s.started * 1000).toLocaleString() + ': ' + ({ running: 'running...', done: 'finished', failed: 'FAILED' }[s.state] || 'no result, check the server');
+  $('upLog').textContent = s && s.log ? s.log.join('\n') : '';
+}
+document.querySelectorAll('[data-update]').forEach((b) => b.addEventListener('click', async () => {
+  const kind = b.dataset.update, n = state ? state.districts.flatMap((d) => d.toons).length : 0;
+  if (!confirm(kind === 'full' ? 'Update and RESTART the server now? ' + n + ' playing will be disconnected.' : 'Rebuild the packs now? No restart.')) return;
+  b.disabled = true;
+  try { await api('action', { action: 'update', kind }) } catch (e) { alert(e.message) }
+  refreshTab();
+}));
+const when = (t) => t ? new Date(t * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+function renderReports() {
+  if (!reports) return;
+  const q = $('filter').value.trim().toLowerCase(), all = $('showResolved').checked;
+  const list = reports.reports.filter((r) => (all || r.status !== 'resolved') &&
+    (!q || [r.targetName, r.targetAccount, r.reporterName, r.reporterAccount, r.category].some((v) => String(v || '').toLowerCase().includes(q))));
+  $('reports').innerHTML = list.map((r) => {
+    const on = r.targetOnline;
+    return '<section class="card report' + (r.status === 'resolved' ? ' resolved' : '') + '"><div class="top"><span class="cat">' + esc(r.category) + '</span>' +
+      '<span class="sub">' + when(r.time) + (r.district ? ' · ' + esc(r.district) : '') + '</span>' + (r.status === 'resolved' ? '<span class="tag">resolved by ' + esc(r.resolvedBy) + '</span>' : '') + '</div>' +
+      '<div>' + toonLink(r.target, r.targetName) + ' <span class="sub">(' + esc(r.targetAccount || 'account unknown') + ', id ' + r.target + ')</span>' +
+      (on ? ' <span class="tag staff">online: ' + esc(on[0]) + ', ' + esc(on[1]) + '</span>' : ' <span class="tag">offline</span>') + '</div>' +
+      '<div class="sub">Reported by ' + toonLink(r.reporter, r.reporterName) + ' (' + esc(r.reporterAccount || '?') + ')</div>' +
+      (r.note ? '<div class="sub">Note: ' + esc(r.note) + '</div>' : '') +
+      '<div class="row"><button data-chat="' + r.target + '">Chat</button>' + (on ? '<button data-a="message" data-id="' + r.target + '">Message</button><button class="danger" data-a="kick" data-id="' + r.target + '">Kick</button>' : '') +
+      (r.targetAccount ? '<button class="danger" data-banacct="' + esc(r.targetAccount) + '">Ban account</button>' : '') +
+      (r.status === 'resolved' ? '<button data-reopen="' + esc(r.id) + '">Reopen</button>'
+        : '<input class="grow" data-note="' + esc(r.id) + '" placeholder="Note (optional)"><button class="primary" data-resolve="' + esc(r.id) + '">Resolve</button>') + '</div></section>';
+  }).join('') || '<section class="card empty">' + (reports.reports.length ? 'No open reports.' : 'No reports yet. Players send them with the Report button on a toon\'s panel.') + '</section>';
+}
+$('showResolved').addEventListener('change', renderReports);
+
+// ---- notifications to players ---------------------------------------------------------------------------------------
+function renderPush() {
+  const p = pushInfo; if (!p) return;
+  $('pushInfo').textContent = !p.ready ? 'Push is not installed on this server yet (it arrives with the next image update).' :
+    p.subscribers + ' player' + (p.subscribers === 1 ? ' has' : 's have') + ' notifications turned on. Each player chooses which kinds they want, so a message only goes to those who picked its kind.';
+  const sel = $('pushTopic'), cur = sel.value;
+  sel.innerHTML = '<option value="">What kind of message?</option>' + p.topics.map((t) => '<option value="' + t.key + '">' + esc(t.name) + ' (' + t.count + ' subscribed)</option>').join('');
+  sel.value = cur; $('pushGo').disabled = !p.ready || p.busy;
+  $('pushPresets').innerHTML = p.presets.map((x) => '<button class="toonchip' + (x.id === presetPicked ? ' on' : '') + '" data-preset="' + esc(x.id) + '">' + esc(x.label) + '</button>').join('') || '<span class="sub">No presets yet. Fill in a message and tap Save as preset.</span>';
+  $('presetDel').hidden = !presetPicked;
+  $('pushHist').innerHTML = p.history.length ? p.history.map((h) => '<div class="report"><div class="top"><span class="name">' + esc(h.title) + '</span><span class="tag">' + esc(h.topic || '') + '</span><span class="sub">' + when(h.t) + ' · ' + esc(h.by) + '</span>' +
+    (h.done ? '<span class="tag' + (h.failed ? ' battle' : ' staff') + '">' + h.ok + ' delivered' + (h.failed ? ', ' + h.failed + ' failed' : '') + (h.gone ? ', ' + h.gone + ' no longer subscribed' : '') + '</span>' : '<span class="tag">sending to ' + h.to + '...</span>') +
+    '</div><div class="sub">' + esc(h.text) + '</div></div>').join('') : '<div class="empty">Nothing sent yet.</div>';
+}
+let presetPicked = '';
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-preset]'); if (!b || !pushInfo) return;
+  const x = pushInfo.presets.find((p) => p.id === b.dataset.preset); if (!x) return;
+  presetPicked = x.id; $('pushTopic').value = x.topic; $('pushTitle').value = x.title; $('pushText').value = x.text; $('pushMsg').textContent = ''; renderPush();
+});
+$('presetSave').onclick = async () => {
+  const topic = $('pushTopic').value, title = $('pushTitle').value.trim(), text = $('pushText').value.trim();
+  if (!topic || !title || !text) return alertMsg($('pushMsg'), 'Pick a kind and fill in the title and message first.', true);
+  try { const j = await api('push', { savePreset: { topic, title, text, label: title } }); pushInfo.presets = j.presets; presetPicked = ''; alertMsg($('pushMsg'), 'Saved as a preset.'); renderPush() }
+  catch (e) { alertMsg($('pushMsg'), e.message, true) }
+};
+$('presetDel').onclick = async () => {
+  const b = $('presetDel');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Delete preset' }, 4000); return }
+  b.dataset.sure = ''; b.textContent = 'Delete preset';
+  try { const j = await api('push', { deletePreset: presetPicked }); pushInfo.presets = j.presets; presetPicked = ''; $('pushTitle').value = $('pushText').value = ''; alertMsg($('pushMsg'), 'Deleted.'); renderPush() }
+  catch (e) { alertMsg($('pushMsg'), e.message, true) }
+};
+$('pushGo').onclick = async () => {
+  const title = $('pushTitle').value.trim(), text = $('pushText').value.trim(), b = $('pushGo');
+  const topic = $('pushTopic').value;
+  if (!topic) return alertMsg($('pushMsg'), 'Pick what kind of message this is.', true);
+  if (!title || !text) return alertMsg($('pushMsg'), 'Write a title and a message first.', true);
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to send'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Send to everyone' }, 4000); return }
+  b.dataset.sure = ''; b.textContent = 'Send to everyone'; b.disabled = true;
+  try { const j = await api('push', { topic, title, text }); $('pushTitle').value = $('pushText').value = ''; alertMsg($('pushMsg'), 'Sending to ' + j.to + ' players...'); refreshTab() }
+  catch (e) { alertMsg($('pushMsg'), e.message, true) }
+  b.disabled = false;
+};
+
+// ---- a toon's page ------------------------------------------------------------------------------------------------
+let toon = null, toonId = 0, backTo = 'online', items = null, pick = null;
+const toonLink = (avId, name) => '<button class="link" data-toon="' + avId + '">' + esc(name || 'toon ' + avId) + '</button>';
+async function openToon(avId) {
+  if (tab !== 'toon') backTo = tab;
+  toonId = +avId; toon = null; setTab('toon'); $('toonView').innerHTML = '<section class="card empty">Reading the toon from the game...</section>';
+  await loadToon();
+  if (!items) api('items').then((j) => { items = j.items; renderPicker() }).catch(() => {});
+}
+async function loadToon(quiet) {
+  if (!quiet) $('toonMsg').textContent = '';
+  const was = window.scrollY;
+  try { const t = await api('toon?avId=' + toonId); if (quiet && (tab !== 'toon' || !toonQuiet())) return; toon = t; renderToon(); if (quiet) scrollTo(0, was) }
+  catch (e) { if (!quiet) $('toonView').innerHTML = '<section class="card err">' + esc(e.message) + '</section>' }
+}
+$('toonBack').onclick = () => setTab(backTo);
+$('toonReload').onclick = () => loadToon();
+const CHEESY = ['Normal', 'Big head', 'Small head', 'Big legs', 'Small legs', 'Big toon', 'Small toon', 'Flat portrait', 'Flat profile', 'Transparent', 'No color', 'Invisible', 'Pumpkin head', 'Big white', 'Snowman'];
+function tile(k, v) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' }
+function renderToon() {
+  const t = toon, on = t.online, live = !!on;
+  const where = on ? '<span class="tag staff">online</span> ' + esc(on.district) + ' · ' + esc(on.where) + (on.battle ? ' <span class="tag battle">in battle</span>' : '')
+                   : '<span class="tag">offline</span> last in ' + esc(t.lastHood || '?');
+  const tracks = t.tracks.map((g) => '<tr><td>' + esc(g.name) + '</td><td>' + (g.has ? 'Level ' + g.level : '<span class="mute">not trained</span>') + '</td><td class="sub">' + g.exp + ' exp</td></tr>').join('');
+  const suits = t.cogSuits.map((s) => '<tr><td>' + s.dept + '</td><td>' + (s.hasSuit ? 'Level ' + s.level + ' · cog ' + s.type : '<span class="mute">no suit</span>') + '</td><td class="sub">' + s.merits + ' merits</td></tr>').join('');
+  const list = (a) => a.length ? a.map((n) => '<span class="toonchip">' + esc(n) + '</span>').join(' ') : '<span class="mute">empty</span>';
+  $('toonView').innerHTML =
+    '<section class="card toonhead"><div class="row" style="justify-content:space-between"><div><h2>' + esc(t.name) + '</h2>' +
+      '<div class="sub">' + esc([t.species, t.gender].filter(Boolean).join(', ')) + ' · id ' + t.avId + ' · account ' +
+      (t.account ? '<button class="link" data-acct="' + esc(t.account) + '">' + esc(t.account) + '</button>' : 'unknown') + (t.access > 0 ? ' <span class="tag staff">staff</span>' : '') + '</div>' +
+      '<div style="margin-top:4px">' + where + '</div></div>' +
+      '<div class="row"><button data-chat="' + t.avId + '">Chat log</button>' + (live ? '<button data-a="message" data-id="' + t.avId + '">Message</button><button class="danger" data-a="kick" data-id="' + t.avId + '">Kick</button>' : '') +
+      (t.account ? '<button class="danger" data-banacct="' + esc(t.account) + '">Ban account</button>' : '') + '</div></div></section>' +
+    '<section class="card"><div class="tiles">' + tile('Laff', t.hp + ' / ' + t.maxHp) + tile('Pocket', t.money + ' / ' + t.maxMoney) + tile('Bank', t.bank + ' / ' + t.maxBank) +
+      tile('Gag pouch', t.maxCarry) + tile('Toontasks', t.quests + ' <span class="sub">tier ' + t.questTier + '</span>') + tile('Pink slips', t.pinkSlips) +
+      tile('Fish', t.fish) + tile('Flowers', t.flowers) + tile('Emotes', t.emotes) + tile('SOS cards', t.sos) + tile('Teleports', t.teleport) +
+      tile('Cheesy', esc(CHEESY[t.cheesy] || t.cheesy)) + '</div></section>' +
+    '<section class="card"><h2>Change ' + esc(t.name) + '</h2>' + (live ? '' : '<p class="sub" style="margin:0 0 8px">Not playing: changes go straight to the saved toon. Gags and Max toon need them online.</p>') +
+      '<div class="tools">' +
+      '<div class="tool"><h3>Jellybeans</h3><div class="row"><input id="beanAmt" type="number" inputmode="numeric" placeholder="Amount (−50 to take away)"></div>' +
+        '<div class="row"><button data-edit="money" data-add="1" data-from="beanAmt">Add to pocket</button><button data-edit="money" data-from="beanAmt">Set pocket</button></div>' +
+        '<div class="row"><button data-edit="bank" data-add="1" data-from="beanAmt">Add to bank</button><button data-edit="bank" data-from="beanAmt">Set bank</button></div></div>' +
+      '<div class="tool"><h3>Laff</h3><div class="row"><input id="laffAmt" type="number" inputmode="numeric" min="15" max="137" placeholder="Max laff (15-137)" value="' + t.maxHp + '"><button data-edit="maxHp" data-from="laffAmt">Set max laff</button></div>' +
+        '<div class="row"><button data-edit="heal">Heal to full</button></div></div>' +
+      '<div class="tool"><h3>Name</h3><div class="row"><input id="newName" maxlength="30" value="' + esc(t.name) + '"><button data-edit="name" data-from="newName" data-text="1">Rename</button></div></div>' +
+      '<div class="tool"><h3>Gags</h3><div class="row"><button class="liveonly" data-edit="gags" data-value="restock"' + (live ? '' : ' disabled') + '>Restock gags</button>' +
+        '<button class="liveonly danger" data-edit="gags" data-value="empty"' + (live ? '' : ' disabled') + '>Empty gags</button></div></div>' +
+      '<div class="tool"><h3>Give an item (goes to the mailbox)</h3><div class="row"><select id="itemKind"><option value="">All types</option></select>' +
+        '<input id="itemSearch" placeholder="Search"></div>' +
+        '<div class="picker" id="picker"></div><div class="row"><button class="primary" id="giveItem" disabled>Give item</button><span class="sub" id="pickName"></span></div></div>' +
+      '<div class="tool"><h3>Extras</h3><div class="row"><button data-edit="emotes">Unlock all emotes</button><button data-edit="teleport">Teleport everywhere</button></div>' +
+        '<div class="row"><input id="slipAmt" type="number" inputmode="numeric" placeholder="Pink slips" value="' + t.pinkSlips + '"><button data-edit="pinkSlips" data-from="slipAmt">Set pink slips</button></div>' +
+        '<div class="row"><select id="cheesyPick">' + CHEESY.map((c, i) => '<option value="' + i + '">' + c + '</option>').join('') + '</select><input id="cheesyMin" type="number" value="60" style="flex:0 1 70px"><span class="sub">min</span><button data-edit="cheesy">Set</button></div>' +
+        '<div class="row"><button class="liveonly danger" data-edit="maxtoon" data-sure="1"' + (live ? '' : ' disabled') + '>Max toon</button></div></div>' +
+      '</div><p id="editMsg" class="sub" style="margin:10px 0 0"></p></section>' +
+    '<div class="cols"><section class="card"><h2>Gag tracks</h2><table><tbody>' + tracks + '</tbody></table></section>' +
+      '<section class="card"><h2>Cog suits</h2><table><tbody>' + suits + '</tbody></table></section></div>' +
+    '<div class="cols"><section class="card"><h2>Mailbox</h2>' + list(t.mailbox) + (t.onOrder.length ? '<h2 style="margin-top:10px">On order</h2>' + list(t.onOrder) : '') + '</section>' +
+      '<section class="card"><h2>Friends <span class="sub">' + t.friends.length + '</span></h2><div class="toonlist">' +
+      (t.friends.map((f) => '<button class="toonchip' + (f.online ? ' on' : '') + '" data-toon="' + f.avId + '">' + esc(f.name || 'toon ' + f.avId) + '</button>').join('') || '<span class="mute">none</span>') + '</div></section></div>';
+  pick = null; $('itemSearch').addEventListener('input', renderPicker); $('itemKind').addEventListener('change', renderPicker); $('giveItem').onclick = () => pick && edit('gift', pick.code, false, $('giveItem')); renderPicker();
+}
+function renderPicker() {
+  const box = $('picker'); if (!box) return;
+  if (!items) { box.innerHTML = '<div class="empty" style="padding:8px">Loading items...</div>'; return }
+  if (!items.length) { box.innerHTML = '<div class="empty" style="padding:8px">The item list is not ready yet (the districts write it a little after starting).</div>'; return }
+  const kinds = [...new Set(items.map((i) => i.kind))], sel = $('itemKind');
+  if (sel.options.length === 1) sel.innerHTML += kinds.map((k) => '<option>' + esc(k) + ' (' + items.filter((i) => i.kind === k).length + ')</option>').join('');
+  const kind = sel.value.replace(/ \(\d+\)$/, '');
+  const q = $('itemSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!kind && !q.length) { box.innerHTML = '<div class="empty" style="padding:8px">Pick a type or search (' + items.length + ' items).</div>'; return }
+  const found = items.filter((i) => (!kind || i.kind === kind) && q.every((w) => (i.name + ' ' + i.kind).toLowerCase().includes(w))).slice(0, 200);
+  box.innerHTML = found.map((i) => '<button data-item="' + esc(i.code) + '"' + (pick && pick.code === i.code ? ' class="sel"' : '') + '>' + esc(i.name) + ' <span class="sub">' + esc(i.kind) + '</span></button>').join('') ||
+    '<div class="empty" style="padding:8px">No item matches.</div>';
+}
+async function edit(op, value, add, btn) {
+  const msg = $('editMsg'); msg.className = 'sub'; msg.textContent = 'Working...'; if (btn) btn.disabled = true;
+  try { const j = await api('action', { action: 'edit', avId: toon.avId, name: toon.name, op, value, add });
+        await loadToon(); alertMsg($('editMsg'), (j.live ? 'Done live: ' : 'Saved: ') + j.result) }
+  catch (e) { alertMsg(msg, e.message, true); if (btn) btn.disabled = false }
+}
+function renderAccounts() {
+  if (!accounts) return;
+  const q = $('filter').value.trim().toLowerCase();
+  const list = accounts.accounts.filter((a) => !q || a.name.includes(q) || a.toons.some((t) => t.name.toLowerCase().includes(q)))
+    .sort((a, b) => (b.online - a.online) || (Date.parse(b.lastLogin) || 0) - (Date.parse(a.lastLogin) || 0) || a.name.localeCompare(b.name));
+  $('accounts').innerHTML = '<p class="sub" style="margin:0 0 8px">' + list.length + ' of ' + accounts.accounts.length + ' accounts</p><table><thead><tr><th>Account</th><th>Toons</th><th>Last played</th><th></th></tr></thead><tbody>' +
+    list.map((a) => '<tr><td><span class="name">' + esc(a.name) + '</span>' + (a.admin ? '<span class="tag staff">admin</span>' : '') + (a.banned ? '<span class="tag battle">banned</span>' : '') +
+      (a.online ? '<span class="tag staff">online</span>' : '') + '<div class="sub">' + (a.created ? 'joined ' + esc(a.created.replace(/ \d\d:\d\d:\d\d/, '')) : 'never entered the game') +
+      (a.recovery ? '' : ' · no recovery answers') + '</div>' + (a.ips && a.ips.length ? '<div class="sub">IP ' + a.ips.map(esc).join(' · ') + (a.ipBanned ? ' <span class="tag battle">IP banned</span>' : '') + '</div>' : '') +
+      (a.notes && a.notes.length ? a.notes.slice(-2).map((n) => '<div class="sub">Note: ' + esc(n.text) + ' (' + esc(n.by) + ', ' + new Date(n.time * 1000).toLocaleDateString() + ')</div>').join('') : '') + '</td>' +
+      '<td><div class="toonlist">' + (a.toons.map((t) => '<button class="toonchip' + (t.online ? ' on' : '') + '" data-toon="' + t.avId + '" title="id ' + t.avId + (t.online ? ', online in ' + esc(t.online) : '') + '">' +
+        esc(t.name) + ' · ' + t.maxHp + ' laff · ' + t.beans + ' beans</button>').join('') || '<span class="sub">no toons</span>') + '</div></td>' +
+      '<td class="sub">' + esc(a.lastLogin || '') + '</td><td class="acts">' + (a.admin ? '' : a.banned ? '<button data-unban="' + esc(a.name) + '">Unban</button>'
+        : '<button class="danger" data-banacct="' + esc(a.name) + '">Ban</button>') + (!a.admin && !a.ipBanned && a.ips && a.ips.length ? '<button class="danger" data-banip="' + esc(a.name) + '">Ban + IP</button>' : '') +
+      (a.admin ? '' : '<button data-resetpw="' + esc(a.name) + '">Reset password</button>') + '<button data-notefor="' + esc(a.name) + '">Note</button></td></tr>').join('') + '</tbody></table>';
+}
+$('filter').addEventListener('input', () => { if (tab === 'online' && state) render(); if (tab === 'reports') renderReports(); if (tab === 'accounts') renderAccounts() });
+// ---- Chat tab: the chat log the districts keep (toontown/chat/ChatFilter.py), newest at the bottom
+let chat = null, chatQ = '', chatPages = 1, chatMode = 'search', chatCtx = null;
+const CHSTATUS = { caught: ['masked', 'battle'], muted: ['muted', 'bad'], flood: ['too fast', 'bad'] };
+function chatParams() {
+  const p = new URLSearchParams(), who = $('chWho').value.trim(), text = $('chText').value.trim();
+  if (/^[0-9]{6,}$/.test(who)) p.set('avId', who); else if (who) p.set('who', who);
+  if (text) p.set('q', text);
+  for (const [k, id] of [['kind', 'chKind'], ['status', 'chStatus']]) if ($(id).value) p.set(k, $(id).value);
+  if ($('chArch').checked) p.set('archive', '1');
+  return p.toString();
+}
+const chatLiveOn = () => $('chLive').checked && chatMode === 'search' && chatPages === 1;
+async function loadChat(opts) {
+  opts = opts || {};
+  const ctx = opts.ctx;
+  if (!ctx && !opts.quiet && !opts.before) chatQ = chatParams();     // a follow-up refresh keeps the search that was made, whatever is half-typed in the boxes now
+  const p = ctx ? new URLSearchParams({ kind: 'open', since: ctx.t - 120, until: ctx.t + 120, limit: 300 }) : new URLSearchParams(chatQ);
+  if (opts.before) p.set('before', opts.before);
+  if (!opts.quiet) { $('chMsg').className = 'sub grow'; $('chMsg').textContent = 'Loading...' }
+  let j;
+  try { j = await api('chat?' + p) } catch (e) { $('chMsg').className = 'err grow'; $('chMsg').textContent = e.message; return }
+  const sig = (x) => x ? x.rows.length + ':' + x.older + ':' + (x.rows.length ? x.rows[x.rows.length - 1].t + x.rows[x.rows.length - 1].said : '') : '';
+  const same = opts.quiet && !ctx && !opts.before && sig(chat) === sig(j);
+  if (opts.before) { chatPages++; chat = { rows: j.rows.concat(chat.rows), older: j.older, note: '' } }
+  else { chatPages = 1; chatMode = ctx ? 'ctx' : 'search'; chatCtx = ctx || null; chat = j }
+  $('chMsg').className = 'sub grow'; $('chMsg').textContent = chat.rows.length + (chat.rows.length === 1 ? ' message' : ' messages') + (chat.older ? ', older ones available' : '');
+  if (!same) renderChat(opts.before ? 'keep' : opts.quiet ? 'live' : 'fresh');
+}
+function renderChat(how) {
+  const box = $('chat'), h = box.scrollHeight, top = box.scrollTop, stick = how === 'fresh' || (how === 'live' && h - top - box.clientHeight < 80);
+  let day = '';
+  const rows = chat.rows.map((r, i) => {
+    const d = new Date(r.t * 1000), dd = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    const head = dd !== day ? '<div class="chday">' + esc(dd) + '</div>' : ''; day = dd;
+    const st = CHSTATUS[r.status], hit = chatCtx && r.t === chatCtx.t && r.avId === chatCtx.avId && r.said === chatCtx.said;
+    return head + '<div class="chrow' + (r.kind === 'whisper' ? ' whisper' : '') + (hit ? ' hit' : '') + '"><span class="when">' +
+      esc(d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })) + '</span>' + toonLink(r.avId, r.name) +
+      (r.account ? ' <span class="sub">' + esc(r.account) + '</span>' : '') +
+      (r.kind === 'whisper' ? ' <span class="tag">whisper to</span> ' + toonLink(r.to, r.toName) : '') +
+      (st ? ' <span class="tag ' + st[1] + '">' + st[0] + '</span>' : '') + ' <button class="link sub" data-ctxi="' + i + '">Context</button>' +
+      '<div>' + esc(r.said) + '</div>' + (r.shown && r.shown !== r.said ? '<div class="sub">Shown as: ' + esc(r.shown) + '</div>' : '') + '</div>';
+  });
+  box.innerHTML = (chat.older ? '<div class="row" style="justify-content:center"><button data-chatolder="1">Load older messages</button></div>' : '') +
+    (rows.join('') || '<div class="empty">' + esc(chat.note || 'No messages match.') + '</div>');
+  $('chBanner').hidden = chatMode !== 'ctx';
+  if (chatCtx) $('chBannerTxt').textContent = 'Open chat from every district around ' + new Date(chatCtx.t * 1000).toLocaleTimeString() + ', two minutes either side.';
+  box.scrollTop = stick ? box.scrollHeight : top + (how === 'keep' ? box.scrollHeight - h : 0);
+}
+function renderNames(names) {
+  $('nameList').innerHTML = names.length ? '<table><tbody>' + names.map((n) => '<tr><td><span class="name">' + esc(n.name) + '</span><div class="sub">' +
+    (n.account ? 'account ' + esc(n.account) + ' · ' : '') + 'toon ' + esc(n.avId) + ' · ' + new Date(n.time * 1000).toLocaleString() + '</div></td>' +
+    '<td class="acts"><button class="primary" data-nameact="nameapprove" data-av="' + esc(n.avId) + '" data-name="' + esc(n.name) + '">Approve</button>' +
+    '<button class="danger" data-nameact="namereject" data-av="' + esc(n.avId) + '" data-name="' + esc(n.name) + '">Reject</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="empty">No names are waiting.</div>';
+}
+$('nameList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-nameact]');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    const j = await api('action', { action: b.dataset.nameact, avId: Number(b.dataset.av), name: b.dataset.name });
+    renderNames(j.names); $('nameMsg').textContent = (b.dataset.nameact === 'nameapprove' ? 'Approved ' : 'Rejected ') + b.dataset.name + '.'; refresh();
+  } catch (err) { $('nameMsg').textContent = err.message; b.disabled = false }
+});
+function renderWords(words) {
+  $('wordList').innerHTML = words.map((w) => '<button data-wordremove="' + esc(w) + '" title="Remove">' + esc(w) + ' &times;</button>').join('');
+}
+async function wordChange(action, word) {
+  try {
+    const j = await api('action', { action, word });
+    renderWords(j.words); $('wordMsg').textContent = (action === 'wordadd' ? 'Added ' : 'Removed ') + word + '. Players get the change at their next sign-in.';
+    if (action === 'wordadd') $('wordNew').value = '';
+  } catch (e) { $('wordMsg').textContent = e.message }
+}
+$('wordForm').addEventListener('submit', (e) => { e.preventDefault(); const w = $('wordNew').value.trim().toLowerCase(); if (w) wordChange('wordadd', w) });
+$('wordList').addEventListener('click', (e) => { const w = e.target.dataset.wordremove; if (w && confirm('Remove "' + w + '" from the added words?')) wordChange('wordremove', w) });
+$('chatForm').addEventListener('submit', (e) => { e.preventDefault(); loadChat() });
+function chatFor(avId) { $('chWho').value = avId; $('chText').value = ''; $('chKind').value = ''; $('chStatus').value = ''; chat = null; setTab('chat') }
+function findToonOfAccount(name) { for (const d of state.districts) for (const t of d.toons) if (t.account === name) return Object.assign({ district: d.district }, t); return {} }
+function findToon(avId) { for (const d of state.districts) for (const t of d.toons) if (t.avId == avId) return Object.assign({ district: d.district }, t); return null }
+const ACTS = {
+  message: { title: (t) => 'Message ' + t.name, go: 'Send message', ph: 'Shown to this toon only, as a message from Toontown', need: true },
+  kick: { title: (t) => 'Kick ' + t.name, go: 'Kick', ph: 'Optional: why (shown to them before they are logged out)', danger: true },
+  ban: { title: (t) => 'Ban account ' + t.account, go: 'Ban account', ph: 'Reason (shown to them). Logs out every toon on this account and blocks sign-in.', danger: true },
+  note: { title: (t) => 'Note on account ' + t.account, go: 'Save note', ph: 'Only moderators see this', need: true },
+  ipban: { title: (t) => 'Ban account ' + t.account + ' and its IP addresses', go: 'Ban account + IP', ph: 'Reason (shown to them). Also blocks every address this account signed in from, for everyone using it.', danger: true },
+};
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.toon) return openToon(b.dataset.toon);
+  if (b.dataset.chat) return chatFor(b.dataset.chat);
+  if (b.dataset.ctxi) { const r = chat.rows[+b.dataset.ctxi]; return loadChat({ ctx: { t: r.t, avId: r.avId, said: r.said } }) }
+  if (b.dataset.chatolder) return loadChat({ before: chat.older, quiet: true });
+  if (b.dataset.chatback) return loadChat();
+  if (b.dataset.acct) { $('filter').value = b.dataset.acct; return setTab('accounts') }
+  if (b.dataset.item) { pick = items.find((i) => i.code === b.dataset.item); $('giveItem').disabled = !pick; $('pickName').textContent = pick ? pick.name : ''; return renderPicker() }
+  if (b.dataset.edit) {
+    const op = b.dataset.edit; let value = b.dataset.value || null;
+    if (b.dataset.from) { const v = $(b.dataset.from).value.trim(); if (!v) return alertMsg($('editMsg'), 'Fill in the box first.', true); value = b.dataset.text ? v : +v }
+    if (op === 'cheesy') value = [+$('cheesyPick').value, +$('cheesyMin').value || 60];
+    if (b.dataset.sure && b.dataset.armed !== '1') { b.dataset.armed = '1'; const was = b.textContent; b.textContent = 'Tap again'; setTimeout(() => { b.dataset.armed = ''; b.textContent = was }, 4000); return }
+    return edit(op, value, !!b.dataset.add, b);
+  }
+  if (b.dataset.resolve || b.dataset.reopen) {
+    const id = b.dataset.resolve || b.dataset.reopen, note = document.querySelector('[data-note="' + CSS.escape(id) + '"]');
+    b.disabled = true; try { await api('action', { action: b.dataset.resolve ? 'resolve' : 'reopen', id, text: note ? note.value.trim() : '' }); refresh(); refreshTab() } catch (err) { b.disabled = false }
+    return;
+  }
+  if (b.id === 'pwCopy') { const v = $('pwVal').textContent; try { await navigator.clipboard.writeText(v); b.textContent = 'Copied' } catch (err) { const r = document.createRange(); r.selectNodeContents($('pwVal')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Press copy' } return }
+  if (b.dataset.resetpw) {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; const was = b.textContent; b.textContent = 'Tap again'; setTimeout(() => { b.dataset.armed = ''; b.textContent = was }, 4000); return }
+    b.dataset.armed = ''; b.disabled = true; const name = b.dataset.resetpw, box = $('pwBox');
+    try { const j = await api('action', { action: 'resetpw', account: name });
+      box.innerHTML = '<h2>New password for ' + esc(name) + '</h2><p class="sub" style="margin:0 0 8px">Shown once. Give it to the player privately. After signing in they can set recovery answers so they can reset it themselves next time.</p><div class="row"><code id="pwVal" style="font-size:1.4rem;user-select:all">' + esc(j.password) + '</code><button id="pwCopy">Copy</button></div>';
+      box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.textContent = 'Reset password' }
+    catch (err) { box.innerHTML = '<p class="err" style="margin:0">' + esc(err.message) + '</p>'; box.hidden = false; b.textContent = 'Reset password' }
+    b.disabled = false; return;
+  }
+  if (b.dataset.unbanip) {
+    b.disabled = true; try { await api('action', { action: 'ipunban', ip: b.dataset.unbanip }); refresh() } catch (err) { alertMsg($('ipMsg'), err.message, true); b.disabled = false }
+    return;
+  }
+  if (b.dataset.a || b.dataset.banacct || b.dataset.banip || b.dataset.notefor) {
+    const acct = b.dataset.banacct || b.dataset.banip || b.dataset.notefor;
+    const t = acct ? Object.assign({ name: acct, district: 'Account', where: 'any toon' }, findToonOfAccount(acct), { account: acct })
+                   : findToon(b.dataset.id);
+    if (!t) return;
+    const kind = b.dataset.notefor ? 'note' : b.dataset.banip ? 'ipban' : b.dataset.banacct ? 'ban' : b.dataset.a;
+    act = { kind, toon: t }; const A = ACTS[act.kind];
+    $('actTitle').textContent = A.title(t); $('actInfo').textContent = t.district + ' · ' + t.where + ' · account ' + (t.account || 'unknown');
+    $('actDur').hidden = !(kind === 'ban' || kind === 'ipban'); $('actDur').value = '0';
+    $('actText').value = ''; $('actText').placeholder = A.ph; $('actGo').textContent = A.go;
+    $('actGo').className = A.danger ? 'danger solid' : 'primary'; $('actMsg').textContent = ''; $('actCard').hidden = false;
+    $('actCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('actText').focus();
+  } else if (b.dataset.unban) {
+    b.disabled = true; try { await api('action', { action: 'unban', account: b.dataset.unban }); refresh(); refreshTab() } catch (err) { alertMsg($('banMsg'), err.message, true); b.disabled = false }
+  }
+});
+$('actCancel').onclick = () => { $('actCard').hidden = true; act = null };
+function alertMsg(el, text, bad) { el.textContent = text; el.className = bad ? 'err' : 'ok' }
+async function waitDone(id, el, label) {
+  for (let i = 0; i < 12; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    try { const j = await api('result?id=' + encodeURIComponent(id)); if (j.ok) { alertMsg(el, label + ': ' + j.result + ' (' + j.district + ')'); return } } catch (e) { return }
+  }
+  alertMsg(el, label + ": no district picked it up. The toon may have just left.", true);
+}
+$('actGo').onclick = async () => {
+  if (!act) return; const A = ACTS[act.kind], text = $('actText').value.trim(), t = act.toon;
+  if (A.need && !text) return alertMsg($('actMsg'), 'Write a message first.', true);
+  $('actGo').disabled = true;
+  try {
+    if (act.kind === 'note') { await api('action', { action: 'note', account: t.account, text }); alertMsg($('actMsg'), 'Saved.'); if (accounts) { try { accounts = await api('accounts'); renderAccounts() } catch (e) {} } }
+    else if (act.kind === 'ban' || act.kind === 'ipban') { const j = await api('action', { action: act.kind, account: t.account, text, hours: +$('actDur').value || 0 });
+      alertMsg($('actMsg'), 'Banned ' + t.account + (j.ips ? ' and ' + j.ips.length + ' address(es)' : '') + (j.ids.length ? ', logging out ' + j.ids.length + ' toon(s).' : '.')); refresh(); if (accounts) { try { accounts = await api('accounts'); renderAccounts() } catch (e) {} } }
+    else { const j = await api('action', { action: act.kind, avId: t.avId, name: t.name, text }); alertMsg($('actMsg'), 'Sent, waiting for the district...'); await waitDone(j.id, $('actMsg'), A.go); refresh(); }
+  } catch (err) { alertMsg($('actMsg'), err.message, true) }
+  $('actGo').disabled = false;
+};
+$('bcGo').onclick = async () => {
+  const text = $('bcText').value.trim(); if (!text) return alertMsg($('bcMsg'), 'Write a message first.', true);
+  if ($('bcGo').dataset.sure !== '1') { $('bcGo').dataset.sure = '1'; $('bcGo').textContent = 'Tap again to send'; setTimeout(() => { $('bcGo').dataset.sure = ''; $('bcGo').textContent = 'Send to everyone' }, 4000); return }
+  $('bcGo').dataset.sure = ''; $('bcGo').textContent = 'Send to everyone';
+  try { await api('action', { action: 'broadcast', text }); $('bcText').value = ''; alertMsg($('bcMsg'), 'Sent to everyone online.'); refresh() } catch (err) { alertMsg($('bcMsg'), err.message, true) }
+};
+$('ipGo').onclick = async () => {
+  const ip = $('ipAddr').value.trim(); if (!ip) return alertMsg($('ipMsg'), 'Enter an IP address.', true);
+  try { const j = await api('action', { action: 'ipban', ip, text: $('ipReason').value.trim() }); $('ipAddr').value = $('ipReason').value = ''; alertMsg($('ipMsg'), 'Banned ' + j.ips[0] + '.'); refresh() } catch (err) { alertMsg($('ipMsg'), err.message, true) }
+};
+$('banGo').onclick = async () => {
+  const name = $('banName').value.trim().toLowerCase(); if (!name) return alertMsg($('banMsg'), 'Enter an account name.', true);
+  try { const j = await api('action', { action: 'ban', account: name, text: $('banReason').value.trim() }); $('banName').value = $('banReason').value = '';
+        alertMsg($('banMsg'), 'Banned ' + name + (j.ids.length ? ', logging out ' + j.ids.length + ' toon(s).' : '.')); refresh() } catch (err) { alertMsg($('banMsg'), err.message, true) }
+};
+token ? start() : showLogin();
+</script>
+</body>
+</html>

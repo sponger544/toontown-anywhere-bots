@@ -1,0 +1,389 @@
+from direct.directnotify.DirectNotifyGlobal import directNotify
+from direct.distributed.ClockDelta import globalClockDelta
+from direct.distributed.DistributedObjectAI import DistributedObjectAI
+from direct.fsm import ClassicFSM, State
+from toontown.cogdominium import CogdoGameConsts
+from toontown.cogdominium.DistCogdoGameBase import DistCogdoGameBase
+from otp.ai.Barrier import Barrier
+
+class SadCallbackToken:
+    pass
+
+
+class DistCogdoGameAI(DistCogdoGameBase, DistributedObjectAI):
+    notify = directNotify.newCategory('DistCogdoGameAI')
+    EndlessCogdoGames = simbase.config.GetBool('endless-cogdo-games', 0)
+
+    def __init__(self, air, interior):
+        DistributedObjectAI.__init__(self, air)
+        self._interior = interior
+        self.loadFSM = ClassicFSM.ClassicFSM('DistCogdoGameAI.loaded', [
+            State.State('NotLoaded', self.enterNotLoaded, self.exitNotLoaded, [
+                'Loaded']),
+            State.State('Loaded', self.enterLoaded, self.exitLoaded, [
+                'NotLoaded'])], 'NotLoaded', 'NotLoaded')
+        self.loadFSM.enterInitialState()
+        self.fsm = ClassicFSM.ClassicFSM('DistCogdoGameAI', [
+            State.State('Visible', self.enterVisible, self.exitVisible, [
+                'Intro', 'Off']),
+            State.State('Intro', self.enterIntro, self.exitIntro, [
+                'Game', 'Off']),
+            State.State('Game', self.enterGame, self.exitGame, [
+                'Finish', 'Off']),
+            State.State('Finish', self.enterFinish, self.exitFinish, [
+                'Off']),
+            State.State('Off', self.enterOff, self.exitOff, [
+                'Visible'])], 'Off', 'Off')
+        self._stateTime = 0
+        self.fsm.enterInitialState()
+        self.difficultyOverride = None
+        self.exteriorZoneOverride = None
+        self._gameTimers = {}
+        self._timerPausedAt = None
+
+    def getGameState(self):
+        ts = globalClockDelta.localToNetworkTime(self._stateTime) if self._stateTime else 0
+        return [self.fsm.getCurrentState().getName(), ts]
+
+    def d_setGameState(self, state, stateTime = None):
+        if state == 'Off':
+            self._stateTime = 0
+            ts = 0
+        else:
+            self._stateTime = stateTime if stateTime is not None else globalClock.getRealTime()
+            ts = globalClockDelta.localToNetworkTime(self._stateTime)
+        if self.isGenerated() and not self.isDeleted():
+            self.sendUpdate('setGameState', [state, ts])
+
+    def setExteriorZone(self, exteriorZone):
+        self.exteriorZone = exteriorZone
+
+    def logSuspiciousEvent(self, avId, msg):
+        self.air.writeServerEvent('suspicious', avId, msg)
+
+    def generate(self):
+        DistributedObjectAI.generate(self)
+        self._sadToken2callback = {}
+        self.notify.debug('difficulty: %s, safezoneId: %s' % (self.getDifficulty(), self.getSafezoneId()))
+
+    def getInteriorId(self):
+        return self._interior.doId
+
+    def getExteriorZone(self):
+        return self.exteriorZone
+
+    def getDroneCogDNA(self):
+        return self._interior.getDroneCogDNA()
+
+    def getToonIds(self):
+        toonIds = []
+        for toonId in self._interior.getToons()[0]:
+            if toonId:
+                toonIds.append(toonId)
+
+        return toonIds
+
+    def getNumPlayers(self):
+        return len(self.getToonIds())
+
+    def requestDelete(self):
+        self.fsm.requestFinalState()
+        self.loadFSM.requestFinalState()
+        self._sadToken2callback = None
+        DistributedObjectAI.requestDelete(self)
+
+    def delete(self):
+        self._clearGameTimers()
+        self._interior = None
+        self.fsm = None
+        self.loadFSM = None
+        DistributedObjectAI.delete(self)
+
+    def makeVisible(self):
+        self.loadFSM.request('Loaded')
+        self.fsm.request('Visible')
+
+    def start(self):
+        self.fsm.request('Intro')
+
+    def markStartTime(self):
+        self._startTime = globalClock.getRealTime()
+
+    def getStartTime(self):
+        return self._startTime
+
+    def markFinishTime(self):
+        self._finishTime = globalClock.getRealTime()
+
+    def getFinishTime(self):
+        return self._finishTime
+
+    def setDifficultyOverrides(self, difficultyOverride, exteriorZoneOverride):
+        self.difficultyOverride = difficultyOverride
+        if self.difficultyOverride is not None:
+            self.difficultyOverride = CogdoGameConsts.QuantizeDifficultyOverride(difficultyOverride)
+
+        self.exteriorZoneOverride = exteriorZoneOverride
+
+    def getDifficultyOverrides(self):
+        response = [
+            self.difficultyOverride,
+            self.exteriorZoneOverride]
+        if response[0] is None:
+            response[0] = CogdoGameConsts.NoDifficultyOverride
+        else:
+            response[0] *= CogdoGameConsts.DifficultyOverrideMult
+            response[0] = int(response[0])
+        if response[1] is None:
+            response[1] = CogdoGameConsts.NoExteriorZoneOverride
+
+        return response
+
+    def getDifficulty(self):
+        if self.difficultyOverride is not None:
+            return self.difficultyOverride
+
+        if hasattr(self.air, 'cogdoGameDifficulty'):
+            return float(self.air.cogdoGameDifficulty)
+
+        return CogdoGameConsts.getDifficulty(self.getSafezoneId())
+
+    def getSafezoneId(self):
+        if self.exteriorZoneOverride is not None:
+            return self.exteriorZoneOverride
+
+        if hasattr(self.air, 'cogdoGameSafezoneId'):
+            return CogdoGameConsts.getSafezoneId(self.air.cogdoGameSafezoneId)
+
+        return CogdoGameConsts.getSafezoneId(self.exteriorZone)
+
+    def _validateSenderId(self, senderId):
+        if senderId in self.getToonIds():
+            return True
+
+        self._reportSuspiciousEvent(senderId, 'Not currently playing CogDo Game.')
+        return False
+
+    def _reportSuspiciousEvent(self, senderId, message):
+        self.logSuspiciousEvent(senderId, message)
+
+    def handleToonDisconnected(self, toonId):
+        self.notify.debug('handleToonDisconnected: %s' % toonId)
+        self.sendUpdate('setToonDisconnect', [
+            toonId])
+
+    def handleToonWentSad(self, toonId):
+        self.notify.debug('handleToonWentSad: %s' % toonId)
+        self.sendUpdate('setToonSad', [
+            toonId])
+        if self._sadToken2callback is not None:
+            callbacks = list(self._sadToken2callback.values())
+            for callback in callbacks:
+                callback(toonId)
+
+    def _registerSadCallback(self, callback):
+        token = SadCallbackToken()
+        self._sadToken2callback[token] = callback
+        return token
+
+    def _unregisterSadCallback(self, token):
+        self._sadToken2callback.pop(token)
+
+    def enterNotLoaded(self):
+        pass
+
+    def exitNotLoaded(self):
+        pass
+
+    def enterLoaded(self):
+        pass
+
+    def exitLoaded(self):
+        pass
+
+    def enterOff(self):
+        self.ignore('cogdoGameEnd')
+        self.d_setGameState('Off', 0)
+
+    def exitOff(self):
+        self._wasEnded = False
+        self.accept('cogdoGameEnd', self._handleGameEnd)
+
+    def enterVisible(self):
+        self.d_setGameState('Visible')
+        self.sendUpdate('setVisible', [])
+
+    def exitVisible(self):
+        pass
+
+    def enterIntro(self):
+        self.d_setGameState('Intro')
+        self.sendUpdate('setIntroStart', [])
+        self._sadToken = self._registerSadCallback(self._handleSadToonDuringIntro)
+        self._introDisconnectEvents = []
+        toonIds = self.getToonIds()
+        for toonId in toonIds:
+            event = 'avatarDisconnected-%d' % toonId
+            self._introDisconnectEvents.append(event)
+            self.accept(event, self._handleDisconnectDuringIntro)
+        self._introBarrier = Barrier('intro', self.uniqueName('intro'), toonIds, 1 << 20, doneFunc = self._handleIntroBarrierDone)
+        for toonId in toonIds:
+            toon = self.air.doId2do.get(toonId)
+            if toon and getattr(toon, 'isDisconnected', 0):
+                if getattr(self, '_introBarrier', None):
+                    self._introBarrier.clear(toonId)
+
+    def exitIntro(self):
+        for event in getattr(self, '_introDisconnectEvents', ()):
+            self.ignore(event)
+        self._introDisconnectEvents = []
+        if getattr(self, '_sadToken', None) is not None:
+            self._unregisterSadCallback(self._sadToken)
+            self._sadToken = None
+        if getattr(self, '_introBarrier', None) is not None:
+            self._introBarrier.cleanup()
+            self._introBarrier = None
+
+    def _handleDisconnectDuringIntro(self, toonId):
+        if getattr(self, '_introBarrier', None):
+            self._introBarrier.clear(toonId)
+
+    def _handleSadToonDuringIntro(self, toonId):
+        self._introBarrier.clear(toonId)
+
+    def setAvatarReady(self):
+        senderId = self.air.getAvatarIdFromSender()
+        if senderId not in self.getToonIds():
+            self.logSuspiciousEvent(senderId, 'CogdoGameAI.setAvatarReady: unknown avatar')
+            return
+
+        if hasattr(self, '_introBarrier') and self._introBarrier:
+            self._introBarrier.clear(senderId)
+        elif self.fsm.getCurrentState().getName() == 'Game':
+            # The returning client has just finished its intro; do not restart
+            # the server game or give it a new full-duration countdown.
+            self.sendUpdateToAvatarId(senderId, 'setGameStart', [
+                globalClockDelta.localToNetworkTime(self.getStartTime())])
+            self._sendGameTimer()
+
+    def _handleIntroBarrierDone(self, avIds):
+        self.fsm.request('Game')
+
+    def enterGame(self):
+        self.markStartTime()
+        self.d_setGameState('Game', self.getStartTime())
+        self.sendUpdate('setGameStart', [
+            globalClockDelta.localToNetworkTime(self.getStartTime())])
+
+    def exitGame(self):
+        self._clearGameTimers()
+
+    def _scheduleGameTimer(self, attr, delay, callback, name):
+        """Keep timer deadlines so disconnect grace does not consume play time."""
+        delay = max(0.0, delay)
+        self._cancelGameTimer(attr)
+        self._gameTimers[attr] = [delay, callback, name]
+        if self._timerPausedAt is None:
+            self._armGameTimer(attr)
+
+    def _armGameTimer(self, attr):
+        remaining, callback, name = self._gameTimers[attr]
+        self._gameTimers[attr][0] = globalClock.getFrameTime() + remaining
+
+        def expired():
+            self._gameTimers.pop(attr, None)
+            if hasattr(self, attr):
+                delattr(self, attr)
+            callback()
+
+        setattr(self, attr, taskMgr.doMethodLater(remaining, expired, name, []))
+
+    def _cancelGameTimer(self, attr):
+        self._gameTimers.pop(attr, None)
+        if hasattr(self, attr):
+            taskMgr.remove(getattr(self, attr))
+            delattr(self, attr)
+
+    def _clearGameTimers(self):
+        for attr in list(self._gameTimers):
+            self._cancelGameTimer(attr)
+        self._timerPausedAt = None
+
+    def updateTimerPresence(self):
+        if self.fsm.getCurrentState().getName() != 'Game':
+            return
+        toonIds = self.getToonIds()
+        # An empty interior is being torn down, rather than waiting to resume.
+        if not toonIds:
+            return
+        connected = any(toon is not None and not getattr(toon, 'isDisconnected', 0)
+                        for toon in (self.air.doId2do.get(toonId) for toonId in toonIds))
+        if not connected and self._timerPausedAt is None:
+            self._timerPausedAt = globalClock.getRealTime()
+            now = globalClock.getFrameTime()
+            for attr, timer in self._gameTimers.items():
+                timer[0] = max(0.0, timer[0] - now)
+                if hasattr(self, attr):
+                    taskMgr.remove(getattr(self, attr))
+                    delattr(self, attr)
+            self._sendGameTimer()
+        elif connected and self._timerPausedAt is not None:
+            self._startTime += globalClock.getRealTime() - self._timerPausedAt
+            self._timerPausedAt = None
+            for attr in list(self._gameTimers):
+                self._armGameTimer(attr)
+            self._sendGameTimer()
+
+    def _sendGameTimer(self):
+        # Flying has a 30-second server buffer after the player's clock expires.
+        attr = '_timeoutTimerTask' if '_timeoutTimerTask' in self._gameTimers else '_gameTimerExpiredTask'
+        timer = self._gameTimers.get(attr)
+        if timer is None:
+            return
+        remaining = timer[0]
+        if self._timerPausedAt is None:
+            remaining -= globalClock.getFrameTime()
+        remaining = max(0.0, remaining - self.GameTimerBuffer)
+        self.sendUpdate('setGameTimer', [int(self._timerPausedAt is not None), remaining,
+                                       globalClockDelta.getRealNetworkTime()])
+
+    GameTimerBuffer = 0.0
+
+    def _handleGameFinished(self, overrideEndless = False):
+        if overrideEndless or not (self.EndlessCogdoGames):
+            self.fsm.request('Finish')
+
+    def _handleGameEnd(self):
+        self._wasEnded = True
+        if self.fsm.getCurrentState().getName() == 'Off':
+            self.fsm.request('Intro')
+
+        if self.fsm.getCurrentState().getName() == 'Intro':
+            self.fsm.request('Game')
+
+        self._handleGameFinished(overrideEndless = True)
+        self.announceGameDone()
+
+    def wasEnded(self):
+        return self._wasEnded
+
+    def enterFinish(self):
+        self.markFinishTime()
+        self.d_setGameState('Finish', self.getFinishTime())
+        self.sendUpdate('setGameFinish', [
+            globalClockDelta.localToNetworkTime(self.getFinishTime())])
+
+    def exitFinish(self):
+        pass
+
+    def setScore(self, score):
+        self._interior._setGameScore(score)
+
+    def isDoorOpen(self):
+        return True
+
+    def isToonInDoor(self, toonId):
+        return True
+
+    def announceGameDone(self):
+        self._interior._gameDone()

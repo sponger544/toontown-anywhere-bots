@@ -1,0 +1,53 @@
+#!/bin/sh
+# Open Toontown, everything in one container: Astron, UberDOG, three districts, the web bridge, the sign-in service, nginx and nightly backups.
+if [ ! -d /ot/src/resources/phase_3 ]; then
+  echo "The game's resources are missing: mount your resources folder (with phase_3, phase_4 and the rest) at /ot/src/resources" >&2
+  exit 1
+fi
+mkdir -p /ot/data/phone_logs /ot/data/backups /ot/data/logs /ot/data/run /ot/data/astrondb /ot/src/astron/logs
+# first start: seed the Astron database (the Dippy account and estate, plus the bot pool's registry) onto the
+# data volume, so toons/accounts survive container rebuilds and the bot pool has somewhere to put its toons
+if [ ! -f /ot/data/astrondb/100000001.yaml ] && [ -f /ot/src/astron/databases/astrondb/100000001.yaml ]; then
+  cp -r /ot/src/astron/databases/astrondb/. /ot/data/astrondb/ 2>/dev/null
+  cp /ot/src/astron/databases/accounts.json /ot/data/accounts.json 2>/dev/null
+  cp /ot/src/astron/databases/bots.json /ot/data/bots.json 2>/dev/null
+fi
+[ -f /ot/data/users.json ] || echo '{"open_registration": true, "users": {}}' > /ot/data/users.json
+chmod 666 /ot/data/users.json
+L=/ot/data/logs
+# the services write their own log files (so they survive in the data folder); show them in `docker logs` / the Zima's Logs tab too
+for f in auth bridge discord astron ud ai1 ai2 ai3 bots client; do touch $L/$f.log; done
+echo "Open Toontown: starting. The three districts open one after another, about two and a half minutes."
+tail -n 0 -F $L/auth.log $L/bridge.log $L/discord.log $L/astron.log $L/ud.log $L/ai1.log $L/ai2.log $L/ai3.log $L/bots.log $L/client.log 2>/dev/null &
+nginx
+python -u /ot/auth_service.py > $L/auth.log 2>&1 &
+python -u /ot/wsbridge.py > $L/bridge.log 2>&1 &
+python -u /ot/discord_status.py > $L/discord.log 2>&1 &       # edits one Discord message with the number of toons playing (needs data/discord_webhook)
+# point Astron's database at the data volume so toons and accounts survive container rebuilds
+sed 's#directory: ../databases/astrondb#directory: /ot/data/astrondb#' /ot/src/astron/config/astrond-linux.yml > /ot/src/astron/config/astrond-run.yml
+cd /ot/src/astron/linux && chmod +x astrond && ./astrond --loglevel info ../config/astrond-run.yml > $L/astron.log 2>&1 &
+sleep 6
+cd /ot/src
+COMMON="--max-channels 999999 --stateserver 4002 --messagedirector-ip 127.0.0.1:7199 --eventlogger-ip 127.0.0.1:7197"
+python -u -m toontown.uberdog.UDStart --base-channel 1000000 $COMMON etc/Configrc.prc etc/live.prc > $L/ud.log 2>&1 &
+UD=$!
+sleep 25
+python -u -m toontown.ai.AIStart --base-channel 401000000 $COMMON --district-name "Toon Valley" etc/Configrc.prc etc/live.prc > $L/ai1.log 2>&1 &
+A1=$!
+sleep 15
+python -u -m toontown.ai.AIStart --base-channel 402000000 $COMMON --district-name "Giggle Grove" etc/Configrc.prc etc/live.prc > $L/ai2.log 2>&1 &
+A2=$!
+sleep 15
+python -u -m toontown.ai.AIStart --base-channel 403000000 $COMMON --district-name "Silly Meadow" etc/Configrc.prc etc/live.prc > $L/ai3.log 2>&1 &
+A3=$!
+# the bot AI logs its ~420 bot toons in through the server like players (see docker/README.md "The bots");
+# it must start after the districts are up, on the bot pool's own channel range (404000000).
+sleep 30
+python -u -m toontown.bots.BotAIStart --base-channel 404000000 $COMMON etc/Configrc.prc etc/live.prc > $L/bots.log 2>&1 &
+BOTS=$!
+# nightly backup of the toons and users, keeping 14 days
+( while true; do sleep 86400; tar czf /ot/data/backups/auto-$(date +%Y%m%d-%H%M).tgz -C /ot/data astrondb -C /ot/data users.json 2>/dev/null; ls -1t /ot/data/backups/auto-*.tgz | tail -n +15 | xargs -r rm -f; done ) &
+# if the UberDOG, a district or the bot AI dies, exit so Docker restarts everything
+while kill -0 $UD 2>/dev/null && kill -0 $A1 2>/dev/null && kill -0 $A2 2>/dev/null && kill -0 $A3 2>/dev/null && kill -0 $BOTS 2>/dev/null; do sleep 20; done
+echo "a game process died; exiting so the container restarts" >&2
+exit 1

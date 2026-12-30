@@ -1,0 +1,8738 @@
+{
+ "bot-0001": {
+  "accountId": 100000000,
+  "name": "Lucky Doodlesnout",
+  "home": 2000,
+  "seed": 1001,
+  "gender": "m",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000001,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0002": {
+  "accountId": 100000002,
+  "name": "Squeaky",
+  "home": 2000,
+  "seed": 1002,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000003,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0003": {
+  "accountId": 100000004,
+  "name": "Pedalfink",
+  "home": 2000,
+  "seed": 1003,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000005,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0004": {
+  "accountId": 100000006,
+  "name": "Little Loopy",
+  "home": 2000,
+  "seed": 1004,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000007,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0005": {
+  "accountId": 100000008,
+  "name": "Deputy Scooter",
+  "home": 2000,
+  "seed": 1005,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000009,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0006": {
+  "accountId": 100000010,
+  "name": "Deputy Olive Funnybounce",
+  "home": 2000,
+  "seed": 1006,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000011,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0007": {
+  "accountId": 100000012,
+  "name": "Loud Pedalblabber",
+  "home": 2000,
+  "seed": 1007,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000013,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0008": {
+  "accountId": 100000014,
+  "name": "Fat Zilly Nickelgrooven",
+  "home": 2000,
+  "seed": 1008,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000015,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0009": {
+  "accountId": 100000016,
+  "name": "Soupy",
+  "home": 2000,
+  "seed": 1009,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000017,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0010": {
+  "accountId": 100000018,
+  "name": "Baron Skipper",
+  "home": 2000,
+  "seed": 1010,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000019,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0011": {
+  "accountId": 100000020,
+  "name": "Marigold Gumdropscreech",
+  "home": 2000,
+  "seed": 1011,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000021,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0012": {
+  "accountId": 100000022,
+  "name": "Silly Cranky Beaniegloop",
+  "home": 2000,
+  "seed": 1012,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000023,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0013": {
+  "accountId": 100000024,
+  "name": "Cool Paddlemash",
+  "home": 2000,
+  "seed": 1013,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000025,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0014": {
+  "accountId": 100000026,
+  "name": "Fangs",
+  "home": 2000,
+  "seed": 1014,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000027,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0015": {
+  "accountId": 100000028,
+  "name": "Duke B.D.",
+  "home": 2000,
+  "seed": 1015,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000029,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0016": {
+  "accountId": 100000030,
+  "name": "Cool Zippety Smartysnooker",
+  "home": 2000,
+  "seed": 1016,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000031,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0017": {
+  "accountId": 100000032,
+  "name": "Flippenflap",
+  "home": 2000,
+  "seed": 1017,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000033,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0018": {
+  "accountId": 100000034,
+  "name": "Flip Superboing",
+  "home": 2000,
+  "seed": 1018,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000035,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0019": {
+  "accountId": 100000036,
+  "name": "Silly Jumblebocker",
+  "home": 2000,
+  "seed": 1019,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000037,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0020": {
+  "accountId": 100000038,
+  "name": "Silly Corny Paddleklunk",
+  "home": 2000,
+  "seed": 1020,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000039,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0021": {
+  "accountId": 100000040,
+  "name": "Dusty Wonderhoffer",
+  "home": 2000,
+  "seed": 1021,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000041,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0022": {
+  "accountId": 100000042,
+  "name": "Crinklepretzel",
+  "home": 2000,
+  "seed": 1022,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000043,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0023": {
+  "accountId": 100000044,
+  "name": "Cuddles",
+  "home": 2000,
+  "seed": 1023,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000045,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0024": {
+  "accountId": 100000046,
+  "name": "Good ol' MacThud",
+  "home": 2000,
+  "seed": 1024,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000047,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0025": {
+  "accountId": 100000048,
+  "name": "Crazy Frinkelboing",
+  "home": 2000,
+  "seed": 1025,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000049,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0026": {
+  "accountId": 100000050,
+  "name": "Mister Louie",
+  "home": 2000,
+  "seed": 1026,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000051,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0027": {
+  "accountId": 100000052,
+  "name": "Duke Dizzennerd",
+  "home": 2000,
+  "seed": 1027,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000053,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0028": {
+  "accountId": 100000054,
+  "name": "Zowie Boingenglop",
+  "home": 2000,
+  "seed": 1028,
+  "gender": "f",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000055,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0029": {
+  "accountId": 100000056,
+  "name": "Noisy Chirpy",
+  "home": 2000,
+  "seed": 1029,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000057,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0030": {
+  "accountId": 100000058,
+  "name": "Weird Scooter",
+  "home": 2000,
+  "seed": 1030,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000059,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0031": {
+  "accountId": 100000060,
+  "name": "Drippy Rockenfoot",
+  "home": 2000,
+  "seed": 1031,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000061,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0032": {
+  "accountId": 100000062,
+  "name": "Super Mildew Petalflip",
+  "home": 2000,
+  "seed": 1032,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000063,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0033": {
+  "accountId": 100000064,
+  "name": "Noisy Zippenzoom",
+  "home": 2000,
+  "seed": 1033,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000065,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0034": {
+  "accountId": 100000066,
+  "name": "Prince B.D.",
+  "home": 2000,
+  "seed": 1034,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000067,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0035": {
+  "accountId": 100000068,
+  "name": "Weird Bagelfish",
+  "home": 2000,
+  "seed": 1035,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000069,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0036": {
+  "accountId": 100000070,
+  "name": "Daffy Preciouston",
+  "home": 2000,
+  "seed": 1036,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000071,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0037": {
+  "accountId": 100000072,
+  "name": "Hucklepop",
+  "home": 2000,
+  "seed": 1037,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000073,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0038": {
+  "accountId": 100000074,
+  "name": "Dippy Twinkletooth",
+  "home": 2000,
+  "seed": 1038,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000075,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0039": {
+  "accountId": 100000076,
+  "name": "Fat Crunchencrash",
+  "home": 2000,
+  "seed": 1039,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000077,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0040": {
+  "accountId": 100000078,
+  "name": "Sandy Flipperteeth",
+  "home": 2000,
+  "seed": 1040,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000079,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0041": {
+  "accountId": 100000080,
+  "name": "Colonel Skids",
+  "home": 2000,
+  "seed": 1041,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000081,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0042": {
+  "accountId": 100000082,
+  "name": "Noisy Whiskerzaner",
+  "home": 2000,
+  "seed": 1042,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000083,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0043": {
+  "accountId": 100000084,
+  "name": "Loud Bananasnout",
+  "home": 2000,
+  "seed": 1043,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000085,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0044": {
+  "accountId": 100000086,
+  "name": "Monty Wittydoodle",
+  "home": 2000,
+  "seed": 1044,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000087,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0045": {
+  "accountId": 100000088,
+  "name": "Crazy Googlejinks",
+  "home": 2000,
+  "seed": 1045,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000089,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0046": {
+  "accountId": 100000090,
+  "name": "Dippy Taffy",
+  "home": 2000,
+  "seed": 1046,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000091,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0047": {
+  "accountId": 100000092,
+  "name": "Prince Stubby",
+  "home": 2000,
+  "seed": 1047,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000093,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0048": {
+  "accountId": 100000094,
+  "name": "Bongo Dinglebee",
+  "home": 2000,
+  "seed": 1048,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000095,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0049": {
+  "accountId": 100000096,
+  "name": "Winky Thundergoober",
+  "home": 2000,
+  "seed": 1049,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000097,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0050": {
+  "accountId": 100000098,
+  "name": "Queen Twinklehopper",
+  "home": 2000,
+  "seed": 1050,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000099,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0051": {
+  "accountId": 100000100,
+  "name": "Lefty",
+  "home": 2000,
+  "seed": 1051,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000101,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0052": {
+  "accountId": 100000102,
+  "name": "Deputy Bananabubble",
+  "home": 2000,
+  "seed": 1052,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000103,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0053": {
+  "accountId": 100000104,
+  "name": "Loopenpoof",
+  "home": 2000,
+  "seed": 1053,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000105,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0054": {
+  "accountId": 100000106,
+  "name": "Sir Petalpoof",
+  "home": 2000,
+  "seed": 1054,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000107,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0055": {
+  "accountId": 100000108,
+  "name": "Sheriff Zippety Hucklefuddy",
+  "home": 2000,
+  "seed": 1055,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000109,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0056": {
+  "accountId": 100000110,
+  "name": "Nuttymouth",
+  "home": 2000,
+  "seed": 1056,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000111,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0057": {
+  "accountId": 100000112,
+  "name": "Good ol' Dinky",
+  "home": 2000,
+  "seed": 1057,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000113,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0058": {
+  "accountId": 100000114,
+  "name": "Dippy Daffy Meganugget",
+  "home": 2000,
+  "seed": 1058,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000115,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0059": {
+  "accountId": 100000116,
+  "name": "Noisy Paddlepoof",
+  "home": 2000,
+  "seed": 1059,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000117,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0060": {
+  "accountId": 100000118,
+  "name": "Prince Wally Trickybocker",
+  "home": 2000,
+  "seed": 1060,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000119,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0061": {
+  "accountId": 100000120,
+  "name": "Noisy Popcorn Jeepersnooker",
+  "home": 2000,
+  "seed": 1061,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000121,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0062": {
+  "accountId": 100000122,
+  "name": "Sir Biscuit",
+  "home": 2000,
+  "seed": 1062,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000123,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0063": {
+  "accountId": 100000124,
+  "name": "King Beanbee",
+  "home": 2000,
+  "seed": 1063,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000125,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0064": {
+  "accountId": 100000126,
+  "name": "Duke Bizzy Bumblesnout",
+  "home": 2000,
+  "seed": 1064,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000127,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0065": {
+  "accountId": 100000128,
+  "name": "Whiskersnooker",
+  "home": 2000,
+  "seed": 1065,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000129,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0066": {
+  "accountId": 100000130,
+  "name": "Wackytooth",
+  "home": 2000,
+  "seed": 1066,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000131,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0067": {
+  "accountId": 100000132,
+  "name": "Fat Huey",
+  "home": 2000,
+  "seed": 1067,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000133,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0068": {
+  "accountId": 100000134,
+  "name": "Ladybug",
+  "home": 2000,
+  "seed": 1068,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000135,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0069": {
+  "accountId": 100000136,
+  "name": "Dippy Cheezygoose",
+  "home": 2000,
+  "seed": 1069,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000137,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0070": {
+  "accountId": 100000138,
+  "name": "Weird Peaches",
+  "home": 2000,
+  "seed": 1070,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000139,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0071": {
+  "accountId": 100000140,
+  "name": "Silly Lollipop Spacklegargle",
+  "home": 2000,
+  "seed": 1071,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000141,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0072": {
+  "accountId": 100000142,
+  "name": "Fat Loony",
+  "home": 2000,
+  "seed": 1072,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000143,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0073": {
+  "accountId": 100000144,
+  "name": "Comet",
+  "home": 2000,
+  "seed": 1073,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000145,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0074": {
+  "accountId": 100000146,
+  "name": "Prof. Cuckoo",
+  "home": 2000,
+  "seed": 1074,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000147,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0075": {
+  "accountId": 100000148,
+  "name": "Tubby Dizzybounce",
+  "home": 2000,
+  "seed": 1075,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000149,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0076": {
+  "accountId": 100000150,
+  "name": "Rosie McSocks",
+  "home": 2000,
+  "seed": 1076,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000151,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0077": {
+  "accountId": 100000152,
+  "name": "Prof. Poodleglop",
+  "home": 2000,
+  "seed": 1077,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000153,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0078": {
+  "accountId": 100000154,
+  "name": "Crunchycrump",
+  "home": 2000,
+  "seed": 1078,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000155,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0079": {
+  "accountId": 100000156,
+  "name": "Captain Crumblefish",
+  "home": 2000,
+  "seed": 1079,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000157,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0080": {
+  "accountId": 100000158,
+  "name": "Doctor Bumpy Toppenflinger",
+  "home": 2000,
+  "seed": 1080,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000159,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0081": {
+  "accountId": 100000160,
+  "name": "Prof. Nickelzapper",
+  "home": 2000,
+  "seed": 1081,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000161,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0082": {
+  "accountId": 100000162,
+  "name": "Cool Bumberflapper",
+  "home": 2000,
+  "seed": 1082,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000163,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0083": {
+  "accountId": 100000164,
+  "name": "Dippy Twinkletwist",
+  "home": 2000,
+  "seed": 1083,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000165,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0084": {
+  "accountId": 100000166,
+  "name": "Ricky",
+  "home": 2000,
+  "seed": 1084,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000167,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0085": {
+  "accountId": 100000168,
+  "name": "Sparkleberry",
+  "home": 2000,
+  "seed": 1085,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000169,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0086": {
+  "accountId": 100000170,
+  "name": "Winky",
+  "home": 2000,
+  "seed": 1086,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000171,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0087": {
+  "accountId": 100000172,
+  "name": "Cool Beaniezoom",
+  "home": 2000,
+  "seed": 1087,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000173,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0088": {
+  "accountId": 100000174,
+  "name": "Penny Pumpkintooth",
+  "home": 2000,
+  "seed": 1088,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000175,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0089": {
+  "accountId": 100000176,
+  "name": "Kookymash",
+  "home": 2000,
+  "seed": 1089,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000177,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0090": {
+  "accountId": 100000178,
+  "name": "Colonel Twiddleknees",
+  "home": 2000,
+  "seed": 1090,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000179,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0091": {
+  "accountId": 100000180,
+  "name": "Twinkledoodle",
+  "home": 2000,
+  "seed": 1091,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000181,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0092": {
+  "accountId": 100000182,
+  "name": "Cool Hulawhip",
+  "home": 2000,
+  "seed": 1092,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000183,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0093": {
+  "accountId": 100000184,
+  "name": "Noisy Flappy Crunchenpop",
+  "home": 2000,
+  "seed": 1093,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000185,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0094": {
+  "accountId": 100000186,
+  "name": "C.J.",
+  "home": 2000,
+  "seed": 1094,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000187,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0095": {
+  "accountId": 100000188,
+  "name": "Loopy Hulateeth",
+  "home": 2000,
+  "seed": 1095,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000189,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0096": {
+  "accountId": 100000190,
+  "name": "Loopy Sandy Rockenboom",
+  "home": 2000,
+  "seed": 1096,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000191,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0097": {
+  "accountId": 100000192,
+  "name": "Skipper Crunchentoes",
+  "home": 2000,
+  "seed": 1097,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000193,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0098": {
+  "accountId": 100000194,
+  "name": "Corky Crunchybocker",
+  "home": 2000,
+  "seed": 1098,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000195,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0099": {
+  "accountId": 100000196,
+  "name": "Wacky Dynoteeth",
+  "home": 2000,
+  "seed": 1099,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000197,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0100": {
+  "accountId": 100000198,
+  "name": "Dippy Bananastink",
+  "home": 2000,
+  "seed": 1100,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000199,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0101": {
+  "accountId": 100000200,
+  "name": "Deputy Rainbow Wittybump",
+  "home": 2000,
+  "seed": 1101,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000201,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0102": {
+  "accountId": 100000202,
+  "name": "Meganose",
+  "home": 2000,
+  "seed": 1102,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000203,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0103": {
+  "accountId": 100000204,
+  "name": "Jumblebubble",
+  "home": 2000,
+  "seed": 1103,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000205,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0104": {
+  "accountId": 100000206,
+  "name": "Fumblesnout",
+  "home": 2000,
+  "seed": 1104,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000207,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0105": {
+  "accountId": 100000208,
+  "name": "Gigglestink",
+  "home": 2000,
+  "seed": 1105,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000209,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0106": {
+  "accountId": 100000210,
+  "name": "Dandyfussen",
+  "home": 2000,
+  "seed": 1106,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000211,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0107": {
+  "accountId": 100000212,
+  "name": "Skip",
+  "home": 2000,
+  "seed": 1107,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000213,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0108": {
+  "accountId": 100000214,
+  "name": "Deputy Lollipop",
+  "home": 2000,
+  "seed": 1108,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000215,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0109": {
+  "accountId": 100000216,
+  "name": "Nutmeg",
+  "home": 2000,
+  "seed": 1109,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000217,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0110": {
+  "accountId": 100000218,
+  "name": "Slappy",
+  "home": 2000,
+  "seed": 1110,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000219,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0111": {
+  "accountId": 100000220,
+  "name": "Crazy Fiddleberry",
+  "home": 2000,
+  "seed": 1111,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000221,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0112": {
+  "accountId": 100000222,
+  "name": "Sheriff Peanut Picklephew",
+  "home": 2000,
+  "seed": 1112,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000223,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0113": {
+  "accountId": 100000224,
+  "name": "Butch Preciouscrunch",
+  "home": 2000,
+  "seed": 1113,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000225,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0114": {
+  "accountId": 100000226,
+  "name": "Pickleflapper",
+  "home": 2000,
+  "seed": 1114,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000227,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0115": {
+  "accountId": 100000228,
+  "name": "Octobubble",
+  "home": 2000,
+  "seed": 1115,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000229,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0116": {
+  "accountId": 100000230,
+  "name": "Princess Paddleglop",
+  "home": 2000,
+  "seed": 1116,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000231,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0117": {
+  "accountId": 100000232,
+  "name": "Granny Bonnie Superboom",
+  "home": 2000,
+  "seed": 1117,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000233,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0118": {
+  "accountId": 100000234,
+  "name": "Dippy C.W.",
+  "home": 2000,
+  "seed": 1118,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000235,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0119": {
+  "accountId": 100000236,
+  "name": "Whiskertwist",
+  "home": 2000,
+  "seed": 1119,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000237,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0120": {
+  "accountId": 100000238,
+  "name": "Cranky",
+  "home": 2000,
+  "seed": 1120,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000239,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0121": {
+  "accountId": 100000240,
+  "name": "Master Whiskers",
+  "home": 2000,
+  "seed": 1121,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000241,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0122": {
+  "accountId": 100000242,
+  "name": "Fiddlebubble",
+  "home": 2000,
+  "seed": 1122,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000243,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0123": {
+  "accountId": 100000244,
+  "name": "Noisy Fluffy Zooblecrash",
+  "home": 2000,
+  "seed": 1123,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000245,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0124": {
+  "accountId": 100000246,
+  "name": "Good ol' Lemonnerd",
+  "home": 2000,
+  "seed": 1124,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000247,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0125": {
+  "accountId": 100000248,
+  "name": "Doctor Banjo Bananaglop",
+  "home": 2000,
+  "seed": 1125,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000249,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0126": {
+  "accountId": 100000250,
+  "name": "Sheriff Smartyknees",
+  "home": 2000,
+  "seed": 1126,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000251,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0127": {
+  "accountId": 100000252,
+  "name": "Princess Corny",
+  "home": 2000,
+  "seed": 1127,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000253,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0128": {
+  "accountId": 100000254,
+  "name": "Bizzy",
+  "home": 2000,
+  "seed": 1128,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000255,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0129": {
+  "accountId": 100000256,
+  "name": "Captain Bumpenswirl",
+  "home": 2000,
+  "seed": 1129,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000257,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0130": {
+  "accountId": 100000258,
+  "name": "Bubbles",
+  "home": 2000,
+  "seed": 1130,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000259,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0131": {
+  "accountId": 100000260,
+  "name": "Captain Clarence",
+  "home": 2000,
+  "seed": 1131,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000261,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0132": {
+  "accountId": 100000262,
+  "name": "Duke Winky Sparklegloop",
+  "home": 2000,
+  "seed": 1132,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000263,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0133": {
+  "accountId": 100000264,
+  "name": "Lady Flip",
+  "home": 2000,
+  "seed": 1133,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000265,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0134": {
+  "accountId": 100000266,
+  "name": "Little Jellyroll Picklepretzel",
+  "home": 2000,
+  "seed": 1134,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000267,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0135": {
+  "accountId": 100000268,
+  "name": "Aunt Mildew Whistlefidget",
+  "home": 2000,
+  "seed": 1135,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000269,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0136": {
+  "accountId": 100000270,
+  "name": "Prof. Paddlesnout",
+  "home": 2000,
+  "seed": 1136,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000271,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0137": {
+  "accountId": 100000272,
+  "name": "Sniffy",
+  "home": 2000,
+  "seed": 1137,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000273,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0138": {
+  "accountId": 100000274,
+  "name": "Ziggy",
+  "home": 2000,
+  "seed": 1138,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000275,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0139": {
+  "accountId": 100000276,
+  "name": "Fat Lloyd Doggensnooker",
+  "home": 2000,
+  "seed": 1139,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000277,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0140": {
+  "accountId": 100000278,
+  "name": "Captain Wrinklezoom",
+  "home": 2000,
+  "seed": 1140,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000279,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0141": {
+  "accountId": 100000280,
+  "name": "Banjo Frinkelmush",
+  "home": 2000,
+  "seed": 1141,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000281,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0142": {
+  "accountId": 100000282,
+  "name": "Slumpy",
+  "home": 2000,
+  "seed": 1142,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000283,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0143": {
+  "accountId": 100000284,
+  "name": "Twinklefussen",
+  "home": 2000,
+  "seed": 1143,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000285,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0144": {
+  "accountId": 100000286,
+  "name": "Tricky",
+  "home": 2000,
+  "seed": 1144,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000287,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0145": {
+  "accountId": 100000288,
+  "name": "Wilbur",
+  "home": 2000,
+  "seed": 1145,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000289,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0146": {
+  "accountId": 100000290,
+  "name": "Loud Ziggy",
+  "home": 2000,
+  "seed": 1146,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000291,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0147": {
+  "accountId": 100000292,
+  "name": "Lucky Robobubble",
+  "home": 2000,
+  "seed": 1147,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000293,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0148": {
+  "accountId": 100000294,
+  "name": "Ugly Snappy Bananahopper",
+  "home": 2000,
+  "seed": 1148,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000295,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0149": {
+  "accountId": 100000296,
+  "name": "Z.Z.",
+  "home": 2000,
+  "seed": 1149,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000297,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0150": {
+  "accountId": 100000298,
+  "name": "Skinny Lancelot Bumpendoodle",
+  "home": 2000,
+  "seed": 1150,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000299,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0151": {
+  "accountId": 100000300,
+  "name": "Weird Stripey Lemonbee",
+  "home": 2000,
+  "seed": 1151,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000301,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0152": {
+  "accountId": 100000302,
+  "name": "Silly Dynoquack",
+  "home": 2000,
+  "seed": 1152,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000303,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0153": {
+  "accountId": 100000304,
+  "name": "Skippy",
+  "home": 2000,
+  "seed": 1153,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000305,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0154": {
+  "accountId": 100000306,
+  "name": "King Chester Sparkleflap",
+  "home": 2000,
+  "seed": 1154,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000307,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0155": {
+  "accountId": 100000308,
+  "name": "Barney Hucklemuddle",
+  "home": 2000,
+  "seed": 1155,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000309,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0156": {
+  "accountId": 100000310,
+  "name": "Duke Featherton",
+  "home": 2000,
+  "seed": 1156,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000311,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0157": {
+  "accountId": 100000312,
+  "name": "Good ol' Fuzzygrooven",
+  "home": 2000,
+  "seed": 1157,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000313,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0158": {
+  "accountId": 100000314,
+  "name": "Ugly Smartypounce",
+  "home": 2000,
+  "seed": 1158,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000315,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0159": {
+  "accountId": 100000316,
+  "name": "Cranky Trickysnooker",
+  "home": 2000,
+  "seed": 1159,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000317,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0160": {
+  "accountId": 100000318,
+  "name": "Featherscreech",
+  "home": 2000,
+  "seed": 1160,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000319,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0161": {
+  "accountId": 100000320,
+  "name": "Silly Valentine Gumdropcorn",
+  "home": 2000,
+  "seed": 1161,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000321,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0162": {
+  "accountId": 100000322,
+  "name": "Noisy Cranky Boingenfussen",
+  "home": 2000,
+  "seed": 1162,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000323,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0163": {
+  "accountId": 100000324,
+  "name": "Jumblescooter",
+  "home": 2000,
+  "seed": 1163,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000325,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0164": {
+  "accountId": 100000326,
+  "name": "Master Coconut",
+  "home": 2000,
+  "seed": 1164,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000327,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0165": {
+  "accountId": 100000328,
+  "name": "Colonel Hucklebounce",
+  "home": 2000,
+  "seed": 1165,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000329,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0166": {
+  "accountId": 100000330,
+  "name": "Funnynose",
+  "home": 2000,
+  "seed": 1166,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000331,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0167": {
+  "accountId": 100000332,
+  "name": "Little Huey Crumblemush",
+  "home": 2000,
+  "seed": 1167,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000333,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0168": {
+  "accountId": 100000334,
+  "name": "Silly Bumpenmarble",
+  "home": 2000,
+  "seed": 1168,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000335,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0169": {
+  "accountId": 100000336,
+  "name": "Colonel Goopy Boingentoon",
+  "home": 2000,
+  "seed": 1169,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000337,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0170": {
+  "accountId": 100000338,
+  "name": "Ugly Harvey McMouth",
+  "home": 2000,
+  "seed": 1170,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000339,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0171": {
+  "accountId": 100000340,
+  "name": "Dippy Dynowoof",
+  "home": 2000,
+  "seed": 1171,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000341,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0172": {
+  "accountId": 100000342,
+  "name": "Silly Flappy Pedalton",
+  "home": 2000,
+  "seed": 1172,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000343,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0173": {
+  "accountId": 100000344,
+  "name": "Funnyswirl",
+  "home": 2000,
+  "seed": 1173,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000345,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0174": {
+  "accountId": 100000346,
+  "name": "Prince Duke Nickelgrooven",
+  "home": 2000,
+  "seed": 1174,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000347,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0175": {
+  "accountId": 100000348,
+  "name": "Penny Wildfink",
+  "home": 2000,
+  "seed": 1175,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000349,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0176": {
+  "accountId": 100000350,
+  "name": "Bonkers Superdoodle",
+  "home": 2000,
+  "seed": 1176,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000351,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0177": {
+  "accountId": 100000352,
+  "name": "Jeeperwhatsit",
+  "home": 2000,
+  "seed": 1177,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000353,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0178": {
+  "accountId": 100000354,
+  "name": "Princess Bonkers Beanieknees",
+  "home": 2000,
+  "seed": 1178,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000355,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0179": {
+  "accountId": 100000356,
+  "name": "MacBrains",
+  "home": 2000,
+  "seed": 1179,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000357,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0180": {
+  "accountId": 100000358,
+  "name": "Beanpop",
+  "home": 2000,
+  "seed": 1180,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000359,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0181": {
+  "accountId": 100000360,
+  "name": "Bizzenwhatsit",
+  "home": 2000,
+  "seed": 1181,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000361,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0182": {
+  "accountId": 100000362,
+  "name": "Frizzy",
+  "home": 2000,
+  "seed": 1182,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000363,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0183": {
+  "accountId": 100000364,
+  "name": "Corny Bumberbump",
+  "home": 2000,
+  "seed": 1183,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000365,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0184": {
+  "accountId": 100000366,
+  "name": "Kookyswirl",
+  "home": 2000,
+  "seed": 1184,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000367,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0185": {
+  "accountId": 100000368,
+  "name": "Skids",
+  "home": 2000,
+  "seed": 1185,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000369,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0186": {
+  "accountId": 100000370,
+  "name": "Super Lefty Fiddlegargle",
+  "home": 2000,
+  "seed": 1186,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000371,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0187": {
+  "accountId": 100000372,
+  "name": "Gumdropcrunch",
+  "home": 2000,
+  "seed": 1187,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000373,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0188": {
+  "accountId": 100000374,
+  "name": "Frinkelgadget",
+  "home": 2000,
+  "seed": 1188,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000375,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0189": {
+  "accountId": 100000376,
+  "name": "Star Robopocket",
+  "home": 2000,
+  "seed": 1189,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000377,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0190": {
+  "accountId": 100000378,
+  "name": "Miss Dizzenstink",
+  "home": 2000,
+  "seed": 1190,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000379,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0191": {
+  "accountId": 100000380,
+  "name": "Lollipop Gumdropnugget",
+  "home": 2000,
+  "seed": 1191,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000381,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0192": {
+  "accountId": 100000382,
+  "name": "Dippy Cranky Zippendoodle",
+  "home": 2000,
+  "seed": 1192,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000383,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0193": {
+  "accountId": 100000384,
+  "name": "Nutty",
+  "home": 2000,
+  "seed": 1193,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000385,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0194": {
+  "accountId": 100000386,
+  "name": "Fleabag Supersocks",
+  "home": 2000,
+  "seed": 1194,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000387,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0195": {
+  "accountId": 100000388,
+  "name": "Queen Octomonkey",
+  "home": 2000,
+  "seed": 1195,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000389,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0196": {
+  "accountId": 100000390,
+  "name": "Sir Smartydorf",
+  "home": 2000,
+  "seed": 1196,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000391,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0197": {
+  "accountId": 100000392,
+  "name": "Thunderboom",
+  "home": 2000,
+  "seed": 1197,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000393,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0198": {
+  "accountId": 100000394,
+  "name": "Little Sally Frinkelscreech",
+  "home": 2000,
+  "seed": 1198,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000395,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0199": {
+  "accountId": 100000396,
+  "name": "Whiskercrunch",
+  "home": 2000,
+  "seed": 1199,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000397,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0200": {
+  "accountId": 100000398,
+  "name": "Cool Snuffy Blubbersprinkles",
+  "home": 2000,
+  "seed": 1200,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000399,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0201": {
+  "accountId": 100000400,
+  "name": "Sir Flippergloop",
+  "home": 2000,
+  "seed": 1201,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000401,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0202": {
+  "accountId": 100000402,
+  "name": "Slippy Blubberknees",
+  "home": 2000,
+  "seed": 1202,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000403,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0203": {
+  "accountId": 100000404,
+  "name": "Bumblethud",
+  "home": 2000,
+  "seed": 1203,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000405,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0204": {
+  "accountId": 100000406,
+  "name": "Super Crunchentoes",
+  "home": 2000,
+  "seed": 1204,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000407,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0205": {
+  "accountId": 100000408,
+  "name": "Robin Glitterteeth",
+  "home": 2000,
+  "seed": 1205,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000409,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0206": {
+  "accountId": 100000410,
+  "name": "Kippy",
+  "home": 2000,
+  "seed": 1206,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000411,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0207": {
+  "accountId": 100000412,
+  "name": "Mister Beppo Loopenmuffin",
+  "home": 2000,
+  "seed": 1207,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000413,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0208": {
+  "accountId": 100000414,
+  "name": "Loopenzapper",
+  "home": 2000,
+  "seed": 1208,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000415,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0209": {
+  "accountId": 100000416,
+  "name": "Ugly Beaniemouth",
+  "home": 2000,
+  "seed": 1209,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000417,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0210": {
+  "accountId": 100000418,
+  "name": "Super Rhubarb",
+  "home": 2000,
+  "seed": 1210,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000419,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0211": {
+  "accountId": 100000420,
+  "name": "Whiskerton",
+  "home": 2000,
+  "seed": 1211,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000421,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0212": {
+  "accountId": 100000422,
+  "name": "Jeeperjinks",
+  "home": 2000,
+  "seed": 1212,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000423,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0213": {
+  "accountId": 100000424,
+  "name": "Beanbumper",
+  "home": 2000,
+  "seed": 1213,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000425,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0214": {
+  "accountId": 100000426,
+  "name": "Sheriff Tubby Flippennugget",
+  "home": 2000,
+  "seed": 1214,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000427,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0215": {
+  "accountId": 100000428,
+  "name": "Prof. Stubby",
+  "home": 2000,
+  "seed": 1215,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000429,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0216": {
+  "accountId": 100000430,
+  "name": "Dippy Reggie Hucklemarble",
+  "home": 2000,
+  "seed": 1216,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000431,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0217": {
+  "accountId": 100000432,
+  "name": "Silly Max",
+  "home": 2000,
+  "seed": 1217,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000433,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0218": {
+  "accountId": 100000434,
+  "name": "Milton Peppermarble",
+  "home": 2000,
+  "seed": 1218,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000435,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0219": {
+  "accountId": 100000436,
+  "name": "Weird Jabberpounce",
+  "home": 2000,
+  "seed": 1219,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000437,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0220": {
+  "accountId": 100000438,
+  "name": "Megaflip",
+  "home": 2000,
+  "seed": 1220,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000439,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0221": {
+  "accountId": 100000440,
+  "name": "Mister Wrinklegargle",
+  "home": 2000,
+  "seed": 1221,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000441,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0222": {
+  "accountId": 100000442,
+  "name": "Crumbly",
+  "home": 2000,
+  "seed": 1222,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000443,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0223": {
+  "accountId": 100000444,
+  "name": "Granny Jazzy",
+  "home": 2000,
+  "seed": 1223,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000445,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0224": {
+  "accountId": 100000446,
+  "name": "Master J.C. Fizzleglop",
+  "home": 2000,
+  "seed": 1224,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000447,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0225": {
+  "accountId": 100000448,
+  "name": "Pearl Purplehoffer",
+  "home": 2000,
+  "seed": 1225,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000449,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0226": {
+  "accountId": 100000450,
+  "name": "Prof. Pinky",
+  "home": 2000,
+  "seed": 1226,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000451,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0227": {
+  "accountId": 100000452,
+  "name": "Butch Huckletoon",
+  "home": 2000,
+  "seed": 1227,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000453,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0228": {
+  "accountId": 100000454,
+  "name": "Lloyd Wrinklegrooven",
+  "home": 2000,
+  "seed": 1228,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000455,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0229": {
+  "accountId": 100000456,
+  "name": "Little Zilly Flippenton",
+  "home": 2000,
+  "seed": 1229,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000457,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0230": {
+  "accountId": 100000458,
+  "name": "Frinkelwoof",
+  "home": 2000,
+  "seed": 1230,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000459,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0231": {
+  "accountId": 100000460,
+  "name": "Miss Boingenhoffer",
+  "home": 2000,
+  "seed": 1231,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000461,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0232": {
+  "accountId": 100000462,
+  "name": "Fat Winky Gumdroproni",
+  "home": 2000,
+  "seed": 1232,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000463,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0233": {
+  "accountId": 100000464,
+  "name": "Fizzlegoober",
+  "home": 2000,
+  "seed": 1233,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000465,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0234": {
+  "accountId": 100000466,
+  "name": "Bumpy",
+  "home": 2000,
+  "seed": 1234,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000467,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0235": {
+  "accountId": 100000468,
+  "name": "Lady Mildew",
+  "home": 2000,
+  "seed": 1235,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000469,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0236": {
+  "accountId": 100000470,
+  "name": "Ugly Crunchysticks",
+  "home": 2000,
+  "seed": 1236,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000471,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0237": {
+  "accountId": 100000472,
+  "name": "Goopy",
+  "home": 2000,
+  "seed": 1237,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000473,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0238": {
+  "accountId": 100000474,
+  "name": "Frinkelnerd",
+  "home": 2000,
+  "seed": 1238,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000475,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0239": {
+  "accountId": 100000476,
+  "name": "Duke Crumblesplat",
+  "home": 2000,
+  "seed": 1239,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000477,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0240": {
+  "accountId": 100000478,
+  "name": "Flippenzap",
+  "home": 2000,
+  "seed": 1240,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000479,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0241": {
+  "accountId": 100000480,
+  "name": "Good ol' Peppy",
+  "home": 2000,
+  "seed": 1241,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000481,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0242": {
+  "accountId": 100000482,
+  "name": "Popcorn Whiskerboing",
+  "home": 2000,
+  "seed": 1242,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000483,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0243": {
+  "accountId": 100000484,
+  "name": "Aunt McZoom",
+  "home": 2000,
+  "seed": 1243,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000485,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0244": {
+  "accountId": 100000486,
+  "name": "Fizzleknees",
+  "home": 2000,
+  "seed": 1244,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000487,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0245": {
+  "accountId": 100000488,
+  "name": "Silly Bumpenfidget",
+  "home": 2000,
+  "seed": 1245,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000489,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0246": {
+  "accountId": 100000490,
+  "name": "Skinny Hector",
+  "home": 2000,
+  "seed": 1246,
+  "gender": "m",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000491,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0247": {
+  "accountId": 100000492,
+  "name": "Deputy Lionel",
+  "home": 2000,
+  "seed": 1247,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000493,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0248": {
+  "accountId": 100000494,
+  "name": "Prince Zilly Pumpkinsprinkles",
+  "home": 2000,
+  "seed": 1248,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000495,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0249": {
+  "accountId": 100000496,
+  "name": "Nuttysmirk",
+  "home": 2000,
+  "seed": 1249,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000497,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0250": {
+  "accountId": 100000498,
+  "name": "Romeo Hulamouth",
+  "home": 2000,
+  "seed": 1250,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000499,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0251": {
+  "accountId": 100000500,
+  "name": "Duke Spunky",
+  "home": 2000,
+  "seed": 1251,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000501,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0252": {
+  "accountId": 100000502,
+  "name": "Granny Banjo Flippenmush",
+  "home": 2000,
+  "seed": 1252,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000503,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0253": {
+  "accountId": 100000504,
+  "name": "Dizzysticks",
+  "home": 2000,
+  "seed": 1253,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000505,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0254": {
+  "accountId": 100000506,
+  "name": "Dippy Jellyroll Dizzenchomp",
+  "home": 2000,
+  "seed": 1254,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000507,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0255": {
+  "accountId": 100000508,
+  "name": "Rufflefink",
+  "home": 2000,
+  "seed": 1255,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000509,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0256": {
+  "accountId": 100000510,
+  "name": "Master Peppy Rufflequack",
+  "home": 2000,
+  "seed": 1256,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000511,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0257": {
+  "accountId": 100000512,
+  "name": "Lucky Peppergoose",
+  "home": 2000,
+  "seed": 1257,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000513,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0258": {
+  "accountId": 100000514,
+  "name": "Petalzap",
+  "home": 2000,
+  "seed": 1258,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000515,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0259": {
+  "accountId": 100000516,
+  "name": "Wacko Flippenpocket",
+  "home": 2000,
+  "seed": 1259,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000517,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0260": {
+  "accountId": 100000518,
+  "name": "Good ol' Pedalbouncer",
+  "home": 2000,
+  "seed": 1260,
+  "gender": "m",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000519,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0261": {
+  "accountId": 100000520,
+  "name": "Leroy",
+  "home": 2000,
+  "seed": 1261,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000521,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0262": {
+  "accountId": 100000522,
+  "name": "Bumpenfish",
+  "home": 2000,
+  "seed": 1262,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000523,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0263": {
+  "accountId": 100000524,
+  "name": "Little Dandysprinkles",
+  "home": 2000,
+  "seed": 1263,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000525,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0264": {
+  "accountId": 100000526,
+  "name": "Poppy Wonderbouncer",
+  "home": 2000,
+  "seed": 1264,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000527,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0265": {
+  "accountId": 100000528,
+  "name": "Doctor Jinxfink",
+  "home": 2000,
+  "seed": 1265,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000529,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0266": {
+  "accountId": 100000530,
+  "name": "Fat Yippie Superflipper",
+  "home": 2000,
+  "seed": 1266,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000531,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0267": {
+  "accountId": 100000532,
+  "name": "Prince Popcorn",
+  "home": 2000,
+  "seed": 1267,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000533,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0268": {
+  "accountId": 100000534,
+  "name": "Boo Boo Pumpkinswirl",
+  "home": 2000,
+  "seed": 1268,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000535,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0269": {
+  "accountId": 100000536,
+  "name": "Noisy Lemonzapper",
+  "home": 2000,
+  "seed": 1269,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000537,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0270": {
+  "accountId": 100000538,
+  "name": "Prince C.J.",
+  "home": 2000,
+  "seed": 1270,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000539,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0271": {
+  "accountId": 100000540,
+  "name": "Queen Robin",
+  "home": 2000,
+  "seed": 1271,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000541,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0272": {
+  "accountId": 100000542,
+  "name": "Prof. Sourcrumbs",
+  "home": 2000,
+  "seed": 1272,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000543,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0273": {
+  "accountId": 100000544,
+  "name": "Buster",
+  "home": 2000,
+  "seed": 1273,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000545,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0274": {
+  "accountId": 100000546,
+  "name": "Cuckoo",
+  "home": 2000,
+  "seed": 1274,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000547,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0275": {
+  "accountId": 100000548,
+  "name": "Prof. Valentine Twiddlewig",
+  "home": 2000,
+  "seed": 1275,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000549,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0276": {
+  "accountId": 100000550,
+  "name": "Wildboing",
+  "home": 2000,
+  "seed": 1276,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000551,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0277": {
+  "accountId": 100000552,
+  "name": "Silly Lancelot",
+  "home": 2000,
+  "seed": 1277,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000553,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0278": {
+  "accountId": 100000554,
+  "name": "Prince Chunky",
+  "home": 2000,
+  "seed": 1278,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000555,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0279": {
+  "accountId": 100000556,
+  "name": "Fumbleflap",
+  "home": 2000,
+  "seed": 1279,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000557,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0280": {
+  "accountId": 100000558,
+  "name": "Cricket",
+  "home": 2000,
+  "seed": 1280,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000559,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0281": {
+  "accountId": 100000560,
+  "name": "Bonzo",
+  "home": 2000,
+  "seed": 1281,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000561,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0282": {
+  "accountId": 100000562,
+  "name": "Prince Chirpy",
+  "home": 2000,
+  "seed": 1282,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000563,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0283": {
+  "accountId": 100000564,
+  "name": "Dippy Snuffy",
+  "home": 2000,
+  "seed": 1283,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000565,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0284": {
+  "accountId": 100000566,
+  "name": "Fluffy",
+  "home": 2000,
+  "seed": 1284,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000567,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0285": {
+  "accountId": 100000568,
+  "name": "Fat Lefty Bananagoober",
+  "home": 2000,
+  "seed": 1285,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000569,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0286": {
+  "accountId": 100000570,
+  "name": "Queen Huddles Pepperteeth",
+  "home": 2000,
+  "seed": 1286,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000571,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0287": {
+  "accountId": 100000572,
+  "name": "Silly Fiddletoon",
+  "home": 2000,
+  "seed": 1287,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000573,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0288": {
+  "accountId": 100000574,
+  "name": "Whiskers",
+  "home": 2000,
+  "seed": 1288,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000575,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0289": {
+  "accountId": 100000576,
+  "name": "Cricket Doggenspinner",
+  "home": 2000,
+  "seed": 1289,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000577,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0290": {
+  "accountId": 100000578,
+  "name": "Picklehopper",
+  "home": 2000,
+  "seed": 1290,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000579,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0291": {
+  "accountId": 100000580,
+  "name": "Peanut",
+  "home": 2000,
+  "seed": 1291,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000581,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0292": {
+  "accountId": 100000582,
+  "name": "Sheriff Zooblenugget",
+  "home": 2000,
+  "seed": 1292,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000583,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0293": {
+  "accountId": 100000584,
+  "name": "Captain Spiffy",
+  "home": 2000,
+  "seed": 1293,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000585,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0294": {
+  "accountId": 100000586,
+  "name": "Loopy Zippenteeth",
+  "home": 2000,
+  "seed": 1294,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000587,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0295": {
+  "accountId": 100000588,
+  "name": "Rollie Wittygloop",
+  "home": 2000,
+  "seed": 1295,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000589,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0296": {
+  "accountId": 100000590,
+  "name": "Lady Pinky Wrinklehopper",
+  "home": 2000,
+  "seed": 1296,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000591,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0297": {
+  "accountId": 100000592,
+  "name": "Sadie",
+  "home": 2000,
+  "seed": 1297,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000593,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0298": {
+  "accountId": 100000594,
+  "name": "Electroroni",
+  "home": 2000,
+  "seed": 1298,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000595,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0299": {
+  "accountId": 100000596,
+  "name": "Cool Zillermuddle",
+  "home": 2000,
+  "seed": 1299,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000597,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0300": {
+  "accountId": 100000598,
+  "name": "Skinny Wildfish",
+  "home": 2000,
+  "seed": 1300,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000599,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0301": {
+  "accountId": 100000600,
+  "name": "Deputy Rainbow Fumbleberry",
+  "home": 9000,
+  "seed": 1301,
+  "gender": "f",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000601,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    64,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    2,
+    5,
+    7
+   ],
+   "levels": [
+    0,
+    4,
+    9,
+    8
+   ],
+   "merits": [
+    0,
+    16,
+    158,
+    545
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0302": {
+  "accountId": 100000602,
+  "name": "Melody",
+  "home": 9000,
+  "seed": 1302,
+  "gender": "f",
+  "tier": 18,
+  "style": "casual",
+  "avId": 100000603,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    2297,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    6,
+    5,
+    3
+   ],
+   "levels": [
+    0,
+    6,
+    9,
+    6
+   ],
+   "merits": [
+    0,
+    1100,
+    3287,
+    190
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0303": {
+  "accountId": 100000604,
+  "name": "Spacklezoom",
+  "home": 9000,
+  "seed": 1303,
+  "gender": "f",
+  "tier": 26,
+  "style": "regular",
+  "avId": 100000605,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    0,
+    130175,
+    56447,
+    51225
+   ],
+   "types": [
+    0,
+    6,
+    2,
+    0
+   ],
+   "levels": [
+    0,
+    8,
+    3,
+    0
+   ],
+   "merits": [
+    0,
+    1679,
+    130,
+    0
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0304": {
+  "accountId": 100000606,
+  "name": "Granny Roxy Squigglequack",
+  "home": 9000,
+  "seed": 1304,
+  "gender": "f",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000607,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    3,
+    5,
+    5
+   ],
+   "levels": [
+    1,
+    7,
+    6,
+    7
+   ],
+   "merits": [
+    130,
+    830,
+    550,
+    420
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0305": {
+  "accountId": 100000608,
+  "name": "Fat Skids",
+  "home": 9000,
+  "seed": 1305,
+  "gender": "m",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000609,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    6,
+    3,
+    3
+   ],
+   "levels": [
+    5,
+    9,
+    6,
+    4
+   ],
+   "merits": [
+    1300,
+    2120,
+    29,
+    130
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0306": {
+  "accountId": 100000610,
+  "name": "Noisy Squigglezoom",
+  "home": 9000,
+  "seed": 1306,
+  "gender": "f",
+  "tier": 40,
+  "style": "regular",
+  "avId": 100000611,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    16451,
+    56447,
+    56411
+   ],
+   "types": [
+    5,
+    0,
+    3,
+    3
+   ],
+   "levels": [
+    6,
+    0,
+    5,
+    7
+   ],
+   "merits": [
+    1440,
+    0,
+    260,
+    800
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0307": {
+  "accountId": 100000612,
+  "name": "Ugly Ricky",
+  "home": 9000,
+  "seed": 1307,
+  "gender": "m",
+  "tier": 49,
+  "style": "regular",
+  "avId": 100000613,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    1,
+    6,
+    4
+   ],
+   "levels": [
+    4,
+    3,
+    6,
+    8
+   ],
+   "merits": [
+    307,
+    160,
+    680,
+    467
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0308": {
+  "accountId": 100000614,
+  "name": "Loopy Biggenzoom",
+  "home": 3000,
+  "seed": 1308,
+  "gender": "f",
+  "tier": 13,
+  "style": "regular",
+  "avId": 100000615,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    18651,
+    22592,
+    19579,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    4
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0309": {
+  "accountId": 100000616,
+  "name": "Melody Smartyflap",
+  "home": 3000,
+  "seed": 1309,
+  "gender": "f",
+  "tier": 12,
+  "style": "regular",
+  "avId": 100000617,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    116751,
+    51264,
+    16451,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    6
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    190
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0310": {
+  "accountId": 100000618,
+  "name": "Dippy McStink",
+  "home": 9000,
+  "seed": 1310,
+  "gender": "m",
+  "tier": 40,
+  "style": "casual",
+  "avId": 100000619,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    2,
+    5,
+    7
+   ],
+   "levels": [
+    1,
+    5,
+    7,
+    15
+   ],
+   "merits": [
+    160,
+    310,
+    680,
+    890
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0311": {
+  "accountId": 100000620,
+  "name": "Skinny Pedalmouth",
+  "home": 9000,
+  "seed": 1311,
+  "gender": "m",
+  "tier": 26,
+  "style": "regular",
+  "avId": 100000621,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    18432,
+    130175,
+    56443,
+    56411
+   ],
+   "types": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "levels": [
+    0,
+    7,
+    0,
+    7
+   ],
+   "merits": [
+    0,
+    1440,
+    0,
+    525
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0312": {
+  "accountId": 100000622,
+  "name": "Good ol' Zippentoes",
+  "home": 9000,
+  "seed": 1312,
+  "gender": "f",
+  "tier": 22,
+  "style": "casual",
+  "avId": 100000623,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    3,
+    5,
+    4,
+    7
+   ],
+   "levels": [
+    4,
+    7,
+    7,
+    17
+   ],
+   "merits": [
+    550,
+    134,
+    500,
+    375
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0313": {
+  "accountId": 100000624,
+  "name": "Marigold",
+  "home": 9000,
+  "seed": 1313,
+  "gender": "f",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000625,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    5,
+    6,
+    5
+   ],
+   "levels": [
+    1,
+    6,
+    8,
+    6
+   ],
+   "merits": [
+    130,
+    890,
+    1100,
+    340
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0314": {
+  "accountId": 100000626,
+  "name": "Little Bonkers",
+  "home": 9000,
+  "seed": 1314,
+  "gender": "f",
+  "tier": 18,
+  "style": "regular",
+  "avId": 100000627,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    17472,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    0,
+    4,
+    4
+   ],
+   "levels": [
+    3,
+    0,
+    5,
+    5
+   ],
+   "merits": [
+    340,
+    0,
+    340,
+    210
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0315": {
+  "accountId": 100000628,
+  "name": "Crunchenknees",
+  "home": 9000,
+  "seed": 1315,
+  "gender": "f",
+  "tier": 26,
+  "style": "regular",
+  "avId": 100000629,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    3,
+    6,
+    4
+   ],
+   "levels": [
+    3,
+    6,
+    7,
+    4
+   ],
+   "merits": [
+    190,
+    237,
+    488,
+    160
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0316": {
+  "accountId": 100000630,
+  "name": "Coconut",
+  "home": 9000,
+  "seed": 1316,
+  "gender": "m",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000631,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    4,
+    6,
+    2,
+    6
+   ],
+   "levels": [
+    4,
+    10,
+    6,
+    10
+   ],
+   "merits": [
+    553,
+    483,
+    800,
+    3400
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0317": {
+  "accountId": 100000632,
+  "name": "Weird Bumpenknees",
+  "home": 3000,
+  "seed": 1317,
+  "gender": "f",
+  "tier": 12,
+  "style": "casual",
+  "avId": 100000633,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    49227,
+    18440,
+    0,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    5
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    17
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0318": {
+  "accountId": 100000634,
+  "name": "Popcorn Kookyhoffer",
+  "home": 3000,
+  "seed": 1318,
+  "gender": "f",
+  "tier": 12,
+  "style": "regular",
+  "avId": 100000635,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    2121,
+    0,
+    0,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    5
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    50
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0319": {
+  "accountId": 100000636,
+  "name": "Crumbly Twinklequack",
+  "home": 9000,
+  "seed": 1319,
+  "gender": "f",
+  "tier": 26,
+  "style": "regular",
+  "avId": 100000637,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    51267,
+    56411
+   ],
+   "types": [
+    0,
+    5,
+    0,
+    4
+   ],
+   "levels": [
+    3,
+    5,
+    0,
+    4
+   ],
+   "merits": [
+    190,
+    680,
+    0,
+    160
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0320": {
+  "accountId": 100000638,
+  "name": "Prince Tweedlespinner",
+  "home": 9000,
+  "seed": 1320,
+  "gender": "m",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000639,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    2,
+    7,
+    7
+   ],
+   "levels": [
+    2,
+    2,
+    11,
+    16
+   ],
+   "merits": [
+    160,
+    160,
+    8900,
+    185
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0321": {
+  "accountId": 100000640,
+  "name": "Petunia",
+  "home": 9000,
+  "seed": 1321,
+  "gender": "f",
+  "tier": 22,
+  "style": "grinder",
+  "avId": 100000641,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    67,
+    56447,
+    56411
+   ],
+   "types": [
+    3,
+    0,
+    7,
+    6
+   ],
+   "levels": [
+    5,
+    0,
+    7,
+    7
+   ],
+   "merits": [
+    282,
+    0,
+    1100,
+    49
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0322": {
+  "accountId": 100000642,
+  "name": "Flapjack Twiddlezoom",
+  "home": 9000,
+  "seed": 1322,
+  "gender": "f",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000643,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    6,
+    6,
+    7
+   ],
+   "levels": [
+    2,
+    6,
+    7,
+    9
+   ],
+   "merits": [
+    116,
+    1100,
+    890,
+    742
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0323": {
+  "accountId": 100000644,
+  "name": "Von",
+  "home": 9000,
+  "seed": 1323,
+  "gender": "f",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000645,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    16415,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    2,
+    4,
+    7
+   ],
+   "levels": [
+    0,
+    6,
+    8,
+    7
+   ],
+   "merits": [
+    0,
+    1300,
+    2100,
+    680
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0324": {
+  "accountId": 100000646,
+  "name": "Fireball Jabberstink",
+  "home": 9000,
+  "seed": 1324,
+  "gender": "f",
+  "tier": 32,
+  "style": "grinder",
+  "avId": 100000647,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    18433,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    1,
+    4,
+    6
+   ],
+   "levels": [
+    0,
+    5,
+    5,
+    6
+   ],
+   "merits": [
+    0,
+    196,
+    340,
+    420
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0325": {
+  "accountId": 100000648,
+  "name": "Lloyd Sourroni",
+  "home": 3000,
+  "seed": 1325,
+  "gender": "m",
+  "tier": 12,
+  "style": "grinder",
+  "avId": 100000649,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    6155,
+    65,
+    1,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    47
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0326": {
+  "accountId": 100000650,
+  "name": "Miss Comet",
+  "home": 3000,
+  "seed": 1326,
+  "gender": "f",
+  "tier": 11,
+  "style": "regular",
+  "avId": 100000651,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    16577,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    1,
+    2,
+    1
+   ],
+   "levels": [
+    0,
+    2,
+    3,
+    2
+   ],
+   "merits": [
+    0,
+    106,
+    79,
+    30
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0327": {
+  "accountId": 100000652,
+  "name": "Crazy Max Jeeperpow",
+  "home": 9000,
+  "seed": 1327,
+  "gender": "m",
+  "tier": 40,
+  "style": "regular",
+  "avId": 100000653,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    5,
+    4,
+    4
+   ],
+   "levels": [
+    5,
+    5,
+    8,
+    8
+   ],
+   "merits": [
+    842,
+    54,
+    871,
+    371
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0328": {
+  "accountId": 100000654,
+  "name": "Good ol' Clarence Pinkerphew",
+  "home": 9000,
+  "seed": 1328,
+  "gender": "m",
+  "tier": 49,
+  "style": "regular",
+  "avId": 100000655,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    5,
+    3,
+    6
+   ],
+   "levels": [
+    5,
+    9,
+    7,
+    6
+   ],
+   "merits": [
+    1300,
+    3544,
+    1061,
+    420
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0329": {
+  "accountId": 100000656,
+  "name": "Sheriff Roxy Jabberfuddy",
+  "home": 9000,
+  "seed": 1329,
+  "gender": "f",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000657,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    17473,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    0,
+    6,
+    7
+   ],
+   "levels": [
+    5,
+    0,
+    10,
+    8
+   ],
+   "merits": [
+    1300,
+    0,
+    5500,
+    890
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0330": {
+  "accountId": 100000658,
+  "name": "Aunt Fiddlecorn",
+  "home": 9000,
+  "seed": 1330,
+  "gender": "f",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000659,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    63681,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    1,
+    7,
+    3
+   ],
+   "levels": [
+    0,
+    4,
+    9,
+    5
+   ],
+   "merits": [
+    0,
+    190,
+    1780,
+    160
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0331": {
+  "accountId": 100000660,
+  "name": "Skinny Funnyzoom",
+  "home": 9000,
+  "seed": 1331,
+  "gender": "f",
+  "tier": 32,
+  "style": "grinder",
+  "avId": 100000661,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    6,
+    3,
+    6
+   ],
+   "levels": [
+    2,
+    10,
+    5,
+    10
+   ],
+   "merits": [
+    210,
+    3913,
+    260,
+    3400
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0332": {
+  "accountId": 100000662,
+  "name": "Fat Chirpy Loopenpounce",
+  "home": 9000,
+  "seed": 1332,
+  "gender": "m",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000663,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    5,
+    5,
+    4,
+    5
+   ],
+   "levels": [
+    8,
+    8,
+    4,
+    7
+   ],
+   "merits": [
+    2120,
+    787,
+    172,
+    420
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0333": {
+  "accountId": 100000664,
+  "name": "Dippy Peaches Fiddlemooch",
+  "home": 9000,
+  "seed": 1333,
+  "gender": "f",
+  "tier": 26,
+  "style": "regular",
+  "avId": 100000665,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    2,
+    5,
+    4
+   ],
+   "levels": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "merits": [
+    340,
+    260,
+    420,
+    33
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0334": {
+  "accountId": 100000666,
+  "name": "Ugly Candy",
+  "home": 3000,
+  "seed": 1334,
+  "gender": "f",
+  "tier": 11,
+  "style": "regular",
+  "avId": 100000667,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    51272,
+    130175,
+    7241,
+    56411
+   ],
+   "types": [
+    0,
+    1,
+    0,
+    3
+   ],
+   "levels": [
+    0,
+    4,
+    0,
+    4
+   ],
+   "merits": [
+    0,
+    190,
+    0,
+    30
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0335": {
+  "accountId": 100000668,
+  "name": "Cool Stripey",
+  "home": 3000,
+  "seed": 1335,
+  "gender": "m",
+  "tier": 11,
+  "style": "casual",
+  "avId": 100000669,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    0,
+    7232,
+    1,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    4
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    57
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0336": {
+  "accountId": 100000670,
+  "name": "Jake Whiskerboom",
+  "home": 9000,
+  "seed": 1336,
+  "gender": "m",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000671,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    64,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    3,
+    4,
+    7
+   ],
+   "levels": [
+    0,
+    7,
+    7,
+    8
+   ],
+   "merits": [
+    0,
+    2100,
+    500,
+    890
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0337": {
+  "accountId": 100000672,
+  "name": "Colonel Chunky",
+  "home": 9000,
+  "seed": 1337,
+  "gender": "f",
+  "tier": 40,
+  "style": "grinder",
+  "avId": 100000673,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    18440,
+    56447,
+    56411
+   ],
+   "types": [
+    4,
+    0,
+    6,
+    6
+   ],
+   "levels": [
+    6,
+    0,
+    9,
+    9
+   ],
+   "merits": [
+    686,
+    0,
+    77,
+    810
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0338": {
+  "accountId": 100000674,
+  "name": "Sandy",
+  "home": 9000,
+  "seed": 1338,
+  "gender": "f",
+  "tier": 26,
+  "style": "regular",
+  "avId": 100000675,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    8,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    2,
+    7,
+    6
+   ],
+   "levels": [
+    0,
+    3,
+    11,
+    8
+   ],
+   "merits": [
+    0,
+    210,
+    8900,
+    680
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0339": {
+  "accountId": 100000676,
+  "name": "Bert Bizzenjinks",
+  "home": 9000,
+  "seed": 1339,
+  "gender": "m",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000677,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    1,
+    7,
+    6
+   ],
+   "levels": [
+    3,
+    4,
+    17,
+    7
+   ],
+   "merits": [
+    340,
+    190,
+    2120,
+    550
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0340": {
+  "accountId": 100000678,
+  "name": "Blinky Pinkergoober",
+  "home": 9000,
+  "seed": 1340,
+  "gender": "f",
+  "tier": 40,
+  "style": "casual",
+  "avId": 100000679,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    51267,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    0,
+    7,
+    4
+   ],
+   "levels": [
+    1,
+    0,
+    8,
+    4
+   ],
+   "merits": [
+    160,
+    0,
+    1440,
+    160
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0341": {
+  "accountId": 100000680,
+  "name": "Cool Biscuit Wackyfink",
+  "home": 9000,
+  "seed": 1341,
+  "gender": "f",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000681,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    5,
+    4,
+    5
+   ],
+   "levels": [
+    1,
+    6,
+    8,
+    8
+   ],
+   "merits": [
+    130,
+    890,
+    508,
+    500
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0342": {
+  "accountId": 100000682,
+  "name": "Rufflebee",
+  "home": 9000,
+  "seed": 1342,
+  "gender": "m",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000683,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    64,
+    73,
+    52344,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    5
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    7
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    107
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0343": {
+  "accountId": 100000684,
+  "name": "Chirpy",
+  "home": 3000,
+  "seed": 1343,
+  "gender": "f",
+  "tier": 12,
+  "style": "regular",
+  "avId": 100000685,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    3,
+    65,
+    23641,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    60
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0344": {
+  "accountId": 100000686,
+  "name": "Taffy",
+  "home": 9000,
+  "seed": 1344,
+  "gender": "f",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000687,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    120896,
+    56447,
+    56411
+   ],
+   "types": [
+    3,
+    0,
+    4,
+    7
+   ],
+   "levels": [
+    5,
+    0,
+    7,
+    12
+   ],
+   "merits": [
+    680,
+    0,
+    476,
+    680
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0345": {
+  "accountId": 100000688,
+  "name": "Doctor Skids",
+  "home": 9000,
+  "seed": 1345,
+  "gender": "m",
+  "tier": 49,
+  "style": "casual",
+  "avId": 100000689,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    3,
+    1,
+    6,
+    4
+   ],
+   "levels": [
+    7,
+    1,
+    10,
+    7
+   ],
+   "merits": [
+    3400,
+    48,
+    5500,
+    310
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0346": {
+  "accountId": 100000690,
+  "name": "Colonel Tubby Cheezywoof",
+  "home": 9000,
+  "seed": 1346,
+  "gender": "f",
+  "tier": 49,
+  "style": "casual",
+  "avId": 100000691,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    3,
+    5,
+    4,
+    3
+   ],
+   "levels": [
+    5,
+    6,
+    4,
+    6
+   ],
+   "merits": [
+    680,
+    890,
+    260,
+    27
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0347": {
+  "accountId": 100000692,
+  "name": "Googlefidget",
+  "home": 9000,
+  "seed": 1347,
+  "gender": "f",
+  "tier": 49,
+  "style": "casual",
+  "avId": 100000693,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    1,
+    2,
+    4,
+    6
+   ],
+   "levels": [
+    3,
+    3,
+    7,
+    6
+   ],
+   "merits": [
+    260,
+    210,
+    414,
+    420
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0348": {
+  "accountId": 100000694,
+  "name": "Sandy Dynophew",
+  "home": 9000,
+  "seed": 1348,
+  "gender": "f",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000695,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    3,
+    2,
+    4
+   ],
+   "levels": [
+    1,
+    6,
+    3,
+    5
+   ],
+   "merits": [
+    130,
+    500,
+    130,
+    141
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0349": {
+  "accountId": 100000696,
+  "name": "Noisy Sparklefidget",
+  "home": 9000,
+  "seed": 1349,
+  "gender": "m",
+  "tier": 26,
+  "style": "casual",
+  "avId": 100000697,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    5,
+    3,
+    2,
+    3
+   ],
+   "levels": [
+    6,
+    5,
+    2,
+    3
+   ],
+   "merits": [
+    25,
+    420,
+    93,
+    100
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0350": {
+  "accountId": 100000698,
+  "name": "Captain Sparklesnooker",
+  "home": 9000,
+  "seed": 1350,
+  "gender": "f",
+  "tier": 49,
+  "style": "regular",
+  "avId": 100000699,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    4,
+    5,
+    5
+   ],
+   "levels": [
+    6,
+    8,
+    9,
+    6
+   ],
+   "merits": [
+    2100,
+    1614,
+    3400,
+    340
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0351": {
+  "accountId": 100000700,
+  "name": "Ugly Dusty Gigglepocket",
+  "home": 3000,
+  "seed": 1351,
+  "gender": "m",
+  "tier": 11,
+  "style": "casual",
+  "avId": 100000701,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    6159,
+    19544,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "levels": [
+    0,
+    0,
+    4,
+    2
+   ],
+   "merits": [
+    0,
+    0,
+    63,
+    17
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0352": {
+  "accountId": 100000702,
+  "name": "Loud Tubby Crumblewhip",
+  "home": 3000,
+  "seed": 1352,
+  "gender": "f",
+  "tier": 12,
+  "style": "regular",
+  "avId": 100000703,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    65,
+    55360,
+    56447,
+    1089
+   ],
+   "types": [
+    0,
+    0,
+    2,
+    0
+   ],
+   "levels": [
+    0,
+    0,
+    2,
+    0
+   ],
+   "merits": [
+    0,
+    0,
+    68,
+    0
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0353": {
+  "accountId": 100000704,
+  "name": "Silly Glittertoon",
+  "home": 9000,
+  "seed": 1353,
+  "gender": "m",
+  "tier": 40,
+  "style": "casual",
+  "avId": 100000705,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    0,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    0,
+    7,
+    6
+   ],
+   "levels": [
+    2,
+    0,
+    9,
+    7
+   ],
+   "merits": [
+    160,
+    0,
+    1780,
+    550
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0354": {
+  "accountId": 100000706,
+  "name": "Fangs Electrohopper",
+  "home": 9000,
+  "seed": 1354,
+  "gender": "m",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000707,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    3,
+    4,
+    4
+   ],
+   "levels": [
+    5,
+    3,
+    7,
+    7
+   ],
+   "merits": [
+    500,
+    260,
+    500,
+    309
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0355": {
+  "accountId": 100000708,
+  "name": "Aunt Bongo Wrinkleblabber",
+  "home": 9000,
+  "seed": 1355,
+  "gender": "f",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000709,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    1,
+    4,
+    3
+   ],
+   "levels": [
+    5,
+    2,
+    7,
+    6
+   ],
+   "merits": [
+    500,
+    130,
+    500,
+    190
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0356": {
+  "accountId": 100000710,
+  "name": "Doctor Chipper",
+  "home": 9000,
+  "seed": 1356,
+  "gender": "m",
+  "tier": 49,
+  "style": "regular",
+  "avId": 100000711,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    2,
+    1,
+    2,
+    6
+   ],
+   "levels": [
+    3,
+    1,
+    6,
+    7
+   ],
+   "merits": [
+    340,
+    100,
+    800,
+    550
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0357": {
+  "accountId": 100000712,
+  "name": "Colonel Comet Dizzynose",
+  "home": 9000,
+  "seed": 1357,
+  "gender": "f",
+  "tier": 32,
+  "style": "regular",
+  "avId": 100000713,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    3,
+    4,
+    4
+   ],
+   "levels": [
+    4,
+    3,
+    8,
+    5
+   ],
+   "merits": [
+    800,
+    162,
+    1797,
+    159
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0358": {
+  "accountId": 100000714,
+  "name": "Jacques Crumblesnout",
+  "home": 9000,
+  "seed": 1358,
+  "gender": "m",
+  "tier": 49,
+  "style": "regular",
+  "avId": 100000715,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    8,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    0,
+    4,
+    7,
+    7
+   ],
+   "levels": [
+    0,
+    6,
+    15,
+    8
+   ],
+   "merits": [
+    0,
+    680,
+    566,
+    890
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0359": {
+  "accountId": 100000716,
+  "name": "Sally Funnystink",
+  "home": 9000,
+  "seed": 1359,
+  "gender": "f",
+  "tier": 22,
+  "style": "regular",
+  "avId": 100000717,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    131071,
+    130175,
+    56447,
+    56411
+   ],
+   "types": [
+    3,
+    4,
+    5,
+    3
+   ],
+   "levels": [
+    3,
+    4,
+    8,
+    6
+   ],
+   "merits": [
+    420,
+    420,
+    615,
+    190
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0360": {
+  "accountId": 100000718,
+  "name": "Ruffleklunk",
+  "home": 3000,
+  "seed": 1360,
+  "gender": "m",
+  "tier": 12,
+  "style": "regular",
+  "avId": 100000719,
+  "suitV": 4,
+  "suit": {
+   "parts": [
+    2049,
+    114761,
+    52319,
+    8
+   ],
+   "types": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "levels": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "merits": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "loadoutV": 3
+ },
+ "bot-0361": {
+  "accountId": 100000720,
+  "name": "Slumpy Wildspinner",
+  "home": 2000,
+  "seed": 1361,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000721,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0362": {
+  "accountId": 100000722,
+  "name": "Weird Fritz Roboflipper",
+  "home": 2000,
+  "seed": 1362,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000723,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0363": {
+  "accountId": 100000724,
+  "name": "Ugly Rufflecrumbs",
+  "home": 2000,
+  "seed": 1363,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000725,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0364": {
+  "accountId": 100000726,
+  "name": "Bagelquack",
+  "home": 2000,
+  "seed": 1364,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000727,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0365": {
+  "accountId": 100000728,
+  "name": "Good ol' Jazzy",
+  "home": 2000,
+  "seed": 1365,
+  "gender": "f",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000729,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0366": {
+  "accountId": 100000730,
+  "name": "Ugly Smartytoon",
+  "home": 2000,
+  "seed": 1366,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000731,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0367": {
+  "accountId": 100000732,
+  "name": "Princess Preciouspocket",
+  "home": 2000,
+  "seed": 1367,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000733,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0368": {
+  "accountId": 100000734,
+  "name": "King Bumpy Purplewhip",
+  "home": 2000,
+  "seed": 1368,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000735,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0369": {
+  "accountId": 100000736,
+  "name": "Clover",
+  "home": 2000,
+  "seed": 1369,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000737,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0370": {
+  "accountId": 100000738,
+  "name": "Weird Clover",
+  "home": 2000,
+  "seed": 1370,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000739,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0371": {
+  "accountId": 100000740,
+  "name": "Crunchenmash",
+  "home": 2000,
+  "seed": 1371,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000741,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0372": {
+  "accountId": 100000742,
+  "name": "Mister Star Gigglehoffer",
+  "home": 2000,
+  "seed": 1372,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000743,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0373": {
+  "accountId": 100000744,
+  "name": "King Zippenzaner",
+  "home": 2000,
+  "seed": 1373,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000745,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0374": {
+  "accountId": 100000746,
+  "name": "Duke Poppy",
+  "home": 2000,
+  "seed": 1374,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000747,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0375": {
+  "accountId": 100000748,
+  "name": "Dizzenwhip",
+  "home": 2000,
+  "seed": 1375,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000749,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0376": {
+  "accountId": 100000750,
+  "name": "Noisy Mizzenbee",
+  "home": 2000,
+  "seed": 1376,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000751,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0377": {
+  "accountId": 100000752,
+  "name": "Master Crumbly",
+  "home": 2000,
+  "seed": 1377,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000753,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0378": {
+  "accountId": 100000754,
+  "name": "Good ol' Dusty Crunchyglop",
+  "home": 2000,
+  "seed": 1378,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000755,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0379": {
+  "accountId": 100000756,
+  "name": "Good ol' Robin Jeeperthud",
+  "home": 2000,
+  "seed": 1379,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000757,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0380": {
+  "accountId": 100000758,
+  "name": "Drippy Wackyflipper",
+  "home": 2000,
+  "seed": 1380,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000759,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0381": {
+  "accountId": 100000760,
+  "name": "Good ol' Drippy",
+  "home": 2000,
+  "seed": 1381,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000761,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0382": {
+  "accountId": 100000762,
+  "name": "Crumbleroni",
+  "home": 2000,
+  "seed": 1382,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000763,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0383": {
+  "accountId": 100000764,
+  "name": "Skinny Dusty Mizzenchomp",
+  "home": 2000,
+  "seed": 1383,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000765,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0384": {
+  "accountId": 100000766,
+  "name": "Captain Rhubarb Flipperberry",
+  "home": 2000,
+  "seed": 1384,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000767,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0385": {
+  "accountId": 100000768,
+  "name": "Loopy Whiskers",
+  "home": 2000,
+  "seed": 1385,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000769,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0386": {
+  "accountId": 100000770,
+  "name": "Prince Pierre",
+  "home": 2000,
+  "seed": 1386,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000771,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0387": {
+  "accountId": 100000772,
+  "name": "Duke Butch",
+  "home": 2000,
+  "seed": 1387,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000773,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0388": {
+  "accountId": 100000774,
+  "name": "Jinxpretzel",
+  "home": 2000,
+  "seed": 1388,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000775,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0389": {
+  "accountId": 100000776,
+  "name": "Cool Octomuffin",
+  "home": 2000,
+  "seed": 1389,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000777,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0390": {
+  "accountId": 100000778,
+  "name": "Crunchyjinks",
+  "home": 2000,
+  "seed": 1390,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000779,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0391": {
+  "accountId": 100000780,
+  "name": "Slippy Jumblemooch",
+  "home": 2000,
+  "seed": 1391,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000781,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0392": {
+  "accountId": 100000782,
+  "name": "Dippy Petalklunk",
+  "home": 2000,
+  "seed": 1392,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000783,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0393": {
+  "accountId": 100000784,
+  "name": "Winky Pepperzoom",
+  "home": 2000,
+  "seed": 1393,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000785,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0394": {
+  "accountId": 100000786,
+  "name": "Loopy Maxie Poodlesnooker",
+  "home": 2000,
+  "seed": 1394,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000787,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0395": {
+  "accountId": 100000788,
+  "name": "Noisy MacZoom",
+  "home": 2000,
+  "seed": 1395,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000789,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0396": {
+  "accountId": 100000790,
+  "name": "Silly Fancy",
+  "home": 2000,
+  "seed": 1396,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000791,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0397": {
+  "accountId": 100000792,
+  "name": "Dudley Paddleboing",
+  "home": 2000,
+  "seed": 1397,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000793,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0398": {
+  "accountId": 100000794,
+  "name": "Boingencorn",
+  "home": 2000,
+  "seed": 1398,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000795,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0399": {
+  "accountId": 100000796,
+  "name": "Jinxmouth",
+  "home": 2000,
+  "seed": 1399,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000797,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0400": {
+  "accountId": 100000798,
+  "name": "Weird Bumpy Lemonnose",
+  "home": 2000,
+  "seed": 1400,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000799,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0401": {
+  "accountId": 100000800,
+  "name": "Aunt Crumbly",
+  "home": 2000,
+  "seed": 1401,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000801,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0402": {
+  "accountId": 100000802,
+  "name": "Crazy Pedalzoom",
+  "home": 2000,
+  "seed": 1402,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000803,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0403": {
+  "accountId": 100000804,
+  "name": "Skinny Binky",
+  "home": 2000,
+  "seed": 1403,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000805,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0404": {
+  "accountId": 100000806,
+  "name": "Toppensmirk",
+  "home": 2000,
+  "seed": 1404,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000807,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0405": {
+  "accountId": 100000808,
+  "name": "Deputy Tweedlemuffin",
+  "home": 2000,
+  "seed": 1405,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000809,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0406": {
+  "accountId": 100000810,
+  "name": "Silly Spotty Fumblehopper",
+  "home": 2000,
+  "seed": 1406,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000811,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0407": {
+  "accountId": 100000812,
+  "name": "Wrinkleglop",
+  "home": 2000,
+  "seed": 1407,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000813,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0408": {
+  "accountId": 100000814,
+  "name": "Granny Star",
+  "home": 2000,
+  "seed": 1408,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000815,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0409": {
+  "accountId": 100000816,
+  "name": "Cliff Glittermonkey",
+  "home": 2000,
+  "seed": 1409,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000817,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0410": {
+  "accountId": 100000818,
+  "name": "Star Huckleswirl",
+  "home": 2000,
+  "seed": 1410,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000819,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0411": {
+  "accountId": 100000820,
+  "name": "Doctor Snuffy",
+  "home": 2000,
+  "seed": 1411,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000821,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0412": {
+  "accountId": 100000822,
+  "name": "Silly Petalsnout",
+  "home": 2000,
+  "seed": 1412,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000823,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0413": {
+  "accountId": 100000824,
+  "name": "Candy Bananapocket",
+  "home": 2000,
+  "seed": 1413,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000825,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0414": {
+  "accountId": 100000826,
+  "name": "Fiddlefoot",
+  "home": 2000,
+  "seed": 1414,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000827,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0415": {
+  "accountId": 100000828,
+  "name": "Ugly Freckles",
+  "home": 2000,
+  "seed": 1415,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000829,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0416": {
+  "accountId": 100000830,
+  "name": "Wondermush",
+  "home": 2000,
+  "seed": 1416,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000831,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0417": {
+  "accountId": 100000832,
+  "name": "Loopensnoop",
+  "home": 2000,
+  "seed": 1417,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000833,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0418": {
+  "accountId": 100000834,
+  "name": "Reggie",
+  "home": 2000,
+  "seed": 1418,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000835,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0419": {
+  "accountId": 100000836,
+  "name": "Sparklegoober",
+  "home": 2000,
+  "seed": 1419,
+  "gender": "m",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000837,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0420": {
+  "accountId": 100000838,
+  "name": "Smirky Dizzenflipper",
+  "home": 2000,
+  "seed": 1420,
+  "gender": "f",
+  "tier": 1,
+  "style": "grinder",
+  "avId": 100000839,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0421": {
+  "accountId": 100000840,
+  "name": "Bonkers Dizzenstink",
+  "home": 2000,
+  "seed": 1421,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000841,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0422": {
+  "accountId": 100000842,
+  "name": "Weird Loopenroni",
+  "home": 2000,
+  "seed": 1422,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000843,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0423": {
+  "accountId": 100000844,
+  "name": "Rufflesnooker",
+  "home": 2000,
+  "seed": 1423,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000845,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0424": {
+  "accountId": 100000846,
+  "name": "Loopy Toppenjinks",
+  "home": 2000,
+  "seed": 1424,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000847,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0425": {
+  "accountId": 100000848,
+  "name": "Jeeperphew",
+  "home": 2000,
+  "seed": 1425,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000849,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0426": {
+  "accountId": 100000850,
+  "name": "Fat Glittertwist",
+  "home": 2000,
+  "seed": 1426,
+  "gender": "m",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000851,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0427": {
+  "accountId": 100000852,
+  "name": "C.J. Bananazap",
+  "home": 2000,
+  "seed": 1427,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000853,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0428": {
+  "accountId": 100000854,
+  "name": "Colonel Bumberhoffer",
+  "home": 2000,
+  "seed": 1428,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000855,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0429": {
+  "accountId": 100000856,
+  "name": "Cool Cliff",
+  "home": 2000,
+  "seed": 1429,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000857,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0430": {
+  "accountId": 100000858,
+  "name": "Aunt Pickleklunk",
+  "home": 2000,
+  "seed": 1430,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000859,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0431": {
+  "accountId": 100000860,
+  "name": "Sheriff Crinklejinks",
+  "home": 2000,
+  "seed": 1431,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000861,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0432": {
+  "accountId": 100000862,
+  "name": "Sheriff Beany",
+  "home": 2000,
+  "seed": 1432,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000863,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0433": {
+  "accountId": 100000864,
+  "name": "Crinklefussen",
+  "home": 2000,
+  "seed": 1433,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000865,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0434": {
+  "accountId": 100000866,
+  "name": "King Dusty Funnycrumbs",
+  "home": 2000,
+  "seed": 1434,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000867,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0435": {
+  "accountId": 100000868,
+  "name": "Fiddlebouncer",
+  "home": 2000,
+  "seed": 1435,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000869,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0436": {
+  "accountId": 100000870,
+  "name": "Corny Hucklefuddy",
+  "home": 2000,
+  "seed": 1436,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000871,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0437": {
+  "accountId": 100000872,
+  "name": "Murky",
+  "home": 2000,
+  "seed": 1437,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000873,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0438": {
+  "accountId": 100000874,
+  "name": "Fangs Zooblepretzel",
+  "home": 2000,
+  "seed": 1438,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000875,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0439": {
+  "accountId": 100000876,
+  "name": "Skinny Bananacrumbs",
+  "home": 2000,
+  "seed": 1439,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000877,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0440": {
+  "accountId": 100000878,
+  "name": "Bumpencrumbs",
+  "home": 2000,
+  "seed": 1440,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000879,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0441": {
+  "accountId": 100000880,
+  "name": "Fat Pancake Beaniemuddle",
+  "home": 2000,
+  "seed": 1441,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000881,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0442": {
+  "accountId": 100000882,
+  "name": "Baron Ozzie",
+  "home": 2000,
+  "seed": 1442,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000883,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0443": {
+  "accountId": 100000884,
+  "name": "Cool Cuckoo",
+  "home": 2000,
+  "seed": 1443,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000885,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0444": {
+  "accountId": 100000886,
+  "name": "Colonel Furball",
+  "home": 2000,
+  "seed": 1444,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000887,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0445": {
+  "accountId": 100000888,
+  "name": "Captain Blubbergadget",
+  "home": 2000,
+  "seed": 1445,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000889,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0446": {
+  "accountId": 100000890,
+  "name": "Bouncey",
+  "home": 2000,
+  "seed": 1446,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000891,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0447": {
+  "accountId": 100000892,
+  "name": "Fumblebumper",
+  "home": 2000,
+  "seed": 1447,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000893,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0448": {
+  "accountId": 100000894,
+  "name": "Beany Nuttyflinger",
+  "home": 2000,
+  "seed": 1448,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000895,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0449": {
+  "accountId": 100000896,
+  "name": "Pepperflap",
+  "home": 2000,
+  "seed": 1449,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000897,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0450": {
+  "accountId": 100000898,
+  "name": "Smirky",
+  "home": 2000,
+  "seed": 1450,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000899,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0451": {
+  "accountId": 100000900,
+  "name": "Flipperton",
+  "home": 2000,
+  "seed": 1451,
+  "gender": "f",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000901,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0452": {
+  "accountId": 100000902,
+  "name": "Silly Kippy Megamonkey",
+  "home": 2000,
+  "seed": 1452,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000903,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0453": {
+  "accountId": 100000904,
+  "name": "Skinny Ziggy",
+  "home": 2000,
+  "seed": 1453,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000905,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0454": {
+  "accountId": 100000906,
+  "name": "Lady Sally",
+  "home": 2000,
+  "seed": 1454,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000907,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0455": {
+  "accountId": 100000908,
+  "name": "Crunchygloop",
+  "home": 2000,
+  "seed": 1455,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000909,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0456": {
+  "accountId": 100000910,
+  "name": "Domino",
+  "home": 2000,
+  "seed": 1456,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000911,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0457": {
+  "accountId": 100000912,
+  "name": "Silly Corny",
+  "home": 2000,
+  "seed": 1457,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000913,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0458": {
+  "accountId": 100000914,
+  "name": "Master Flappy Huckletoon",
+  "home": 2000,
+  "seed": 1458,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000915,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0459": {
+  "accountId": 100000916,
+  "name": "Rufflepretzel",
+  "home": 2000,
+  "seed": 1459,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000917,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0460": {
+  "accountId": 100000918,
+  "name": "Lollipop",
+  "home": 2000,
+  "seed": 1460,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000919,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0461": {
+  "accountId": 100000920,
+  "name": "Bouncey Whistletooth",
+  "home": 2000,
+  "seed": 1461,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000921,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0462": {
+  "accountId": 100000922,
+  "name": "Sniffleflapper",
+  "home": 2000,
+  "seed": 1462,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000923,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0463": {
+  "accountId": 100000924,
+  "name": "Queen Loony",
+  "home": 2000,
+  "seed": 1463,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000925,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0464": {
+  "accountId": 100000926,
+  "name": "Ugly Clover Beaniefink",
+  "home": 2000,
+  "seed": 1464,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000927,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0465": {
+  "accountId": 100000928,
+  "name": "Little Fizzlespeed",
+  "home": 2000,
+  "seed": 1465,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000929,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0466": {
+  "accountId": 100000930,
+  "name": "B.D.",
+  "home": 2000,
+  "seed": 1466,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000931,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0467": {
+  "accountId": 100000932,
+  "name": "Fiddleton",
+  "home": 2000,
+  "seed": 1467,
+  "gender": "f",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000933,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0468": {
+  "accountId": 100000934,
+  "name": "Sheriff Knuckles Sparklesticks",
+  "home": 2000,
+  "seed": 1468,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000935,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0469": {
+  "accountId": 100000936,
+  "name": "Biscuit Poppenzoom",
+  "home": 2000,
+  "seed": 1469,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000937,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0470": {
+  "accountId": 100000938,
+  "name": "Bebop",
+  "home": 2000,
+  "seed": 1470,
+  "gender": "f",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000939,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0471": {
+  "accountId": 100000940,
+  "name": "Sheriff Loopy",
+  "home": 2000,
+  "seed": 1471,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000941,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0472": {
+  "accountId": 100000942,
+  "name": "Sir Presto Electrophooey",
+  "home": 2000,
+  "seed": 1472,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000943,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0473": {
+  "accountId": 100000944,
+  "name": "Von Paddletoes",
+  "home": 2000,
+  "seed": 1473,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000945,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0474": {
+  "accountId": 100000946,
+  "name": "Sheriff Coconut",
+  "home": 2000,
+  "seed": 1474,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000947,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0475": {
+  "accountId": 100000948,
+  "name": "Prof. Reggie",
+  "home": 2000,
+  "seed": 1475,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000949,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0476": {
+  "accountId": 100000950,
+  "name": "Colonel Bagelteeth",
+  "home": 2000,
+  "seed": 1476,
+  "gender": "m",
+  "tier": 0,
+  "style": "casual",
+  "avId": 100000951,
+  "progV": 1,
+  "reach": [],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0477": {
+  "accountId": 100000952,
+  "name": "Ugly Pedalsticks",
+  "home": 2000,
+  "seed": 1477,
+  "gender": "f",
+  "tier": 0,
+  "style": "grinder",
+  "avId": 100000953,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0478": {
+  "accountId": 100000954,
+  "name": "Master Beansnooker",
+  "home": 2000,
+  "seed": 1478,
+  "gender": "m",
+  "tier": 1,
+  "style": "regular",
+  "avId": 100000955,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0479": {
+  "accountId": 100000956,
+  "name": "Duke Corny",
+  "home": 2000,
+  "seed": 1479,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000957,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ },
+ "bot-0480": {
+  "accountId": 100000958,
+  "name": "Star Squiggleton",
+  "home": 2000,
+  "seed": 1480,
+  "gender": "m",
+  "tier": 0,
+  "style": "regular",
+  "avId": 100000959,
+  "progV": 1,
+  "reach": [
+   8000
+  ],
+  "suitV": 4,
+  "loadoutV": 3
+ }
+}

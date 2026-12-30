@@ -1,0 +1,10 @@
+id: 100000806
+class: AstronAccount
+fields:
+  ACCOUNT_AV_SET: "[100000807, 0, 0, 0, 0, 0]"
+  ESTATE_ID: 0
+  ACCOUNT_AV_SET_DEL: "[]"
+  CREATED: "\"bot\""
+  LAST_LOGIN: "\"bot\""
+  ACCOUNT_ID: "\"bot-0404\""
+  ACCESS_LEVEL: "\"USER\""
