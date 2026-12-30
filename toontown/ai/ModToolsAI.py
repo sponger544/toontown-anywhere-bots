@@ -93,7 +93,7 @@ class ModToolsAI:
                 zoneId = toon.zoneId or 0
                 toons.append({'avId': toon.doId, 'name': toon.getName(), 'zone': zoneId, 'where': self.describeZone(zoneId),
                               'hp': getattr(toon, 'hp', 0), 'maxHp': getattr(toon, 'maxHp', 0),
-                              'battle': getattr(toon, 'battleId', -1) >= 0, 'access': toon.getAccessLevel(),
+                              'battle': bool(getattr(toon, 'battleId', 0)), 'access': toon.getAccessLevel(),
                               'since': int(self.since[toon.doId])})
             for avId in [a for a in self.since if a not in here]:
                 del self.since[avId]

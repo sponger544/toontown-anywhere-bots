@@ -251,7 +251,7 @@ def note_ip(name,ip):
         for old in sorted(ips,key=ips.get)[:-6]: del ips[old]
         save(db)
 # the game's database (Astron's YAML files): accounts, their toons, and which account each toon belongs to
-GAMEDB="/ot/src/astron/databases"; GAMEDB_CACHE={"t":0,"v":None}
+GAMEDB="/ot/data"; GAMEDB_CACHE={"t":0,"v":None}
 def yaml_value(v):
     v=v.strip()
     if v.startswith("(") and v.endswith(")"): v=v[1:-1]
