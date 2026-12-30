@@ -268,7 +268,6 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
                 taskMgr.doMethodLater(8.0, self.__showTakeoverResult, self.uniqueName('takeoverResult'))
             if __astron__:
                 self.sendUpdate('setDefaultShard', [self.air.districtId])
-            self.__giveTreatPhrase()
             try:
                 self.sendFriendDetails()
                 self.notifyFriendsOnline(1)
@@ -2436,18 +2435,6 @@ class DistributedToonAI(DistributedPlayerAI.DistributedPlayerAI, DistributedSmoo
 
     def getPosIndex(self):
         return self.posIndex
-
-    def __giveTreatPhrase(self):
-        # From toontown-classic-bots: every toon gets "Trick or Treat!" (needed for the Trick-or-Treat hunt) free
-        # while Trick-or-Treat runs, instead of buying it from the Halloween catalog. Kept after the season, like a
-        # bought phrase; no phrase the toon has is removed.
-        from toontown.bots import halloween
-        if not halloween.inSeason(first2013=27):
-            return
-        own = list(self.customMessages)
-        if halloween.TREAT_PHRASE in own or len(own) >= halloween.MAX_CUSTOM:
-            return
-        self.b_setCustomMessages(own + [halloween.TREAT_PHRASE])
 
     def b_setCustomMessages(self, customMessages):
         self.d_setCustomMessages(customMessages)
