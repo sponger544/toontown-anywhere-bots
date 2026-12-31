@@ -57,9 +57,16 @@ A2=$!
 sleep 15
 python -u -m toontown.ai.AIStart --base-channel 403000000 $COMMON --district-name "Silly Meadow" etc/Configrc.prc etc/live.prc > $L/ai3.log 2>&1 &
 A3=$!
-# the bot AI logs its ~420 bot toons in through the server like players (see docker/README.md "The bots");
+# the bot AI logs its pool of bot toons in through the server like players (see docker/README.md "The bots");
 # it must start after the districts are up, on the bot pool's own channel range (404000000).
 sleep 30
+# PROGRESS: the one-time reset of the pool to its TIER_MIX bands waits for a backup to exist, so it can
+# be undone. Take that backup here (the mark is written once; the nightly loop below keeps 14 days after).
+if [ ! -f /ot/data/run/bots-progress-backup.ok ] && [ ! -f /ot/data/backups/pre-progress.tgz ]; then
+  tar czf /ot/data/backups/pre-progress.tgz -C /ot/data astrondb -C /ot/data users.json bots.json 2>/dev/null &&
+    echo "progress backup taken: /ot/data/backups/pre-progress.tgz"
+fi
+[ -f /ot/data/backups/pre-progress.tgz ] && touch /ot/data/run/bots-progress-backup.ok
 python -u -m toontown.bots.BotAIStart --base-channel 404000000 $COMMON etc/Configrc.prc etc/live.prc > $L/bots.log 2>&1 &
 BOTS=$!
 # nightly backup of the toons and users, keeping 14 days

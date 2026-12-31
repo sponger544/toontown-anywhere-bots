@@ -139,6 +139,17 @@ class BotPool:
         if os.path.exists(self.path):
             with open(self.path) as f:
                 self.registry = json.load(f)
+            # SHRINK: a smaller bot-pool-size leaves the extra keys behind (bot-2001.. when the pool went
+            # 3000 -> 2000). They are never read again, but they bloat the registry and the /mod read of
+            # it, so drop anything past the pool. Their DB objects stay -- ids are never reused.
+            extra = [k for k in self.registry
+                     if k != LUCKY['key'] and progress_pool.keyNumber(k) > self.size]
+            if extra:
+                for k in extra:
+                    del self.registry[k]
+                self.save()
+                self.notify.info('[TTBOTS] pool: dropped %d registry entries past the %d-bot pool'
+                                 % (len(extra), self.size))
         self.specs = self.__makeSpecs()
         self.pending = [s['key'] for s in self.specs if not self.registry.get(s['key'], {}).get('avId')]
         self.notify.info('[TTBOTS] pool: %d bots, %d in the DB, %d to create' % (
