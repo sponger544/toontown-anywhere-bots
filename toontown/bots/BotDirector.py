@@ -187,7 +187,11 @@ class BotDirector(DirectObject):
         # cores and astrond 5.4, which is what made a single busy district feel slow ("the other districts
         # are affecting the game clock"). They are not the bot loops: those idle at 0.2 ms. It is the traffic.
         name = self.districtName(districtId)
-        if not self.districtQuota(districtId, name):
+        # The district THIS process was started for always opens its views. districtQuota is looked up by NAME,
+        # and a process does not know the name of a district that has not registered yet -- so asking the panel
+        # here made Toon Valley and Silly Meadow read Giggle Grove's row (whichever registered first), find it
+        # switched off, and skip their OWN district: 667 bots created, none logged in.
+        if not self.owns(districtId) and not self.districtQuota(districtId, name):
             self.__offDistricts.add(districtId)
             self.notify.info('[TTBOTS] director: %s is switched off -- no views, no bots' % name)
             return
