@@ -378,7 +378,10 @@ function renderBots() {
     if ($('botsMsg').textContent === DIRTY_MSG) $('botsMsg').textContent = '';
   }
   if (botsDirty && $('botDistricts').innerHTML) return;   // mid-edit: keep what is on screen
-  // a district the bots have not told us about yet falls back to what run.sh starts, so the boxes are never empty
+  // A redraw replaces the whole pane's innerHTML, so the field that had focus is destroyed and the caret goes
+  // with it -- which is how typing a world cap lost both the value and the focus. Put them back.
+  const act = document.activeElement;
+  const keep = act && act.id ? { id: act.id, sel: act.selectionStart, send: act.selectionEnd } : null;
   const names = live.map((d) => d.district);
   Object.keys(cfg).forEach((n) => { if (names.indexOf(n) < 0) names.push(n) });
   box.innerHTML = names.length ? names.map((n) => {
@@ -398,11 +401,34 @@ function renderBots() {
       .map((o) => '<option value="' + o[0] + '"' + (idle === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
     '</select></label>' +
     '<label class="sub" style="display:flex;gap:6px;align-items:center">World cap' +
-    '<input type="number" id="botCap" min="1" max="600" step="1" value="' + cap + '" style="width:90px"> bots</label>' +
-    '<span class="sub">split across the districts that are on</span></div>'
+    '<input type="number" id="botCap" min="1" max="2000" step="1" value="' + cap + '" style="width:90px"> bots</label>' +
+    '<span class="sub" id="botCapHint">' + capHint(cap, names.length) + '</span></div>'
     : '<p class="empty">No district has reported yet.</p>';
+  // restore what the redraw destroyed: the caret, and the value being typed (a redraw mid-keystroke would
+  // otherwise replace it with the saved one)
+  if (keep) {
+    const el = $(keep.id);
+    if (el) {
+      el.focus();
+      try { if (el.setSelectionRange && keep.sel != null) el.setSelectionRange(keep.sel, keep.send) } catch (e) {}
+    }
+  }
 }
 // does the pane show exactly what is saved? then a redraw is harmless
+// What the cap WORKS OUT TO, stated on screen. The rule is easy to state and hard to remember: the cap is
+// divided by the districts that are on, and when fewer than DISTRICTS are on and the cap is under half the
+// maximum, half the maximum is used instead -- so the pool stays high while staying under the cap.
+const CAP_MAX = 2000, DISTRICTS = 3;
+function capHint(cap, nOn) {
+  const n = Math.max(1, nOn || 1);
+  let c = cap;
+  const floored = n < DISTRICTS && cap < CAP_MAX / 2;
+  if (floored) c = CAP_MAX / 2;
+  const each = Math.max(1, Math.floor(c / n));
+  return floored
+    ? 'each district gets ' + each + ' (' + n + ' on; under half the max, so ' + (CAP_MAX / 2) + ' is used)'
+    : 'each district gets ' + each + ' (' + n + ' on)';
+}
 function botsMatches(cfg) {
   let same = true;
   document.querySelectorAll('#botDistricts [data-botn]').forEach((el) => {
@@ -413,6 +439,12 @@ function botsMatches(cfg) {
     const c = cfg[cb.dataset.boton] || {};
     if (cb.checked !== (c.enabled !== false)) same = false;
   });
+  // the world cap and the idle selector are part of "is this what is saved" too: without them an edited cap
+  // looked unchanged, the pane redrew from the saved file and threw the typing away (and stole the focus).
+  const b = (state && state.bots) || {};
+  const capEl = $('botCap'), idleEl = $('botIdle');
+  if (capEl && String(capEl.value) !== String(b.cap == null ? 600 : b.cap)) same = false;
+  if (idleEl && idleEl.value !== (b.idle || 'auto')) same = false;
   return same;
 }
 function botsForm() {
@@ -430,6 +462,16 @@ function botsForm() {
   if (e.target.closest && e.target.closest('#botDistricts') && !botsDirty) {
     botsDirty = true; $('botsMsg').textContent = DIRTY_MSG;
   }
+  // the cap hint tracks the field, so the rule is visible while it is being edited rather than after a save
+  if (e.target && e.target.id === 'botCap') {
+    const hint = $('botCapHint');
+    if (hint) {
+      const on = document.querySelectorAll('#botDistricts [data-boton]').length;
+      let lit = 0;
+      document.querySelectorAll('#botDistricts [data-boton]').forEach((cb) => { if (cb.checked) lit++ });
+      hint.textContent = capHint(Number(e.target.value) || 0, lit || on);
+    }
+  }
 }, true));
 $('botsSave').addEventListener('click', async () => {
   const form = botsForm(), msg = $('botsMsg');
@@ -439,9 +481,9 @@ $('botsSave').addEventListener('click', async () => {
     if (!Number.isInteger(v) || v < 1 || v > 600) { msg.textContent = 'Bots in ' + n + ' must be a whole number from 1 to 600.'; return }
     form[n].count = v;
   }
-  if (form.cap != null) {
-    const c = Number(form.cap);
-    if (!Number.isInteger(c) || c < 1 || c > 600) { msg.textContent = 'The world cap must be a whole number from 1 to 600.'; return }
+  if (form.cap != null) {                       // the WORLD cap has its own range: it is divided between
+    const c = Number(form.cap);                 // districts, so 1000 is meaningful where a district's 600 is not
+    if (!Number.isInteger(c) || c < 1 || c > 2000) { msg.textContent = 'The world cap must be a whole number from 1 to 2000.'; return }
     form.cap = c;
   }
   $('botsSave').disabled = true;

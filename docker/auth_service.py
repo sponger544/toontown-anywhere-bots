@@ -473,7 +473,10 @@ def update_ask(kind,by):
 BOTS_DISTRICTS="/ot/data/bots-districts.json"
 RUN_DIR="/ot/data/run"
 RUN_SWITCH=os.path.join(RUN_DIR,"bots.enabled")
-BOTS_MAX=600
+BOTS_MAX=600          # a district's own count: the original game's clients capped at ~600 toons
+CAP_MAX=2000          # the WORLD cap is a different thing -- it is divided between districts, so a
+                      # larger number is meaningful. BOTS_MAX was applied to both, which silently
+                      # clamped a world cap of 1000 to 600 with no word about it.
 BOTS_DEFAULT_CAP=600
 # IDLE: what the bot population does while nobody is on. "always" fills to the cap (the world is busy when you
 # log in), "auto" follows the PROGRESSION auto-switch (a real player online), "never" idles everything.
@@ -484,7 +487,7 @@ def bots_cfg():
     if not isinstance(d,dict): d={}
     return d
 def bots_cap():
-    try: return max(1,min(BOTS_MAX,int(bots_cfg().get("cap",BOTS_DEFAULT_CAP))))
+    try: return max(1,min(CAP_MAX,int(bots_cfg().get("cap",BOTS_DEFAULT_CAP))))
     except (TypeError,ValueError): return BOTS_DEFAULT_CAP
 def bots_idle():
     m=bots_cfg().get("idle","auto")
@@ -510,7 +513,7 @@ def districts_write(req,by):
     for k,v in req.items():
         key=str(k).strip()[:60]
         if key=="cap":
-            try: cap=max(1,min(BOTS_MAX,int(v)))
+            try: cap=max(1,min(CAP_MAX,int(v)))
             except (TypeError,ValueError): return "The world cap is not a whole number.",None
             continue
         if key=="idle":

@@ -76,7 +76,10 @@ STYLE_RANK = {'grinder': 0, 'regular': 1, 'casual': 2}     # logins prefer grind
 # at 500-600 toons, so a district may not ask for more than a client could ever show).
 BOTS_JSON_FILE = os.path.join('/ot', 'data', 'bots-districts.json')
 MAX_DISTRICT_BOTS = 550
-WORLD_CAP_MAX = 600      # the panel's per-district and world cap ceiling (auth_service BOTS_MAX)
+WORLD_CAP_MAX = 2000     # the panel's WORLD cap ceiling (auth_service CAP_MAX); a district's own
+                         # count is capped by MAX_DISTRICT_BOTS, the world cap is not
+DISTRICTS = 3            # how many districts run.sh starts; the cap split floors at half the maximum
+                         # when fewer of them are on
 PLACE_KINDS = ('fountain', 'gazebo', 'trolley', 'gagshop', 'hq', 'fishing', 'clothes', 'petshop', 'statue',
                'toonhall', 'bank', 'library', 'school', 'partygate', 'gametable', 'picnictable', 'golfkart',
                'racingpad', 'viewingpad', 'leaderboard', 'kartshop')
@@ -943,7 +946,13 @@ class BotDirector(DirectObject):
             return None
         on = [k for k, v in (self.districtCfgRaw() or {}).items() if v.get('enabled', True)]
         n = max(1, len(on))
-        return max(1, int(cap) // n)
+        # OWNER'S RULE: with fewer districts on than the world holds, a low cap would waste the pool -- cap 100
+        # with one district on ran 100 toons where 1000 fit. Raising it to half the maximum keeps the pool high
+        # while staying under the cap, splits evenly, and removes the odd edge cases (cap 100 with three on is
+        # 33 each, which is what three districts sharing 100 means).
+        if n < DISTRICTS and cap < WORLD_CAP_MAX // 2:
+            cap = WORLD_CAP_MAX // 2
+        return max(1, int(cap) // n) if cap >= n else 1
 
     def districtCfgRaw(self):
         """{key: {"count": int, "enabled": bool}} as the panel wrote it -- the quota map drops the disabled
@@ -1124,7 +1133,11 @@ class BotDirector(DirectObject):
                 a.min *= share
                 a.max *= share
         # scale so the total fits the online pool (cap): all of it online, inside every range
-        cap = min(self.cap, len(self.pool.specs))
+        # The panel's world cap is the pool this district may fill, so it scales the AREA targets too --
+        # otherwise the areas aim for sum(a.max) (~526) and only the quota stops the overflow, which leaves the
+        # spread wrong even when the population is right.
+        share = self.capShare()
+        cap = min(self.cap if share is None else share, len(self.pool.specs))
         # POP: targets count bots in sight, so keep part of the pool for the ones out of it (in shops, trolley
         # games, doors' quiet zones): the share measured now, never under HIDDEN_SHARE
         self.rollHidden = getattr(self, 'hidden', 0)
@@ -1247,6 +1260,12 @@ class BotDirector(DirectObject):
         # only to sum(a.max) shared across all districts (~526), so 500 in the panel meant ~60 in the world.
         quota = self.districtQuota(districtId, self.districtName(districtId)) \
             if districtId is not None else None
+        # The panel's WORLD cap is the ceiling that matters: bot-cap is per process (1650 each, so 4950 world)
+        # and only ever gated this loop, which is why the world reached 1184 toons. When the panel sets a cap
+        # it REPLACES bot-cap here rather than sitting beside it.
+        share = self.capShare()
+        if share is not None:
+            quota = share if quota is None else min(quota, share)
         if quota is not None:
             held = sum(counts.values())
             room = quota - held
