@@ -90,6 +90,7 @@ class BotDirector(DirectObject):
         self.pool = BotPool(air)
         self.world = None
         self.bots = {}               # avId -> BotToon (every bot with a DB toon)
+        self.__offDistricts = set()  # SPLIT: districts the panel switched off -- no views, no bots, no traffic
         # SPLIT: per-district views. Zone ids are the SAME in every district (a hood is 2000 everywhere),
         # so `views` must stay a merge of all of them or the three districts overwrite each other; the
         # per-bot district decides which district's view a bot actually belongs to.
@@ -173,6 +174,16 @@ class BotDirector(DirectObject):
         # SPLIT: every district gets its own zone views. openView keys views by (parentId << 32) | zoneId,
         # so the views are already per-district; the director used to keep them in one dict keyed by zone
         # alone, which silently merged the three districts (and left bots in the others invisible).
+        #
+        # A district the panel has switched OFF opens no views at all. Each one held 2064 open views and so
+        # received every object update in the world with nothing to do for it -- an empty district cost 1.9
+        # cores and astrond 5.4, which is what made a single busy district feel slow ("the other districts
+        # are affecting the game clock"). They are not the bot loops: those idle at 0.2 ms. It is the traffic.
+        name = self.air.districts.get(districtId, {}).get('name', '?')
+        if not self.districtQuota(districtId, name):
+            self.__offDistricts.add(districtId)
+            self.notify.info('[TTBOTS] director: %s is switched off -- no views, no bots' % name)
+            return
         dv = self.districtViews.setdefault(districtId, {})
         self.districtMgmt[districtId] = self.air.openView(districtId, OTP_ZONE_ID_MANAGEMENT)
         self.districtStats[districtId] = self.air.openView(districtId, OTP_ZONE_ID_DISTRICTS_STATS)  # PROGRESSION
