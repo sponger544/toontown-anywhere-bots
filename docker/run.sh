@@ -67,11 +67,27 @@ if [ ! -f /ot/data/run/bots-progress-backup.ok ] && [ ! -f /ot/data/backups/pre-
     echo "progress backup taken: /ot/data/backups/pre-progress.tgz"
 fi
 [ -f /ot/data/backups/pre-progress.tgz ] && touch /ot/data/run/bots-progress-backup.ok
-python -u -m toontown.bots.BotAIStart --base-channel 404000000 $COMMON etc/Configrc.prc etc/live.prc > $L/bots.log 2>&1 &
-BOTS=$!
+# SPLIT: one bot process per DISTRICT. The bot tick is single-threaded, so three districts' pools in one
+# process shared one budget and the district a player stood in was starved by the other two -- enabling a
+# second district made his own toons slower. Each process owns one district, its own slice of the pool's
+# registry keys, its own status file and its own log.
+BOTS=""
+i=0
+for DN in "Toon Valley" "Giggle Grove" "Silly Meadow"; do
+  i=$((i + 1))
+  SLUG=$(echo "$DN" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '_' | sed 's/^_//; s/_$//')
+  python -u -m toontown.bots.BotAIStart --base-channel $((404000000 + i * 1000000)) \
+    --district "$DN" --district-name "$DN" --shard $i --shards 3 \
+    $COMMON etc/Configrc.prc etc/live.prc > $L/bots-$SLUG.log 2>&1 &
+  BOTS="$BOTS $!"
+  sleep 10
+done
 # nightly backup of the toons and users, keeping 14 days
 ( while true; do sleep 86400; tar czf /ot/data/backups/auto-$(date +%Y%m%d-%H%M).tgz -C /ot/data astrondb -C /ot/data users.json 2>/dev/null; ls -1t /ot/data/backups/auto-*.tgz | tail -n +15 | xargs -r rm -f; done ) &
-# if the UberDOG, a district or the bot AI dies, exit so Docker restarts everything
-while kill -0 $UD 2>/dev/null && kill -0 $A1 2>/dev/null && kill -0 $A2 2>/dev/null && kill -0 $A3 2>/dev/null && kill -0 $BOTS 2>/dev/null; do sleep 20; done
+# if the UberDOG, a district or any bot AI dies, exit so Docker restarts everything
+while kill -0 $UD 2>/dev/null && kill -0 $A1 2>/dev/null && kill -0 $A2 2>/dev/null && kill -0 $A3 2>/dev/null; do
+  for b in $BOTS; do kill -0 $b 2>/dev/null || break 2; done
+  sleep 20
+done
 echo "a game process died; exiting so the container restarts" >&2
 exit 1

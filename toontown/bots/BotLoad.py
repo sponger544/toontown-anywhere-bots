@@ -200,7 +200,8 @@ class LoadGuard:
         cur = getattr(self, 'idleSince', {})
         busy = set(self.director.playerDistricts.values())
         out = {}
-        for did in getattr(self.director.air, 'districtOrder', []):
+        order = self.director.districtOrder()
+        for did in order:
             if did in busy:
                 cur.pop(did, None)
                 continue
@@ -211,7 +212,7 @@ class LoadGuard:
                 out[did] = now - since
             cur[did] = since
         for did in list(cur):
-            if did not in getattr(self.director.air, 'districtOrder', []):
+            if did not in order:
                 cur.pop(did, None)
         self.idleSince = cur
         self.director.idleDistricts = {d: for_ for d, for_ in out.items() if for_ >= IDLE_AFTER}

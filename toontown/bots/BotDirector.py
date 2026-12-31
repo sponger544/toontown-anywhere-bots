@@ -134,6 +134,9 @@ class BotDirector(DirectObject):
         self.dueServiced = 0
         self.playerDistricts = {}   # avId -> the district DO id the player is in (every district has zone 2000)
         self.idleDistricts = {}     # district doId -> how long it has had no player in it
+        # SPLIT: one process per district (BotAIStart --district). Only this district's bots are served, so the
+        # tick budget is this district's alone and another district cannot starve it.
+        self.onlyDistrict = config.GetString('bot-district', '') or None
         self.sent = 0
         self.runDir = config.GetString('bot-run-dir', '../run')
         self.botsJson = config.GetString('bot-districts-file', BOTS_JSON_FILE)   # SPLIT: the /mod panel's file
@@ -263,6 +266,20 @@ class BotDirector(DirectObject):
             self.air.botSenders.add(self.air.botChannel(e['accountId'], e['avId']))
             self.__assignDistrict(e['avId'])     # SPLIT: a bot created after start still needs a district
 
+    def districtOrder(self):
+        """The districts THIS process serves. With --district (one process per district) it is only that one;
+        without it, every district the AI repository has seen -- the old single-process behaviour."""
+        order = list(getattr(self.air, 'districtOrder', []))
+        want = getattr(self, 'onlyDistrict', None)
+        if not want:
+            return order
+        mine = [d for d in order
+                if self.air.districts.get(d, {}).get('name', '') == want or str(d) == str(want)]
+        return mine or order
+
+    def owns(self, districtId):
+        return districtId is not None and districtId in self.districtOrder()
+
     def __assignDistrict(self, avId=None):
         """SPLIT: give one unassigned bot (or re-check every district) a home. A bot keeps its district, so
         a district restart does not migrate everyone; independent pools mean each district has its own quota."""
@@ -270,7 +287,7 @@ class BotDirector(DirectObject):
             [self.bots[avId]] if avId in self.bots and self.bots[avId].districtId is None else []
         if not targets:
             return
-        for districtId in getattr(self.air, 'districtOrder', []):
+        for districtId in self.districtOrder():
             if not targets:
                 break
             name = self.air.districts.get(districtId, {}).get('name', '?')
@@ -303,7 +320,7 @@ class BotDirector(DirectObject):
         self.__assignDistrict()
         # the per-district counters changed shape, so the area ranges must be re-fit to the new district count
         self.__rollTargets(repick=False)
-        for districtId in list(getattr(self.air, 'districtOrder', [])):
+        for districtId in list(self.districtOrder()):
             name = self.air.districts.get(districtId, {}).get('name', '?')
             quota = self.districtQuota(districtId, name) or 0
             over = [b for b in self.bots.values() if b.districtId == districtId]
@@ -948,9 +965,9 @@ class BotDirector(DirectObject):
         # its own quota. Without this sum(a.max) ~ 526 was one district's ceiling shared three ways, and a
         # district the panel gave 500 filled to ~60. Widen the ranges by the number of districts the panel has
         # turned on. Applied to the freshly reset base values above, so it is idempotent across the 900 s re-roll.
-        live = [d for d in getattr(self.air, 'districtOrder', [])
+        live = [d for d in self.districtOrder()
                 if (self.districtQuota(d, self.air.districts.get(d, {}).get('name', '?')) or 0) > 0]
-        share = max(1, len(live) or len(getattr(self.air, 'districtOrder', [])) or 1)
+        share = max(1, len(live))
         if share > 1:
             for a in areas:
                 a.min *= share

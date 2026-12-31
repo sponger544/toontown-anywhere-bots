@@ -121,6 +121,13 @@ class BotPool:
         self.air = air
         self.path = config.GetString('bot-registry-file', 'astron/databases/bots.json')
         self.size = config.GetInt('bot-pool-size', POOL_SIZE)
+        # SPLIT: one process per district, each with its own registry file -- but they share ONE doId band, so
+        # each takes a disjoint slice of the keys (bot-0001.. for district 1) or all three would create the
+        # same bots. `bot-pool-shard`/`bot-pool-shards` come from BotAIStart's --district/--shards.
+        self.shard = config.GetInt('bot-pool-shard', 1)
+        self.shards = max(1, config.GetInt('bot-pool-shards', 1))
+        if self.shards > 1:
+            self.size = max(1, self.size // self.shards)
         self.perSec = config.GetFloat('bot-create-per-sec', 4.0)
         # How many creates may be outstanding at once. The DB answers asynchronously, so this -- not
         # perSec -- is what actually caps fill rate; a 3000-bot pool needs it raised or the band
@@ -134,6 +141,18 @@ class BotPool:
         self.errors = 0
         self.onReady = None             # callback(spec) when a bot has an account + toon
 
+    def keyWindow(self):
+        """[first, last] the registry keys this shard owns -- inclusive at both ends, so each per-district
+        process creates a disjoint set out of the one shared doId band. Unsharded it is the whole pool
+        (2..size) -- the original behaviour.
+
+        Shard 1 starts at 2 because bot-0001 is LUCKY, the one bot every shard shares (it already exists in the
+        DB and must not be recreated)."""
+        if self.shards <= 1:
+            return 2, self.size
+        first = 2 + (self.shard - 1) * self.size
+        return first, first + self.size - 1
+
     # ---- the pool, same every start ---------------------------------------------
     def load(self):
         if os.path.exists(self.path):
@@ -142,8 +161,9 @@ class BotPool:
             # SHRINK: a smaller bot-pool-size leaves the extra keys behind (bot-2001.. when the pool went
             # 3000 -> 2000). They are never read again, but they bloat the registry and the /mod read of
             # it, so drop anything past the pool. Their DB objects stay -- ids are never reused.
+            lo, hi = self.keyWindow()
             extra = [k for k in self.registry
-                     if k != LUCKY['key'] and progress_pool.keyNumber(k) > self.size]
+                     if k != LUCKY['key'] and not (lo <= progress_pool.keyNumber(k) <= hi)]
             if extra:
                 for k in extra:
                     del self.registry[k]
@@ -177,7 +197,10 @@ class BotPool:
         for e in self.registry.values():
             if e.get('name'):
                 used.add(e['name'])
-        for i in range(2, self.size + 1):
+        # SPLIT: shard 1 owns bot-0002.., shard 2 owns the next block, and so on -- disjoint keys, so the
+        # per-district processes create different bots out of the one shared doId band.
+        first, last = self.keyWindow()
+        for i in range(first, last + 1):
             key = 'bot-%04d' % i
             seed = 1000 + i
             rng = random.Random(seed)
