@@ -1,9 +1,9 @@
 # docker compose up -d --build   (run from this folder; the file lives at the repo root)
 services:
-  toontown-elsewhere:
-    image: toontown-elsewhere:latest
+  toontown-classic-bots:
+    image: toontown-classic-bots:latest
     build: { context: ., dockerfile: docker/Dockerfile }
-    container_name: toontown-elsewhere
+    container_name: toontown-classic-bots
     restart: unless-stopped
     logging:
       driver: json-file

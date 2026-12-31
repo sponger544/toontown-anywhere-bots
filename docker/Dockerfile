@@ -1,7 +1,7 @@
 # Open Toontown (Toontown: Anywhere + toontown-classic-bots): the whole game server in one image.
 # The bot AI process (toontown/bots/BotAIStart) starts here too — see docker/run.sh.
 #
-#   docker build -f docker/Dockerfile -t toontown-elsewhere .
+#   docker build -f docker/Dockerfile -t toontown-classic-bots .
 #
 # The image holds the game's code, Astron, Panda3D, nginx and the small services around them. It does NOT hold the game's
 # resources (the art, sound and DNA files): they are Disney's, so you supply them and mount them (see docker/README.md).

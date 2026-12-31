@@ -74,11 +74,11 @@ Disney's, so they are not in this repository or in the image: you supply them. T
 `phase_4` and the rest directly inside it.
 
 ```
-docker run -d --name toontown-elsewhere --restart unless-stopped -p 7382:80 \
+docker run -d --name toontown-classic-bots --restart unless-stopped -p 7382:80 \
   -v /srv/ot/resources:/ot/src/resources:ro \
   -v /srv/ot/databases:/ot/src/astron/databases \
   -v /srv/ot/data:/ot/data \
-  toontown-elsewhere:latest
+  toontown-classic-bots:latest
 ```
 
 Or with Compose: put the three folders next to [`docker-compose.yml`](docker-compose.yml) at the repo root and run
@@ -87,7 +87,7 @@ Or with Compose: put the three folders next to [`docker-compose.yml`](docker-com
 Wait about two and a half minutes. The server is ready when `data/logs/ai1.log`, `ai2.log` and `ai3.log` each end with `Done.`,
 and `data/logs/bots.log` shows the bots logging in. Only port 80 inside the container is published; do not publish Astron's own ports.
 
-To build the image yourself: `docker build -f docker/Dockerfile -t toontown-elsewhere .`
+To build the image yourself: `docker build -f docker/Dockerfile -t toontown-classic-bots .`
 
 More (mounts, staff accounts, sign-in, the bots, what is inside the image): [docker/README.md](docker/README.md).
 
