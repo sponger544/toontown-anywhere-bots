@@ -36,10 +36,10 @@ SLOW_BCAST = 1.0          # s between position broadcasts of a moving bot nobody
 
 # IDLE DISTRICTS: a district no real player is in broadcasts at a cheaper rate. Nobody there is watching, and the
 # bandwidth saved goes to the district that has one -- which is why 1419 bots all crawled at once.
-#
-# The rate applies to the BROADCAST, not the tick. Stretching the tick instead moves the toon further between
-# samples and leaves the client interpolating a stale position, which reads as SLOWER motion, not cheaper.
-IDLE_BCAST = 4.0           # s between position broadcasts in an unoccupied district (SLOW_BCAST is 1.0)
+# The tick throttles too (BotToon.IDLE_TICK / IDLE_EVERY), and that is the half that matters: the tick budget is
+# SHARED, so two empty districts of 200 bots each ticking at BCAST starved the district the player was in.
+# Throttling only the broadcast left the tick running and enabling them made his toons slower.
+IDLE_BCAST = 1.0           # s between position broadcasts in an unoccupied district (SLOW_BCAST is 1.0)
 IDLE_AFTER = 20.0          # s a district may be empty before it idles (a player may still be loading in)
 
 notify = DirectNotifyGlobal.directNotify.newCategory('BotLoad')
