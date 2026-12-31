@@ -19,7 +19,10 @@ parser.add_argument('--max-channels', default='999999', help='Size of the bot AI
 parser.add_argument('--stateserver', default='4002', help='Control channel of the State Server.')
 parser.add_argument('--district', help='Only serve this district (match by name, or by its do id). Each '
                                        'district gets its own process, pool registry and status file.')
-parser.add_argument('--district-name', help='The district\'s display name, when --district is a do id.')
+parser.add_argument('--district-id', type=int, help='The district\'s do id (401000001 and friends). Preferred '
+                                                    'over the name: a process only learns the districts its one '
+                                                    'district view reports, so a name match can miss.')
+parser.add_argument('--district-name', help='The district\'s display name, as the /mod panel keys its counts.')
 parser.add_argument('--shard', type=int, default=0, help='1-based: which block of the bot pool this process '
                                                          'creates (disjoint registry keys). 0 = unsharded.')
 parser.add_argument('--shards', type=int, default=1, help='How many bot processes share the pool.')
@@ -48,9 +51,14 @@ if args.eventlogger_ip:
 # per district too -- three processes writing bots.json would clobber each other (BotPool.save writes the
 # WHOLE registry), and so would three writing bots-status.json.
 if args.district:
-    slug = (args.district_name or args.district)
+    slug = (args.district or '').strip()
     slug = ''.join(c if c.isalnum() else '_' for c in slug).strip('_').lower()
-    localConfig += 'bot-district %s\n' % (args.district_name or args.district)
+    localConfig += 'bot-district %s\n' % args.district
+    if args.district_name:
+        # the panel keys its counts by NAME, so the quota lookup needs one even when the id is authoritative
+        localConfig += 'bot-district-name %s\n' % args.district_name
+    if args.district_id:
+        localConfig += 'bot-district-id %d\n' % args.district_id
     localConfig += 'bot-registry-file /ot/data/bots-%s.json\n' % slug
     localConfig += 'bot-run-dir /ot/data/run/%s\n' % slug
 if args.shard:

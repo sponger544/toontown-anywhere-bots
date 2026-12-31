@@ -76,8 +76,13 @@ i=0
 for DN in "Toon Valley" "Giggle Grove" "Silly Meadow"; do
   i=$((i + 1))
   SLUG=$(echo "$DN" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '_' | sed 's/^_//; s/_$//')
+  # SPLIT: the district's do id, which its main AI runs at 400000000 + i*1000000 + 1 (Toon Valley 401000001,
+  # Giggle Grove 402000001, Silly Meadow 403000001 -- the +1 is the district's own DO, the base is its AI).
+  # Passing it removes the name lookup: a process's repository only learns the districts its one district view
+  # reports, so matching by NAME left two of the three serving Toon Valley's id and logging 1186 toons into it.
   python -u -m toontown.bots.BotAIStart --base-channel $((404000000 + i * 1000000)) \
-    --district "$DN" --district-name "$DN" --shard $i --shards 3 \
+    --district "$DN" --district-id $((400000000 + i * 1000000 + 1)) \
+    --district-name "$DN" --shard $i --shards 3 \
     $COMMON etc/Configrc.prc etc/live.prc > $L/bots-$SLUG.log 2>&1 &
   BOTS="$BOTS $!"
   sleep 10

@@ -138,6 +138,13 @@ class BotDirector(DirectObject):
         # SPLIT: one process per district (BotAIStart --district). Only this district's bots are served, so the
         # tick budget is this district's alone and another district cannot starve it.
         self.onlyDistrict = config.GetString('bot-district', '') or None
+        # SPLIT: the district's do id, when run.sh passed one. It is authoritative -- matching by NAME alone
+        # failed for two of the three processes, whose repository only reports the districts its one district
+        # view happens to see, so all three logged their bots into Toon Valley's id (1186 toons in one hood).
+        self.onlyDistrictId = config.GetInt('bot-district-id', 0) or None
+        # the /mod panel keys its counts by NAME, so a district identified by id still needs its name to look
+        # its quota up (districtQuota tries the id, then the name).
+        self.onlyDistrictLabel = config.GetString('bot-district-name', '') or None
         self.sent = 0
         self.runDir = config.GetString('bot-run-dir', '../run')
         self.botsJson = config.GetString('bot-districts-file', BOTS_JSON_FILE)   # SPLIT: the /mod panel's file
@@ -179,7 +186,7 @@ class BotDirector(DirectObject):
         # received every object update in the world with nothing to do for it -- an empty district cost 1.9
         # cores and astrond 5.4, which is what made a single busy district feel slow ("the other districts
         # are affecting the game clock"). They are not the bot loops: those idle at 0.2 ms. It is the traffic.
-        name = self.air.districts.get(districtId, {}).get('name', '?')
+        name = self.districtName(districtId)
         if not self.districtQuota(districtId, name):
             self.__offDistricts.add(districtId)
             self.notify.info('[TTBOTS] director: %s is switched off -- no views, no bots' % name)
@@ -225,7 +232,7 @@ class BotDirector(DirectObject):
         the registry, and a bot that already has a district keeps it, so a district restart does not
         migrate everyone. Without /ot/data/bots.json every district may hold the whole pool (old behaviour);
         a district that is switched off, or whose quota is used up, gets nothing."""
-        name = self.air.districts.get(districtId, {}).get('name', '?')
+        name = self.districtName(districtId)
         quota = self.districtQuota(districtId, name)
         if not quota:
             self.notify.info('[TTBOTS] director: %s runs no bots (quota 0)' % name)
@@ -283,10 +290,23 @@ class BotDirector(DirectObject):
         Matched by name or by do id against the districts the AI repository has seen. Unlike districtOrder()
         this never falls back to "all of them": a district that has not registered yet simply has no id yet,
         and assignment is retried when it does. That is the whole point -- with a fallback, each process filled
-        whichever district answered first, and one district reached 1200 toons while its own had 400."""
+        whichever district answered first, and one district reached 1200 toons while its own had 400.
+
+        Registration is NOT enough to find it: the repository only learns the districts its one district view
+        happens to report, and two of the three processes saw just one (the log read "--district 'Giggle Grove'
+        not among [(401000001, 'Toon Valley')]"). So a name that is not registered yet is resolved against the
+        district ids themselves -- 401000001/402000001/403000001 are the same three districts every process
+        sees -- and the name is remembered for when it does register."""
         want = getattr(self, 'onlyDistrict', None)
-        if not want:
+        ownId = getattr(self, 'onlyDistrictId', None)
+        if not want and not ownId:
             return None
+        if ownId:
+            # authoritative. A district this process has not seen yet still resolves to its own id -- the ids
+            # are fixed (401000001/402000001/403000001) and __districtUp assigns as soon as it registers.
+            # Demanding it be already-known made every process fall through to the name loop and serve
+            # Toon Valley, which is the 1186-toons-in-one-hood report.
+            return ownId
         for d in getattr(self.air, 'districtOrder', []):
             if self.air.districts.get(d, {}).get('name', '') == want or str(d) == str(want):
                 return d
@@ -300,6 +320,18 @@ class BotDirector(DirectObject):
             return list(getattr(self.air, 'districtOrder', []))
         return [own]
 
+    def districtName(self, districtId):
+        """The district's display name. A process only learns the districts its own district view reports, so
+        this district's name may not be in air.districts yet -- and a bot logged in with '?' as its district
+        name lands in whichever district the UD asks for, which is why the /mod panel showed every toon in
+        Toon Valley. --district-name is authoritative when run.sh passed one."""
+        name = self.air.districts.get(districtId, {}).get('name')
+        if name and name != '?':
+            return name
+        if self.owns(districtId) and getattr(self, 'onlyDistrictLabel', None):
+            return self.onlyDistrictLabel
+        return name or '?'
+
     def owns(self, districtId):
         return districtId is not None and districtId in self.districtOrder()
 
@@ -310,10 +342,17 @@ class BotDirector(DirectObject):
             [self.bots[avId]] if avId in self.bots and self.bots[avId].districtId is None else []
         if not targets:
             return
+        if not getattr(self, '__assignShown', False) and len(self.bots) > 50:
+            self.__assignShown = True
+            self.notify.info('[TTBOTS] director: assigning %d unassigned bots; districts %s, quotas %s, '
+                             'configured %s' % (len(targets), self.districtOrder(),
+                                               {d: self.districtQuota(d, self.air.districts.get(d, {}).get('name'))
+                                                for d in self.air.districtOrder},
+                                               self.districtsConfigured))
         for districtId in self.districtOrder():
             if not targets:
                 break
-            name = self.air.districts.get(districtId, {}).get('name', '?')
+            name = self.districtName(districtId)
             quota = self.districtQuota(districtId, name)
             if not quota:
                 continue
@@ -344,7 +383,7 @@ class BotDirector(DirectObject):
         # the per-district counters changed shape, so the area ranges must be re-fit to the new district count
         self.__rollTargets(repick=False)
         for districtId in list(self.districtOrder()):
-            name = self.air.districts.get(districtId, {}).get('name', '?')
+            name = self.districtName(districtId)
             quota = self.districtQuota(districtId, name) or 0
             over = [b for b in self.bots.values() if b.districtId == districtId]
             over.sort(key=lambda b: b.state != 'present')       # log the idle ones out first
@@ -874,6 +913,8 @@ class BotDirector(DirectObject):
         v = cfg.get(str(districtId))
         if v is None:
             v = cfg.get(name)
+        if v is None:
+            v = cfg.get(getattr(self, 'onlyDistrictLabel', None) or '')
         return 0 if v is None else v
 
     def districtCfg(self):
@@ -1134,7 +1175,7 @@ class BotDirector(DirectObject):
         logins, moves = self.loginsPerSec, self.movesPerSec
         # SPLIT (option A): this district's own quota is its population ceiling. Without it a district filled
         # only to sum(a.max) shared across all districts (~526), so 500 in the panel meant ~60 in the world.
-        quota = self.districtQuota(districtId, self.air.districts.get(districtId, {}).get('name', '?')) \
+        quota = self.districtQuota(districtId, self.districtName(districtId)) \
             if districtId is not None else None
         if quota is not None:
             held = sum(counts.values())
