@@ -525,7 +525,7 @@ bb.HUB.helpHook = helpPlayer
 class Restock(Activity):
     name = 'restock'
     weight = 5.0
-    kinds = ('playground',)
+    kinds = ('playground', 'street')     # a street bot walks home first: every Gag Shop is in a playground
     label = 'to-shop'
 
     @classmethod
@@ -537,11 +537,22 @@ class Restock(Activity):
         # takes only stocked bots, bb.stocked): below that it shops, and the trip fills the pouch (lifekit)
         if money < 15 or bb.stocked(bot):
             return False
-        return any(p['kind'] == 'gagshop' for p in bot.area.doors)
+        if any(p['kind'] == 'gagshop' for p in bot.area.doors):
+            return True
+        # A street has no Gag Shop of its own, and canWalkTo only reaches inside its own component, so a street bot
+        # buys in the playground of its hood (taskplan's own 'restock' goal names that playground too).
+        return bot.area.kind == 'street' and bot.area.hood in bot.director.world.areas
 
     def start(self):
         bb.HUB.ensure(self.director)
         a, d, bot = self.bot.area, self.director, self.bot
+        if not any(p['kind'] == 'gagshop' for p in a.doors):
+            # the shop is in the hood's playground: go there, and the same activity runs again once we arrive
+            pg = d.world.areas.get(a.hood)
+            if pg is None or pg is a:
+                return False
+            self.label = 'to-shop'
+            return d.travel(bot, pg, why='restock')
         self.full, self.why = False, 'no walk to the gag shop'
         for p in a.doors:
             if p['kind'] != 'gagshop' or not d.canWalkTo(bot, p):
@@ -570,13 +581,21 @@ class Restock(Activity):
         return ok
 
     def onDirect(self, fieldName, args):
-        self.visit.onDirect(fieldName, args)
+        v = getattr(self, 'visit', None)
+        if v is not None:
+            v.onDirect(fieldName, args)
 
     def onField(self, obj, fieldName, args):
-        self.visit.onField(obj, fieldName, args)
+        v = getattr(self, 'visit', None)
+        if v is not None:
+            v.onField(obj, fieldName, args)
 
     def stop(self, why):
-        v = self.visit
+        v = getattr(self, 'visit', None)      # travelling to the hood's playground has no visit yet
+        if v is None:
+            if self.bot.path and why != 'travel':
+                self.bot.stopWalking()
+            return
         if v.phase not in ('walk', 'out', 'enter'):
             v.abort(why)
         elif self.bot.path and why != 'travel':
