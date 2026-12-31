@@ -18,7 +18,7 @@ import random
 import time
 import traceback
 
-VERSION = 1
+VERSION = 2           # 2 = the TIER_MIX bands replaced "everyone is a fresh level-1" (v1 reset them all to tier 0)
 CREW_FIRST, CREW_LAST = 301, 360
 BACKUP_MARK = 'bots-progress-backup.ok'
 TTC = 2000
