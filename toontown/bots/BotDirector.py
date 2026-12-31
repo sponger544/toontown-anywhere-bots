@@ -91,6 +91,9 @@ class BotDirector(DirectObject):
         self.districtStats = {}      # district doId -> district stats view
         self.__districtReady = False  # SPLIT: the per-pool startup work runs on the first district only
         self.districtQuotas = {}     # SPLIT: district doId -> how many bots that district runs (the panel writes it)
+        self.districtsMtime = 0      # SPLIT: mtime of the panel's config, so a change is picked up live
+        self.districtsCache = {}     # SPLIT: {key: quota} for the districts that are on
+        self.districtsConfigured = False  # SPLIT: True once the panel's file configures districts at all
         self.views = {}              # zoneId -> BotZoneView (shared)
         self.mgmtView = None
         self.statsView = None        # PROGRESSION: the district's ToontownDistrictStats (avatar count)
@@ -273,6 +276,31 @@ class BotDirector(DirectObject):
             targets = targets[room:]
             self.notify.info('[TTBOTS] director: %s takes %d bots (%d of %d placed there)' % (
                 name, placed, have + placed, quota))
+
+    def __districtLimits(self, now):
+        """SPLIT: apply the panel's per-district counts while the server runs. Raising a count hands unassigned
+        bots to that district; lowering one releases the excess (they log out and go spare, so a district can be
+        thinned without restarting the process)."""
+        if now - getattr(self, 'lastLimits', 0.0) < 2.0:
+            return
+        before = dict(self.districtsCache)
+        self.districtCfg()                              # re-reads only when the file changed
+        if self.districtsCache == before:
+            return
+        self.lastLimits = now
+        self.__assignDistrict()
+        for districtId in list(getattr(self.air, 'districtOrder', [])):
+            name = self.air.districts.get(districtId, {}).get('name', '?')
+            quota = self.districtQuota(districtId, name) or 0
+            over = [b for b in self.bots.values() if b.districtId == districtId]
+            over.sort(key=lambda b: b.state != 'present')       # log the idle ones out first
+            for bot in over[quota:]:
+                if bot.state == 'present' and bot.travel is None:
+                    self.__send(bot, None, 'district full')
+                bot.districtId = None
+                bot.districtName = ''
+            self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released)' % (
+                name, quota, len(over[quota:])))
 
     def viewOf(self, zoneId):
         return self.views.get(zoneId)
@@ -684,28 +712,53 @@ class BotDirector(DirectObject):
         self.enabled = on
 
     def districtQuota(self, districtId, name):
-        """SPLIT: how many bots this district runs. /ot/data/bots-districts.json (written by the /mod panel) holds
-        per-district counts; until one exists every district runs the whole pool, which is the old
-        behaviour. A district absent from the file gets nothing (the panel's unchecked box)."""
+        """SPLIT: how many bots this district runs, or None when the panel has not configured districts at
+        all (then every district may hold the whole pool, the old behaviour). Once the file configures
+        districts, one that is switched off or simply absent runs none -- that is the panel's unchecked box."""
+        cfg = self.districtCfg()
+        if not cfg:
+            return self.cap
+        v = cfg.get(str(districtId))
+        if v is None:
+            v = cfg.get(name)
+        return self.cap if v is None and not self.districtsConfigured else v
+
+    def districtCfg(self):
+        """the panel's per-district config, re-read when the file changes (mtime). {key: quota} for the keys
+        that are on; an empty result means "no config yet"."""
+        try:
+            m = os.path.getmtime(self.botsJson)
+        except OSError:
+            return {}
+        if m == self.districtsMtime and (self.districtsCache or self.districtsConfigured):
+            return self.districtsCache
+        self.districtsMtime = m
         try:
             with open(self.botsJson) as f:
-                cfg = json.load(f)
-        except (OSError, ValueError):
-            cfg = {}
-        d = cfg.get('districts')
-        if not isinstance(d, dict) or not d:
-            return self.cap
-        entry = d.get(str(districtId))
-        if entry is None:
-            entry = d.get(name)
-        if isinstance(entry, dict):
-            if not entry.get('enabled', True):
-                return 0
-            entry = entry.get('count', self.cap)
-        try:
-            return max(0, min(int(entry), MAX_DISTRICT_BOTS))
-        except (TypeError, ValueError):
-            return self.cap
+                d = json.load(f).get('districts')
+        except (OSError, ValueError, AttributeError):
+            d = None
+        out = {}
+        self.districtsConfigured = isinstance(d, dict) and bool(d)
+        if self.districtsConfigured:
+            for key, entry in d.items():
+                if isinstance(entry, dict):
+                    if not entry.get('enabled', True):
+                        continue
+                    count = entry.get('count', 0)
+                else:
+                    count = entry
+                try:
+                    count = max(0, min(int(count), MAX_DISTRICT_BOTS))
+                except (TypeError, ValueError):
+                    continue
+                out[str(key)] = count
+        self.districtsCache = out
+        if out != getattr(self, 'districtsLast', None):
+            self.districtsLast = out
+            self.notify.info('[TTBOTS] director: per-district bot limits %s' % (
+                ', '.join('%s=%d' % (k, v) for k, v in sorted(out.items())) or 'none'))
+        return out
 
     def eligible(self, bot, area):
         """May this bot stand here? (Where the director PUTS it is placeable().)"""
@@ -818,6 +871,7 @@ class BotDirector(DirectObject):
 
     def __direct(self, now):
         self.__readSwitch()
+        self.__districtLimits(now)                 # SPLIT: the panel's counts, re-read live
         self.__syncStep(now)
         self.__pace(now)                              # PROGRESSION
         self.__progressPass(now)

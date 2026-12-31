@@ -401,7 +401,16 @@ def mod_state(withLog=True):
     try: openReports=mod_reports()["open"]
     except Exception: openReports=0
     return {"now":int(time.time()),"districts":districts,"banned":banned,"log":log,"accountCount":len(users),"openReports":openReports,"waitingNames":len(waiting_names()),
-            "ipBans":sorted(({"ip":k,**v} for k,v in ipbans().items()),key=lambda b:-b.get("time",0))}
+            "ipBans":sorted(({"ip":k,**v} for k,v in ipbans().items()),key=lambda b:-b.get("time",0)),
+            "bots":{"districts":bots_districts(),"status":bots_status()}}
+def bots_status():
+    """the bot AI's own report (<run>/bots-status.txt), so the panel can show what the counts did"""
+    try:
+        for p in ("/ot/data/run/bots-status.txt","../run/bots-status.txt"):
+            line=open(p,encoding="utf8",errors="replace").readline().strip()
+            if line: return line
+    except OSError: pass
+    return ""
 def mod_command(action,avId,text,by,**extra):
     os.makedirs(os.path.join(MOD,"cmd"),exist_ok=True); os.makedirs(os.path.join(MOD,"done"),exist_ok=True)
     now=time.time()
@@ -456,6 +465,44 @@ def update_ask(kind,by):
         with open(request+".new","w") as f: json.dump({"kind":kind,"by":by,"time":int(time.time())},f)
         os.replace(request+".new",request)
     mod_audit(by,"started a %s"%("full server update" if kind=="full" else "pack rebuild")); return None,{}
+# ---- the bots' per-district pools. The bot AI re-reads BOTS_DISTRICTS (mtime) on its own director tick, so a
+# count or a checkbox only needs a restart when the POOL itself changes (the bot process reads it once at start).
+BOTS_DISTRICTS="/ot/data/bots-districts.json"
+RUN_DIR="/ot/data/run"
+RUN_SWITCH=os.path.join(RUN_DIR,"bots.enabled")
+BOTS_MAX=1000
+def bots_districts():
+    """what is in the file now: {district: {"count": int, "enabled": bool}} ({} when nobody has set it)"""
+    try: d=json.load(open(BOTS_DISTRICTS)).get("districts")
+    except (OSError,ValueError,AttributeError): return {}
+    return d if isinstance(d,dict) else {}
+def districts_write(req,by):
+    """save the panel's per-district counts and switches. Counts are 0-1000 ints; a district absent from
+    the reply is dropped, which is how an unchecked box switches a district's bots off.
+    The bot AI re-reads the file by mtime, so saving applies without a restart; the ON/OFF file is written
+    too, because that is the switch the bot process already watches."""
+    if not isinstance(req,dict): return "Nothing to save.",None
+    out={}
+    for k,v in req.items():
+        name=str(k).strip()[:60]
+        if not name or not isinstance(v,dict): continue
+        try: count=max(0,min(BOTS_MAX,int(v.get("count",0))))
+        except (TypeError,ValueError): return "The number of bots in %s is not a whole number."%name,None
+        out[name]={"count":count,"enabled":bool(v.get("enabled"))}
+    anyOn=any(v["enabled"] and v["count"]>0 for v in out.values())
+    with LOCK:
+        tmp=BOTS_DISTRICTS+".tmp"
+        with open(tmp,"w") as f: json.dump({"districts":out},f)
+        os.replace(tmp,BOTS_DISTRICTS)
+        with open(RUN_SWITCH+".tmp","w") as f: f.write("on\n" if anyOn else "off\n")
+        os.replace(RUN_SWITCH+".tmp",RUN_SWITCH)
+    mod_audit(by,"bot districts: "+", ".join("%s=%d%s"%(k,v["count"],"" if v["enabled"] else " off") for k,v in out.items()) or "empty")
+    return None,{"saved":out}
+def restart_bots(by):
+    """recycle the bot AI process: it holds the pool, so a new count in a district that is already running
+    needs the process gone. The districts keep running, so players are not disconnected."""
+    cid=mod_command("restartbots",0,"",by)
+    mod_audit(by,"restarted the bots"); return None,{"id":cid}
 # words the moderators add to the chat word list. The login reply hands them to each client (AstronLoginManagerUD), which adds
 # them to the list it shipped with, so a word works from a player's next sign-in without a new pack or a restart.
 WORDS_MAX=1000
@@ -606,6 +653,8 @@ def mod_action(req,by):
         mod_audit(by,"note on %s: %s"%(name,text)); return None,{}
     if action=="edit": return mod_edit(req,by)
     if action=="update": return update_ask(str(req.get("kind","")),by)
+    if action=="districts": return districts_write(req.get("districts"),by)
+    if action=="restartbots": return restart_bots(by)
     if action in ("resolve","reopen"):
         rid=str(req.get("id",""))
         with LOCK:

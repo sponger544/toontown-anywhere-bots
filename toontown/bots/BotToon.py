@@ -293,6 +293,13 @@ class BotToon:
         self.state = 'activating'
         self.zoneId = zoneId
         self.seenCallback = seenCallback
+        if not self.districtId:
+            # released by the panel's limits (or never assigned): no district to log into, so stay spare
+            # rather than sending a None parent to the stateserver
+            self.state = 'offline'
+            self.zoneId = None
+            self.seenCallback = None
+            return
         self.air.sendActivate(self.avId, self.districtId, zoneId)
         if not self.postRemoved:
             # if this process dies, the message director deletes the toon and tells the friends UD
