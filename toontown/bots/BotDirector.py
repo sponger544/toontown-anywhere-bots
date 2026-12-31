@@ -277,16 +277,28 @@ class BotDirector(DirectObject):
             self.air.botSenders.add(self.air.botChannel(e['accountId'], e['avId']))
             self.__assignDistrict(e['avId'])     # SPLIT: a bot created after start still needs a district
 
-    def districtOrder(self):
-        """The districts THIS process serves. With --district (one process per district) it is only that one;
-        without it, every district the AI repository has seen -- the old single-process behaviour."""
-        order = list(getattr(self.air, 'districtOrder', []))
+    def ownDistrictId(self):
+        """The do id of the district THIS process owns, or None when it serves every district (no --district).
+
+        Matched by name or by do id against the districts the AI repository has seen. Unlike districtOrder()
+        this never falls back to "all of them": a district that has not registered yet simply has no id yet,
+        and assignment is retried when it does. That is the whole point -- with a fallback, each process filled
+        whichever district answered first, and one district reached 1200 toons while its own had 400."""
         want = getattr(self, 'onlyDistrict', None)
         if not want:
-            return order
-        mine = [d for d in order
-                if self.air.districts.get(d, {}).get('name', '') == want or str(d) == str(want)]
-        return mine or order
+            return None
+        for d in getattr(self.air, 'districtOrder', []):
+            if self.air.districts.get(d, {}).get('name', '') == want or str(d) == str(want):
+                return d
+        return None
+
+    def districtOrder(self):
+        """The districts THIS process serves. With --district it is only that one; without it, every district
+        the AI repository has seen -- the old single-process behaviour."""
+        own = self.ownDistrictId()
+        if own is None:
+            return list(getattr(self.air, 'districtOrder', []))
+        return [own]
 
     def owns(self, districtId):
         return districtId is not None and districtId in self.districtOrder()
