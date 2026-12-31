@@ -207,7 +207,7 @@ button.big { padding: 11px 14px; font-size: 1rem; width: 100% }
     <div data-pane="bots" hidden style="display:grid;gap:14px">
       <section class="card">
         <h2>Bots per district</h2>
-        <p class="sub" style="margin:0 0 8px">Each district runs its own pool of bots, so a district you turn off stays empty while the others carry on. 0 to 1000 bots each. Changing a number or a box takes effect when the bots are restarted.</p>
+        <p class="sub" style="margin:0 0 8px">Each district runs its own pool of bots, so a district you turn off stays empty while the others carry on. 0 to 550 bots each. Changing a number or a box takes effect when the bots are restarted.</p>
         <div id="botDistricts"></div>
         <div class="row" style="margin-top:10px">
           <button class="primary" id="botsSave">Save</button>
@@ -383,7 +383,7 @@ function renderBots() {
     const c = cfg[n] || { count: 0, enabled: true };
     return '<div class="row" style="align-items:center;margin-bottom:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-boton="' + esc(n) + '"' +
       (c.enabled ? ' checked' : '') + '> <b>' + esc(n) + '</b></label>' +
-      '<input type="number" min="0" max="1000" step="1" data-botn="' + esc(n) + '" value="' + (c.count || 0) + '" style="width:90px">' +
+      '<input type="number" min="0" max="550" step="1" data-botn="' + esc(n) + '" value="' + (c.count || 0) + '" style="width:90px">' +
       '<span class="sub">bots</span></div>';
   }).join('') : '<p class="empty">No district has reported yet.</p>';
 }
@@ -415,9 +415,9 @@ function botsForm() {
 }, true));
 $('botsSave').addEventListener('click', async () => {
   const form = botsForm(), msg = $('botsMsg');
-  for (const n in form) {                       // the same 0-1000 range the server enforces
+  for (const n in form) {                       // the same 0-550 range the server enforces
     const v = Number(form[n].count);
-    if (!Number.isInteger(v) || v < 0 || v > 1000) { msg.textContent = 'Bots in ' + n + ' must be a whole number from 0 to 1000.'; return }
+    if (!Number.isInteger(v) || v < 0 || v > 550) { msg.textContent = 'Bots in ' + n + ' must be a whole number from 0 to 550.'; return }
     form[n].count = v;
   }
   $('botsSave').disabled = true;

@@ -26,6 +26,18 @@ TTC = 2000
 _TIERS = None
 STYLES = (('grinder', 0.10), ('regular', 0.60), ('casual', 0.30))
 
+# TIER MIX: the share of the (non-crew) pool sitting in each reward-tier band, held at ALL times rather than
+# only at creation. Without it the pool is a wall of fresh level-1 toons (2936 of 2999 in the first 2000-bot
+# registry) and nobody to fight, task with or show off to until hours of play have passed. The shares are
+# applied per key from its own seed, so the mix is the same on every start and a bot keeps its band across
+# restarts; a bot that levels up on its own moves up and is never pushed back down.
+# Bands are the reward tiers of Quests (TT 0-3, DD 4-6, DG 7, MM 8-10, BR 11-13, DL 14+).
+TIER_MIX = ((0, 0, 0.25),          # fresh level-1 toons, still in Toontown Central
+            (1, 3, 0.25),          # finished a hood's tasks, mid Toontown Central
+            (4, 6, 0.20),          # Donald's Dock
+            (7, 10, 0.20),         # Daisy Gardens through Minnie's Melodyland
+            (11, 14, 0.10))        # The Brrrgh and above
+
 # every DistributedToon field that is PROGRESS (a fresh toon has the dc default)
 PROGRESS_FIELDS = (
     'setMaxHp', 'setHp', 'setMoney', 'setMaxMoney', 'setBankMoney',
@@ -64,6 +76,22 @@ def styleFor(seed):
             return name
         r -= share
     return STYLES[-1][0]
+
+
+def tierFor(key, seed):
+    """The reward tier this key belongs to in the pool's TIER_MIX, from its own seed.
+
+    Deterministic per key, so the mix holds on every start and a bot keeps its band across restarts.
+    The crew (bot-0301..0360) is not part of the mix: they are pinned to their Cog HQ tiers.
+    """
+    if isCrew(key):
+        return None
+    r = random.Random(seed * 131 + 7).random()
+    for lo, hi, share in TIER_MIX:
+        if r < share:
+            return hi
+        r -= share
+    return TIER_MIX[-1][1]
 
 
 def _tierTable():
@@ -135,17 +163,42 @@ def needsReset(entry, key):
     return bool(entry and entry.get('avId')) and not isCrew(key) and entry.get('progV') != VERSION
 
 
-def markFresh(entry):
-    """Registry side of a fresh toon: TTC home, tier 0, no suit (the offline seeders skip a TTC home)."""
+def markFresh(entry, key=None, seed=None):
+    """Registry side of a toon that has not progressed yet: it sits in its TIER_MIX band.
+
+    key/seed are optional -- without them there is nothing to band, so the toon is a plain fresh
+    level-1 in TTC (the dc defaults).
+    """
     entry['progV'] = VERSION
-    entry['home'] = TTC
-    entry['tier'] = 0
     entry['reach'] = []
     entry.pop('suit', None)
+    tier = tierFor(key, seed) if key is not None else None
+    if tier:
+        entry['home'] = homeForTier(tier)
+        entry['tier'] = tier
+    else:
+        entry['home'] = TTC
+        entry['tier'] = 0
+
+
+def seedFields(air, key, seed):
+    """DB fields for a bot at its TIER_MIX band: the fresh toon for tier 0, the tier's stats above it.
+
+    This is what makes the mix real rather than a label -- a band-14 bot gets band-14 laff, gags and
+    pouch, not a level-1 toon wearing a number.
+    """
+    fields = freshFields(air.dclassesByName['DistributedToon'])
+    tier = tierFor(key, seed)
+    if not tier:
+        return fields
+    import random as _random
+    from toontown.bots.BotPool import makeStats
+    fields.update(makeStats(homeForTier(tier), tier, _random.Random(seed * 31)))
+    return fields
 
 
 def resetOffline(director, budget=500):
-    """Write the fresh toon over every offline progressing bot not yet reset. Returns the count written."""
+    """Write the banded toon over every offline progressing bot not yet reset. Returns the count written."""
     pool, air = director.pool, director.air
     if not backupDone(director):
         if not getattr(director, '_progNoBackupSaid', False):
@@ -153,7 +206,6 @@ def resetOffline(director, budget=500):
             director.notify.warning('[TTBOTS] PROGRESS reset waits: no %s in %s (the deploy script makes the backup '
                                     'first)' % (BACKUP_MARK, director.runDir))
         return 0
-    fresh = freshFields(air.dclassesByName['DistributedToon'])
     now = globalClock.getRealTime()
     n = 0
     for spec in pool.specs:
@@ -165,12 +217,14 @@ def resetOffline(director, budget=500):
         bot = director.bots.get(e['avId'])
         if bot is not None and bot.state != 'offline':
             continue                      # the DBSS holds it now: next pass, once it has logged out
+        key, seed = spec['key'], spec['seed']
+        fresh = seedFields(air, key, seed)          # TIER MIX: the bot's band, not always a level-1
         air.dbInterface.updateObject(air.dbId, e['avId'], air.dclassesByName['DistributedToon'], dict(fresh))
-        markFresh(e)
+        markFresh(e, key, seed)
         if bot is not None:
             bot.ownFields.update(fresh)
             bot.resetHold = now + 15.0    # the DB write lands before its next login
-            bot.baseHome = TTC
+            bot.baseHome = e['home']
         n += 1
     if n:
         pool.save()

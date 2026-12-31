@@ -470,7 +470,7 @@ def update_ask(kind,by):
 BOTS_DISTRICTS="/ot/data/bots-districts.json"
 RUN_DIR="/ot/data/run"
 RUN_SWITCH=os.path.join(RUN_DIR,"bots.enabled")
-BOTS_MAX=1000
+BOTS_MAX=550
 def bots_districts():
     """what is in the file now: {district: {"count": int, "enabled": bool}} ({} when nobody has set it)"""
     try: d=json.load(open(BOTS_DISTRICTS)).get("districts")

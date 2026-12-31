@@ -25,7 +25,7 @@ python -u /ot/wsbridge.py > $L/bridge.log 2>&1 &
 python -u /ot/discord_status.py > $L/discord.log 2>&1 &       # edits one Discord message with the number of toons playing (needs data/discord_webhook)
 # BOT STARTING-POINT FLOOR. Astron's database (dbId 4003) hands out doIds from ONE monotonic
 # cursor (astrondb/info.yaml's `next`), shared by the bot pool and real players. Raise the cursor
-# before the database starts so the bots' 6000 objects (3000 accounts + 3000 toons) are spent
+# before the database starts so the bots' 4000 objects (2000 accounts + 2000 toons) are spent
 # against the LOW end of the id space and every real player's toon starts above them. This is a
 # starting point, NOT a reserved band: the pool keeps allocating from the one cursor as it fills,
 # so bots and players interleave above it. What the floor buys is headroom -- players can never be

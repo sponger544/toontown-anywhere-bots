@@ -66,9 +66,10 @@ PLAYING_ON_AFTER = 10.0     # PROGRESSION (owner 1a): s of a real player online 
 PLAYING_OFF_AFTER = 120.0   # s of nobody before they stop starting progress activities
 STYLE_RANK = {'grinder': 0, 'regular': 1, 'casual': 2}     # logins prefer grinders, then regulars
 # SPLIT: the /mod panel writes /ot/data/bots-districts.json (per-district counts + an enable flag). BOTS_JSON_FILE
-# overrides it for tests; 0-1000 is the range the panel validates on both sides.
+# overrides it for tests; 0-550 is the range the panel validates on both sides (the original game's clients capped
+# at 500-600 toons, so a district may not ask for more than a client could ever show).
 BOTS_JSON_FILE = os.path.join('/ot', 'data', 'bots-districts.json')
-MAX_DISTRICT_BOTS = 1000
+MAX_DISTRICT_BOTS = 550
 PLACE_KINDS = ('fountain', 'gazebo', 'trolley', 'gagshop', 'hq', 'fishing', 'clothes', 'petshop', 'statue',
                'toonhall', 'bank', 'library', 'school', 'partygate', 'gametable', 'picnictable', 'golfkart',
                'racingpad', 'viewingpad', 'leaderboard', 'kartshop')

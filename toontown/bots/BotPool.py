@@ -24,8 +24,8 @@ from toontown.bots import progress_pool
 from toontown.toon import ToonDNA
 from toontown.toonbase import ToontownBattleGlobals as TBG, ToontownGlobals
 
-POOL_SIZE = 480     # POP: counted-as-seen targets need ~15% more toons (the ones in shops, trolley games)
-                    # PROGRESSION: 421-480 are fresh toons, so 420 progress besides the 60 crew (301-360)
+POOL_SIZE = 2000    # the orchestrator's bench: the original clients capped at 500-600 toons on screen, and
+                    # three districts may ask for 550 each, so the pool must outsize any one district's quota
 # home-hood split of the pool (TTC is the busiest place in the game)
 HOME_SPLIT = ((BotWorld.TTC, 80), (BotWorld.DD, 45), (BotWorld.DG, 45), (BotWorld.MML, 45),
               (BotWorld.BR, 45), (BotWorld.DDL, 40))
@@ -194,8 +194,18 @@ class BotPool:
                 random.setstate(state)
                 used.add(name)
             crew = progress_pool.isCrew(key)
+            # TIER MIX: a bot's band comes from its key, not from "whatever is left". Without this every
+            # new toon is a fresh level-1 (tier 0) and the pool is a wall of beginners.
+            band = progress_pool.tierFor(key, seed)
+            if band is not None:
+                tier = band
             if not crew and not entry.get('avId'):
-                home, tier = BotWorld.TTC, 0     # PROGRESSION: a toon made from now on is a fresh level-1 toon
+                home = BotWorld.TTC
+                if tier == 0:
+                    tier = 0         # PROGRESSION: a fresh level-1 toon starts in TTC
+                else:
+                    # a banded bot is created already part-way up: give it the hood that tier lives in
+                    home = progress_pool.homeForTier(tier)
             specs.append({'key': key, 'name': name, 'seed': seed, 'gender': gender,
                           'home': entry.get('home', home), 'tier': entry.get('tier', tier),
                           'crew': crew, 'style': entry.get('style') or progress_pool.styleFor(seed)})
@@ -278,11 +288,16 @@ class BotPool:
             fields.update(makeStats(spec['home'], spec['tier'], random.Random(spec['seed'] * 31)))
             hooks = CREATE_HOOKS
         else:
-            # PROGRESSION (owner 4a): a progressing toon is born a fresh level-1 toon: no stamped stats, no suit,
-            # no Cog HQ loadout (CREATE_HOOKS are the crew's)
-            fields.update(progress_pool.freshFields(self.air.dclassesByName['DistributedToon']))
+            # PROGRESSION (owner 4a) + TIER MIX: a progressing toon is born at its band -- a fresh
+            # level-1 for the tier-0 share, and the band's own laff / gags / pouch above it. CREATE_HOOKS
+            # are the crew's.
+            tier = progress_pool.tierFor(spec['key'], spec['seed'])
+            fields.update(progress_pool.seedFields(self.air, spec['key'], spec['seed']))
+            if tier:
+                spec['home'] = progress_pool.homeForTier(tier)
+                spec['tier'] = tier
             fields['setTutorialAck'] = (1,)
-            progress_pool.markFresh(reg)
+            progress_pool.markFresh(reg, spec['key'], spec['seed'])
             hooks = ()
         for fn in hooks:                        # P8c: later phases add to a new toon (cog suits, HQ loadouts)
             try:
