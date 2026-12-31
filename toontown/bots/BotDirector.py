@@ -290,6 +290,8 @@ class BotDirector(DirectObject):
             return
         self.lastLimits = now
         self.__assignDistrict()
+        # the per-district counters changed shape, so the area ranges must be re-fit to the new district count
+        self.__rollTargets(repick=False)
         for districtId in list(getattr(self.air, 'districtOrder', [])):
             name = self.air.districts.get(districtId, {}).get('name', '?')
             quota = self.districtQuota(districtId, name) or 0
@@ -601,6 +603,21 @@ class BotDirector(DirectObject):
             out |= BotVis.visibleFrom(self.players.get(avId))
         return out
 
+    def __perDistrictCounts(self):
+        """{districtId: {area: n}}. A bot with no district yet (unassigned, mid hand-out) counts under None,
+        which __fill treats as the spare/unassigned bucket -- it still gets filled, just without a quota."""
+        counts = {}
+        for b in self.bots.values():
+            key = self.__countKey(b)
+            if key is None:
+                continue
+            did, area = key
+            per = counts.setdefault(did, {a: 0 for a in self.world.areas.values()})
+            per[area] = per.get(area, 0) + 1
+        if not counts:
+            counts[None] = {a: 0 for a in self.world.areas.values()}
+        return counts
+
     def __visibleCounts(self, counts):
         """POP (after the sweep fix's TTC-only version): a playground or street target is what a kid there
         SEES, so it counts only bots standing in the area's own zones (plus those on their way in); bots of
@@ -609,26 +626,30 @@ class BotDirector(DirectObject):
         counts only the bots in the visgroups his client has open (his view), against WATCHED_VIEW.
         Also fills self.areaAll (every bot belonging to an area, seen or not) and self.hidden."""
         views = {}
-        for a in list(counts):
-            if a is not None and a.kind in VISIBLE_KINDS:
-                counts[a] = 0
-                if a.kind == 'street' and a.players:
-                    views[a] = self.viewZones(a)
+        for per in counts.values():
+            for a in list(per):
+                if a is not None and a.kind in VISIBLE_KINDS:
+                    per[a] = 0
+                    if a.kind == 'street' and a.players:
+                        views[a] = self.viewZones(a)
         allIn, hidden, hiddenBy = {}, 0, {}
         recalled, now, credit = getattr(self, 'recalled', {}), globalClock.getRealTime(), {}
         for b in self.bots.values():
             if b.state == 'offline':
                 continue
+            key = self.__countKey(b)
+            if key is None:
+                continue
+            did, a = key
+            per = counts.setdefault(did, {x: 0 for x in self.world.areas.values()})
             if b.travel is not None:
-                a = b.travel.dest
                 if a is not None:
                     allIn[a] = allIn.get(a, 0) + 1
                     if a.kind in VISIBLE_KINDS and (a not in views or credit.get(a, 0) < VIEW_CREDIT):
-                        counts[a] = counts.get(a, 0) + 1       # on its way in: it will show up there
+                        per[a] = per.get(a, 0) + 1       # on its way in: it will show up there
                         if a in views:                          # POP: his view credits only a few (a tunnel
                             credit[a] = credit.get(a, 0) + 1    # arrival can come out far from him)
                 continue
-            a = b.area
             if a is None:
                 continue
             allIn[a] = allIn.get(a, 0) + 1
@@ -637,10 +658,10 @@ class BotDirector(DirectObject):
             v = views.get(a)
             if v is not None and recalled.get(b.avId, 0) > now and b.zoneId in a.zones and b.zoneId not in v:
                 if credit.get(a, 0) < VIEW_CREDIT:
-                    counts[a] = counts.get(a, 0) + 1   # POP: on its way back into his view
+                    per[a] = per.get(a, 0) + 1   # POP: on its way back into his view
                     credit[a] = credit.get(a, 0) + 1
             elif (b.zoneId in v) if v is not None else (b.zoneId in a.zones):
-                counts[a] = counts.get(a, 0) + 1
+                per[a] = per.get(a, 0) + 1
             elif b.zoneId not in a.zones:
                 hidden += 1
                 k = b.activity.name if b.activity is not None else 'none'
@@ -657,6 +678,22 @@ class BotDirector(DirectObject):
         if bot.travel is not None:
             return bot.travel.dest
         return bot.area
+
+    @staticmethod
+    def __countKey(bot):
+        """(districtId, area): the population counters are per district, so that the /mod panel's count for a
+        district means how many toons are THERE. Keyed by area alone the three districts shared one counter
+        (a hood is zone 2000 everywhere), and sum(a.max) -- ~526 for the whole world -- capped all three
+        districts together: a district the panel gave 500 bots filled to ~60 and stopped, because its own
+        quota was never a population limit, only an assignment."""
+        area = None
+        if bot.travel is not None:
+            area = bot.travel.dest
+        else:
+            area = bot.area
+        if area is None:
+            return None
+        return (bot.districtId, area)
 
     def __viewField(self, view, obj, fieldName, args, sender):
         # only the AI's and real players' broadcasts get here (bots' own echoes are dropped early)
@@ -859,6 +896,17 @@ class BotDirector(DirectObject):
             if repick or getattr(a, 'pick', None) is None or not a.min <= a.pick <= a.max:
                 a.pick = random.randint(a.min, a.max)
             a.target = a.pick
+        # SPLIT (option A): the counters are per district now, so each district needs enough area range to hold
+        # its own quota. Without this sum(a.max) ~ 526 was one district's ceiling shared three ways, and a
+        # district the panel gave 500 filled to ~60. Widen the ranges by the number of districts the panel has
+        # turned on. Applied to the freshly reset base values above, so it is idempotent across the 900 s re-roll.
+        live = [d for d in getattr(self.air, 'districtOrder', [])
+                if (self.districtQuota(d, self.air.districts.get(d, {}).get('name', '?')) or 0) > 0]
+        share = max(1, len(live) or len(getattr(self.air, 'districtOrder', [])) or 1)
+        if share > 1:
+            for a in areas:
+                a.min *= share
+                a.max *= share
         # scale so the total fits the online pool (cap): all of it online, inside every range
         cap = min(self.cap, len(self.pool.specs))
         # POP: targets count bots in sight, so keep part of the pool for the ones out of it (in shops, trolley
@@ -899,12 +947,11 @@ class BotDirector(DirectObject):
             self.__rollTargets()
         for k in [k for k, u in self.warm.items() if u < now]:
             del self.warm[k]
-        counts = {a: 0 for a in self.world.areas.values()}
-        for b in self.bots.values():
-            a = self.__countArea(b)
-            if a is not None:
-                counts[a] = counts.get(a, 0) + 1
-        online = sum(counts.values())
+        # SPLIT (option A): one counter set per district. Every district holds the same hood ids, so a single
+        # set of counters made the three districts share one population budget -- sum(a.max) ~ 526 for the
+        # whole world, which is why a district the panel gave 500 filled to ~60 and stopped.
+        counts = self.__perDistrictCounts()
+        online = sum(sum(c.values()) for c in counts.values())
         self.__visibleCounts(counts)                 # sweep fix: a playground counts only who stands in it
         if abs(getattr(self, 'hidden', 0) - getattr(self, 'rollHidden', 0)) > 12 and now - self.lastFit > 180.0:
             self.__rollTargets(repick=False)         # POP: the share out of sight moved: re-fit the targets to the pool
@@ -924,7 +971,11 @@ class BotDirector(DirectObject):
             self.__drain(now)
         else:
             self.__recall(now, counts)
-            self.__fill(now, counts, online)
+            # SPLIT (option A): fill each district against its OWN counters, so the /mod panel's count for a
+            # district is its population. Login/move budget is shared: each district draws from the same
+            # per-tick allowance, spent in district order.
+            for did in sorted(counts, key=lambda d: (d is None, d)):
+                self.__fill(now, counts[did], online, did)
             self.__rotate(now, counts)
             self.__freeBots(now)
         self.__streetSample(now)
@@ -974,80 +1025,99 @@ class BotDirector(DirectObject):
         return (0 if a.players else (1 if a.id in self.warm else 2), a.id in SHARED,
                 -(a.target - counts.get(a, 0)) / float(max(a.target, 1)))
 
-    def __fill(self, now, counts, online):
+    def __fill(self, now, counts, online, districtId=None):
         logins, moves = self.loginsPerSec, self.movesPerSec
+        # SPLIT (option A): this district's own quota is its population ceiling. Without it a district filled
+        # only to sum(a.max) shared across all districts (~526), so 500 in the panel meant ~60 in the world.
+        quota = self.districtQuota(districtId, self.air.districts.get(districtId, {}).get('name', '?')) \
+            if districtId is not None else None
+        if quota is not None:
+            held = sum(counts.values())
+            room = quota - held
+            if room <= 0:
+                return                               # this district is at its count: leave it alone
+        # the budget counters are shared across districts within one tick
+        budget = [logins, moves]
+        online = sum(counts.values())                # this district's own population
         # POP: an unwatched place is refilled only once it is FILL_SLACK short (a toon stepping into a shop and out
         # again moves nobody); where a real player is (or is about to be) it is kept exact
         need = [a for a in self.world.areas.values() if counts.get(a, 0) < a.target - (
             FILL_SLACK if a.kind in VISIBLE_KINDS and not a.players and a.id not in self.warm else 0)]
         need.sort(key=lambda a: self.__priority(a, counts))
         offline = [b for b in self.bots.values() if b.state == 'offline' and self.load.mayLogin(b, now)   # P10b
-                   and not progress_pool.waitingReset(self, b)]            # PROGRESSION: fresh toons only
+                   and not progress_pool.waitingReset(self, b)            # PROGRESSION: fresh toons only
+                   and (districtId is None or b.districtId == districtId)]  # SPLIT: only this district's bots
         random.shuffle(offline)
         offline.sort(key=lambda b: STYLE_RANK.get(b.style, 1))          # PROGRESSION: grinders log in first
         for a in need:
-            while counts.get(a, 0) < a.target:
+            while counts.get(a, 0) < a.target and (quota is None or online < quota):
                 bot = None
-                if logins > 0 and online < self.cap:
+                if budget[0] > 0 and online < self.cap:
                     bot = next((b for b in offline if self.placeable(b, a)), None)
                     if bot is not None:
                         offline.remove(bot)
-                        logins -= 1
+                        budget[0] -= 1
                         online += 1
-                if bot is None and moves > 0:
+                if bot is None and budget[1] > 0:
                     bot = self.__spareFrom(a, counts)
                     if bot is not None:
                         counts[bot.area] -= 1
-                        moves -= 1
+                        budget[1] -= 1
                 if bot is None:
                     break
                 counts[a] = counts.get(a, 0) + 1
                 self.__send(bot, a, 'fill')
         # areas over target with nobody else needing their bots: log the extra ones out
-        budget = 2
+        thin = 2
         for a, n in counts.items():
             if a is None:
                 continue
             if a.kind == 'street' and a.players:
                 continue        # POP: his view is counted there, not the street; never thin what he watches
-            while n > a.max and budget > 0:
+            while n > a.max and thin > 0:
                 bot = self.__freeIn(a)
                 if bot is None:
                     break
                 n -= 1
                 counts[a] = n
-                budget -= 1
+                thin -= 1
                 self.__send(bot, None, 'over max')
 
     def __recall(self, now, counts):
         """POP: a watched street short in his view: free bots already on that street but out of his view take a
-        fresh street walk that heads his way (spots near him), before more toons are pulled onto the street."""
+        fresh street walk that heads his way (spots near him), before more toons are pulled onto the street.
+        SPLIT: `counts` is {districtId: {area: n}}; only the district a bot is in is tallied against."""
         from toontown.bots.activities.street import StreetWalk
         rec = self.__dict__.setdefault('recalled', {})
         for k in [k for k, u in rec.items() if u < now]:
             del rec[k]
         for a, v in getattr(self, 'viewed', {}).items():
-            short = a.target - counts.get(a, 0)
-            if short <= 0:
-                continue
-            free = [b for b in self.bots.values() if b.area is a and b.state == 'present' and b.travel is None
-                    and not b.pinned and b.zoneId in a.zones and b.zoneId not in v and b.avId not in rec
-                    and not self.anchored(b)
-                    and (b.activity is None or (b.activity.name == 'streetwalk' and getattr(b.activity, 'visit', None) is None))]
-            random.shuffle(free)
-            for b in free[:min(short, 3)]:
-                act = StreetWalk(b)
-                act.forceNear = True
-                b.stopWalking()
-                if b.startActivity(act):
-                    rec[b.avId] = now + 40.0
-                    counts[a] = counts.get(a, 0) + 1
-                    b.nextTick = min(b.nextTick, now)
-                    self.count('in', 'recall')
+            for per in counts.values():
+                short = a.target - per.get(a, 0)
+                if short <= 0:
+                    continue
+                free = [b for b in self.bots.values()
+                        if b.area is a and b.state == 'present' and b.travel is None
+                        and not b.pinned and b.zoneId in a.zones and b.zoneId not in v and b.avId not in rec
+                        and not self.anchored(b)
+                        and (b.activity is None
+                             or (b.activity.name == 'streetwalk' and getattr(b.activity, 'visit', None) is None))]
+                random.shuffle(free)
+                for b in free[:min(short, 3)]:
+                    act = StreetWalk(b)
+                    act.forceNear = True
+                    b.stopWalking()
+                    if b.startActivity(act):
+                        rec[b.avId] = now + 40.0
+                        per[a] = per.get(a, 0) + 1
+                        b.nextTick = min(b.nextTick, now)
+                        self.count('in', 'recall')
 
     def __spareFrom(self, dest, counts):
         """A free bot, eligible for dest, standing in an area that is over its target (or, for a
-        home-hood place, in a shared place that is above its minimum)."""
+        home-hood place, in a shared place that is above its minimum). SPLIT: only bots of the district being
+        filled are candidates -- `counts` is that district's counter set, so a bot from another district would
+        be read against the wrong tally."""
         free = [b for b in self.bots.values() if b.state == 'present' and b.travel is None and not b.pinned
                 and b.area is not None and b.area is not dest and self.placeable(b, dest) and not self.anchored(b)
                 and (b.activity is None or b.activity.interruptible)]
@@ -1100,7 +1170,8 @@ class BotDirector(DirectObject):
 
     def __rotate(self, now, counts):
         """The regulars move around: every rotateEvery s one bot walks, tunnels or teleports to
-        another place it belongs (or logs out for a while, and another logs in)."""
+        another place it belongs (or logs out for a while, and another logs in). SPLIT: a bot rotates within
+        its own district, and against that district's counters."""
         if now - getattr(self, '_lastRotate', 0.0) < self.rotateEvery:
             return
         self._lastRotate = now
@@ -1111,23 +1182,26 @@ class BotDirector(DirectObject):
             return
         bot = random.choice(movers)
         src = bot.area
-        if counts.get(src, 0) - 1 < src.min:
+        per = counts.get(bot.districtId)
+        if per is None:
+            return
+        if per.get(src, 0) - 1 < src.min:
             return
         offline = [b for b in self.bots.values() if b.state == 'offline' and self.placeable(b, src)
                    and not progress_pool.waitingReset(self, b)]
         if offline and random.random() < 0.15:
-            counts[src] -= 1
+            per[src] -= 1
             self.__send(bot, None, 'rotate: log out')        # an offline regular refills it next tick
             return
         # neighbours are likelier (walk through the tunnel), anywhere it belongs otherwise
         dests = [a for a in self.world.areas.values() if a is not src and self.placeable(bot, a)
-                 and counts.get(a, 0) + 1 <= a.max]
+                 and per.get(a, 0) + 1 <= a.max]
         if not dests:
             return
         nbs = [a for a in dests if a.id in src.tunnels]
         dest = random.choice(nbs) if nbs and random.random() < 0.6 else random.choice(dests)
-        counts[src] -= 1
-        counts[dest] = counts.get(dest, 0) + 1
+        per[src] -= 1
+        per[dest] = per.get(dest, 0) + 1
         self.__send(bot, dest, 'rotate')
 
     def __drain(self, now):
@@ -1177,10 +1251,15 @@ class BotDirector(DirectObject):
             'resyncAnswers': getattr(self, 'resyncAnswers', 0),
             'tickMs': {'avg': round(sum(ticks) / len(ticks), 2), 'p50': round(ticks[len(ticks) // 2], 2), 'p99': round(ticks[int(len(ticks) * 0.99) - 1], 2),
                        'max': round(ticks[-1], 2)},
-            'areas': [{'id': a.id, 'name': a.name, 'n': counts.get(a, 0), 'target': a.target, 'min': a.min,
+            'areas': [{'id': a.id, 'name': a.name, 'n': sum(per.get(a, 0) for per in counts.values()),
+                       'target': a.target, 'min': a.min,
                        'max': a.max, 'players': len(a.players), 'all': getattr(self, 'areaAll', {}).get(a, 0),
                        'present': sum(1 for b in self.bots.values() if b.area is a and b.state == 'present'
                                       and b.travel is None)} for a in areas],
+            # SPLIT (option A): per-district population, so the panel's count is checkable against reality
+            'districts': {str(d): sum(per.values()) for d, per in counts.items()},
+            'districtQuotas': {str(d): self.districtQuota(d, self.air.districts.get(d, {}).get('name', '?'))
+                               for d in self.air.districts},
         }
         lines = ['TTBOTS  %s  up %ds  Enabled=%s  online %d / %d bots (pool %d, %d still to create in the DB)'
                  % (data['time'], data['uptime'], 'ON' if self.enabled else 'OFF', online, len(self.bots),
