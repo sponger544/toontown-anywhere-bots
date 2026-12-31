@@ -339,6 +339,13 @@ class BotToon:
         if area is not None:
             self.director.setArea(self, area)
         old, self.zoneId = self.zoneId, zoneId
+        # A bot the panel released has no district (districtId None), and PyDatagram's add_uint32 rejects it --
+        # 34 'travel begin' errors a minute until it was guarded, exactly like BotToon.activate already does.
+        if not self.districtId:
+            self.state = 'offline'
+            self.zoneId = None
+            self.travel = None
+            return
         dg = PyDatagram()
         dg.addServerHeader(self.avId, self.air.ourChannel, STATESERVER_OBJECT_SET_LOCATION)
         dg.addUint32(self.districtId)
@@ -429,6 +436,7 @@ class BotToon:
         if self.path:
             before = Point3(self.pos)
             self.advance(dt)
+            space.dirtyArea(self.area)     # SLOW MOTION: my area's index entries are stale now
             # never walk on the spot: a path that does not move the toon for 5 ticks is dropped
             self.stall = self.stall + 1 if (self.pos - before).length() < 0.001 else 0
             if self.stall >= 5:
