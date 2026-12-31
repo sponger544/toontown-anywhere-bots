@@ -9,7 +9,7 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }     # the game's logs are also printed here, so keep them from piling up
     ports:
-      - "7382:80"
+      - "7380:80"
     volumes:
       - ./resources:/ot/src/resources:ro       # the game's resources (not included): phase_3, phase_4, ...
       - ./web:/ot/web                          # built browser client page + packs (the client the server serves)

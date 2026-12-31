@@ -14,7 +14,7 @@ Notes for any agent working in this repository.
 
 One repo, one history, branch `master`. Remote: `git.lbundo.com/AI/toontown-classic-bots`.
 No deploy directory exists yet; when one is created, use `/opt/containers/toontown-classic-bots`
-(container `toontown-classic-bots`, host port **7383** — 7382 is taken by the elsewhere deploy — runtime root `/ot`).
+(container `toontown-classic-bots`, host port **7380** — runtime root `/ot`).
 Docker runs through `sg docker -c "…"` on this host.
 
 ## Layout

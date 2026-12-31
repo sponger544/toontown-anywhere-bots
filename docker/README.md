@@ -29,7 +29,7 @@ docker build -f docker/Dockerfile -t toontown-classic-bots .
 You need a folder of the game's resources with `phase_3`, `phase_4` and the rest inside, and two empty folders for the data.
 
 ```
-docker run -d --name toontown-classic-bots --restart unless-stopped -p 7382:80 \
+docker run -d --name toontown-classic-bots --restart unless-stopped -p 7380:80 \
   -v /srv/ot/resources:/ot/src/resources:ro \
   -v /srv/ot/databases:/ot/src/astron/databases \
   -v /srv/ot/data:/ot/data \
