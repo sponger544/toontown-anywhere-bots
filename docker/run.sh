@@ -5,7 +5,8 @@ if [ ! -d /ot/src/resources/phase_3 ]; then
   exit 1
 fi
 mkdir -p /ot/data/phone_logs /ot/data/backups /ot/data/logs /ot/data/run /ot/data/astrondb /ot/src/astron/logs
-# first start: seed the Astron database (the Dippy account and estate, plus the bot pool's registry) onto the
+# first start: seed the Astron database (the bot pool's registry and its toons, plus an
+# empty accounts.json — new accounts are created on first login) onto the
 # data volume, so toons/accounts survive container rebuilds and the bot pool has somewhere to put its toons
 if [ ! -f /ot/data/astrondb/100000001.yaml ] && [ -f /ot/src/astron/databases/astrondb/100000001.yaml ]; then
   cp -r /ot/src/astron/databases/astrondb/. /ot/data/astrondb/ 2>/dev/null
