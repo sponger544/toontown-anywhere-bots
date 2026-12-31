@@ -312,7 +312,17 @@ class BotDirector(DirectObject):
     # applied: its midpoint is the least skewed by the main AI's queue and this process's frame (a single
     # sample is skewed by half its round trip's asymmetry). Replies nobody is waiting for are ignored.
     def syncClock(self, bot):
-        tm = self.mgmtView.first('TimeManager') if self.mgmtView else None
+        # the management views are per district (self.districtMgmt); self.mgmtView was never assigned a view,
+        # so this always returned False and the clock never synced -- and with clockSynced False the first
+        # "start moving" broadcast is gated off in BotToon.tick, so bots moved in the AI but their positions
+        # never reached a client: bots walking on the spot.
+        tm = None
+        for view in list(self.districtMgmt.values()):
+            tm = view.first('TimeManager') if view else None
+            if tm is not None:
+                break
+        if tm is None:
+            tm = self.mgmtView.first('TimeManager') if self.mgmtView else None
         if tm is None:
             return False
         self.syncCtx = (getattr(self, 'syncCtx', 0) + 1) & 0xFF
@@ -862,6 +872,11 @@ class BotDirector(DirectObject):
                 a.target = int(round(a.min + (a.target - a.min) * (cap - lo) / float(s - lo)))
             elif s < cap and hi > s:
                 a.target = int(round(a.target + (a.max - a.target) * (cap - s) / float(hi - s)))
+            # the scale-up factor (cap - s) / (hi - s) is > 1 whenever cap > hi, which pushes a target past its
+            # own range max (TTC 42 -> 104 with a max of 50). An area then fills to the inflated target, is
+            # thinned back to its max by 'over max', and refills: that churn is what held the population at a
+            # plateau. Clamp to the range so the target is a place an area can actually hold.
+            a.target = max(a.min, min(a.target, a.max))
         for a in areas:
             a.baseTarget = a.target
         self.lastFit = globalClock.getRealTime()

@@ -18,7 +18,9 @@ import random
 import time
 import traceback
 
-VERSION = 2           # 2 = the TIER_MIX bands replaced "everyone is a fresh level-1" (v1 reset them all to tier 0)
+VERSION = 3           # 2 = the TIER_MIX bands replaced "everyone is a fresh level-1" (v1 reset them all to tier 0)
+                      # 3 = the TIER_MIX bell curve: re-bands the whole pool so the new shape applies to the
+                      #     bots already in the registry, not just to ones created after this change
 CREW_FIRST, CREW_LAST = 301, 360
 BACKUP_MARK = 'bots-progress-backup.ok'
 TTC = 2000
@@ -32,11 +34,17 @@ STYLES = (('grinder', 0.10), ('regular', 0.60), ('casual', 0.30))
 # applied per key from its own seed, so the mix is the same on every start and a bot keeps its band across
 # restarts; a bot that levels up on its own moves up and is never pushed back down.
 # Bands are the reward tiers of Quests (TT 0-3, DD 4-6, DG 7, MM 8-10, BR 11-13, DL 14+).
-TIER_MIX = ((0, 0, 0.25),          # fresh level-1 toons, still in Toontown Central
-            (1, 3, 0.25),          # finished a hood's tasks, mid Toontown Central
-            (4, 6, 0.20),          # Donald's Dock
-            (7, 10, 0.20),         # Daisy Gardens through Minnie's Melodyland
-            (11, 14, 0.10))        # The Brrrgh and above
+# BELL CURVE: few at the bottom, the mass at a medium-high tier, tapering off at the very top. The
+# previous mix put 25% of the pool at tier 0 and 25% at tier 3, and a tier-0/3 bot's reach() holds
+# only TTC (every bot gets TTC unconditionally; the other hoods need earned teleport access), so half
+# the pool could stand nowhere but Toontown Central and the other hoods stayed empty. Peaking at
+# tier 10 gives ~83% of the pool a home hood to be placed in.
+TIER_MIX = ((0, 0, 0.05),          # fresh level-1 toons, still in Toontown Central
+            (1, 3, 0.12),          # finished a hood's tasks, mid Toontown Central
+            (4, 6, 0.18),          # Donald's Dock
+            (7, 10, 0.35),         # Daisy Gardens through Minnie's Melodyland (the peak)
+            (11, 14, 0.22),        # The Brrrgh
+            (15, 20, 0.08))        # above The Brrrgh (the taper)
 
 # every DistributedToon field that is PROGRESS (a fresh toon has the dc default)
 PROGRESS_FIELDS = (

@@ -132,9 +132,12 @@ bot-cap 1650
 bot-pool-size 2000
 bot-create-per-sec 20.0
 bot-create-in-flight 16
-bot-logins-per-sec 5
-bot-moves-per-sec 3
-bot-rotate-every 2.0
+# The fill budget: logins/moves a director pass may place. These were 5/3, which let the rotate/over-max
+# churn (~2 logouts/s) eat most of the login slots, so `online` plateaued near 140 instead of the ~1450
+# target. Raised so fill clearly outruns churn; the tick stays cheap (avg ~10 ms, p99 ~90 ms).
+bot-logins-per-sec 15
+bot-moves-per-sec 8
+bot-rotate-every 5.0
 bot-registry-file /ot/data/bots.json
 bot-run-dir /ot/data/run
 # The doId floor the bot pool starts allocating from. Astron's database (dbId 4003) hands out
