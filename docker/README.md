@@ -84,7 +84,8 @@ so it stops at the spinner with `ModuleNotFoundError: No module named 'tarfile'`
 ## Game settings (no rebuild)
 
 Settings the person running the server may want to change live in one small file, `gameconfig.json`, in the data folder
-(`/ot/data/gameconfig.json`):
+(`/ot/data/gameconfig.json`). **The file is optional** — this repository ships without it, and every setting below then takes
+its default from the code. Create it when you want to change something:
 
 ```
 {"gag_xp_boost": 4}
