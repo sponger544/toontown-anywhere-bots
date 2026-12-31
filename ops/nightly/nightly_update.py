@@ -15,7 +15,7 @@ Safety switches: `touch <work>/HOLD` makes the run restart only (no updates) unt
 Dry run (changes nothing, restarts nothing):  nightly_update.py --dry-run ...
 
 Everything it needs is in <work>: fork/ and resources/ (git checkouts, never edit them by hand), build/ (the pack builder), pylib/ (pytz
-taken from the running image), logs/. Run as root on ts1 (needs docker); on the Zima test copy as the normal user (see docs/OPERATIONS.md).
+taken from the running image), logs/. Run as root on ts1 (needs docker); on the Zima test copy as the normal user.
 """
 import argparse
 import fcntl

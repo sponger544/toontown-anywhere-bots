@@ -7,7 +7,7 @@ It reads these from the log folder and changes none of them:
     shared/*.json                  logs that players sent with "Send log" or "Report Bug" (share_log in the fork's docker/auth_service.py)
 
 Player addresses are never sent. Of a crash only the traceback goes and, for a player's, the browser, the screen size and the game version.
-A log that a player chose to send goes with their name and note, as it does to Discord. Runs in its own container on the dashboard's network (see docs/OPERATIONS.md).
+A log that a player chose to send goes with their name and note, as it does to Discord. Runs in its own container on the dashboard's network.
 
     LOGS_DIR     the log folder, read only (default /logs)
     STATE_FILE   where it remembers how far it has read (default /state/state.json)

@@ -1,7 +1,6 @@
 # Beside the game server
 
-Small services that run in their own containers next to the game server (how to start them is in
-[../docs/OPERATIONS.md](../docs/OPERATIONS.md)):
+Small services that run in their own containers next to the game server:
 
 | File | Job |
 |---|---|

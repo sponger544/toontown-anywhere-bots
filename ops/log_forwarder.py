@@ -7,7 +7,7 @@ are removed.
 
 The webhook address is read from /cfg/log_webhook (one line). It is a secret and is not in this repository.
 
-    python3 log_forwarder.py            (run in the ot-logs container, see docs/OPERATIONS.md)
+    python3 log_forwarder.py            (run in the ot-logs container)
 """
 import collections
 import json

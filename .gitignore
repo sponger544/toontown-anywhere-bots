@@ -30,3 +30,4 @@ errorCode
 !web/_build/**
 !databases/**
 !web/root/_packs/*.zip
+.openhands/

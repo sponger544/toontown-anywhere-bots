@@ -1,6 +1,6 @@
 #!/bin/sh
 # Run ON ts1 (as admin) to switch the nightly update from "copy files into the old container" to IMAGE MODE: the live server becomes the
-# image GitHub builds for the fork's head, and the container is recreated from it. Tested on the dev server (Zima) first, see OPERATIONS.md.
+# image GitHub builds for the fork's head, and the container is recreated from it.
 #
 #   sh enable_image_mode_ts1.sh          shows what it would change and changes nothing
 #   sh enable_image_mode_ts1.sh apply    does it

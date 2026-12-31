@@ -1,7 +1,7 @@
 """Saves the posts of a Discord bug-reports forum channel as files, so they can be read and checked against the logs.
 
 READ ONLY. It uses a bot that has only "View Channel" and "Read Message History" on the channel; it never posts, edits or
-reacts. Run it in its own small container (see docs/OPERATIONS.md). Everything lives in /bugs:
+reacts. Run it in its own small container. Everything lives in /bugs:
 
     /bugs/discord_bot_token      the bot's token (a secret: not in this repository)
     /bugs/channel_id             the forum channel's id (right-click the channel in Discord with Developer Mode on, Copy Channel ID)
