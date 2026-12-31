@@ -1,8 +1,8 @@
-# docker compose -f docker/docker-compose.yml up -d --build
+# docker compose up -d --build   (run from this folder; the file lives at the repo root)
 services:
   toontown-elsewhere:
     image: toontown-elsewhere:latest
-    build: { context: .., dockerfile: docker/Dockerfile }
+    build: { context: ., dockerfile: docker/Dockerfile }
     container_name: toontown-elsewhere
     restart: unless-stopped
     logging:
@@ -12,6 +12,6 @@ services:
       - "7382:80"
     volumes:
       - ./resources:/ot/src/resources:ro       # the game's resources (not included): phase_3, phase_4, ...
-      - ../web:/ot/web                         # built browser client page + packs (the client the server serves)
+      - ./web:/ot/web                          # built browser client page + packs (the client the server serves)
       - ./databases:/ot/src/astron/databases   # seed for the Astron database (astrondb/, accounts.json, bots.json)
       - ./data:/ot/data                        # the live Astron database, users.json, logs and backups

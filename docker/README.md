@@ -36,10 +36,10 @@ docker run -d --name toontown-elsewhere --restart unless-stopped -p 7382:80 \
   toontown-elsewhere:latest
 ```
 
-or with Compose (`docker/docker-compose.yml`), which is how this host runs it:
+or with Compose ([`docker-compose.yml`](../docker-compose.yml) at the repo root), which is how this host runs it:
 
 ```
-docker compose -f docker/docker-compose.yml up -d --build
+docker compose up -d --build
 ```
 
 Wait about **two and a half minutes** (the three districts start one after another). Each of `data/logs/ai1.log` to `ai3.log`

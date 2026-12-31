@@ -22,7 +22,8 @@ Docker runs through `sg docker -c "…"` on this host.
 | `toontown/`, `otp/`, `otpy/` | Game code. `otpy` is the pure-Python stand-in for the compiled `libotp`/`libtoontown`. |
 | `toontown/bots/` | The bot pool (from classic-bots) + `BotAIStart`, launched by `docker/run.sh`. |
 | `astron/` | Astron config + the seed database (`astron/databases`, Git LFS). The binary is built in the image. |
-| `docker/` | `Dockerfile`, `docker-compose.yml`, `run.sh`, `nginx.conf`, `auth_service.py`, `wsbridge.py`, `discord_status.py`, `overlay/`. |
+| `docker/` | `Dockerfile`, `run.sh`, `nginx.conf`, `auth_service.py`, `wsbridge.py`, `discord_status.py`, `overlay/`. |
+| `docker-compose.yml` | Compose file at the repo root (build context `.`, Dockerfile `docker/Dockerfile`). |
 | `web/` | The browser client: `ot_server.py`, `bridge_ot.py`, `make_ot_packs.py`, `build_code_zip.py`, `root/_packs/*` (Git LFS). |
 | `etc/` | `Configrc.prc`, `live.prc`, `otp.dc`, `toon.dc` — the data-class files. |
 
@@ -30,7 +31,7 @@ Docker runs through `sg docker -c "…"` on this host.
 
 ```sh
 # build + deploy (canonical: /opt/containers/toontown-elsewhere)
-cd /opt/containers/toontown-elsewhere && sg docker -c "docker compose -f docker/docker-compose.yml up -d --build"
+cd /opt/containers/toontown-elsewhere && sg docker -c "docker compose up -d --build"
 
 # client pack, after ANY change to game code or a .dc file
 python3 web/build_code_zip.py            # add --check to diff without writing

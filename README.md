@@ -83,8 +83,8 @@ docker run -d --name toontown-elsewhere --restart unless-stopped -p 7382:80 \
   toontown-elsewhere:latest
 ```
 
-Or with Compose: put the three folders next to [`docker/docker-compose.yml`](docker/docker-compose.yml) and run
-`docker compose -f docker/docker-compose.yml up -d --build`.
+Or with Compose: put the three folders next to [`docker-compose.yml`](docker-compose.yml) at the repo root and run
+`docker compose up -d --build` from there.
 
 Wait about two and a half minutes. The server is ready when `data/logs/ai1.log`, `ai2.log` and `ai3.log` each end with `Done.`,
 and `data/logs/bots.log` shows the bots logging in. Only port 80 inside the container is published; do not publish Astron's own ports.
