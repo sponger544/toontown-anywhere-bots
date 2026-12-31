@@ -22,6 +22,7 @@ import os
 import random
 import time
 import traceback
+import heapq
 
 from direct.directnotify import DirectNotifyGlobal
 from direct.distributed.ClockDelta import globalClockDelta
@@ -41,6 +42,11 @@ from toontown.bots import halloween
 from toontown.bots import space
 
 TICK = 0.05              # smoothness: a watched moving bot is ticked every pass, sends every ~0.1 s
+# DUE BUDGET: the most one tick pass may spend servicing bots. With 1400 bots each wanting a BCAST (0.3 s)
+# cadence, 20 Hz needs ~238 services a pass; at the 40 ms first measured here only ~46 fit, so the budget --
+# not the cost -- became what made them crawl. A bot that is due is never skipped: the leftover goes to the
+# next pass, which is why this can be generous without the loop running away.
+DUE_BUDGET_MS = 200.0
 SYNC_EVERY = 30.0        # P10: s between clock resync bursts
 SYNC_SAMPLES = 6         # requests per burst (one a second); the smallest round trip wins
 SYNC_MAX_RTT = 0.3       # a burst whose best round trip is worse (an AI stall) is not applied
@@ -123,6 +129,11 @@ class BotDirector(DirectObject):
         self.errors = 0
         self.errorLog = []
         self.tickMs = []
+        self.__dueQ = []          # SLOW MOTION: heap of (nextTick, avId) -- only due bots are serviced
+        self.__inQ = {}           # avId -> True for a bot the heap already holds (no duplicate entries)
+        self.dueServiced = 0
+        self.playerDistricts = {}   # avId -> the district DO id the player is in (every district has zone 2000)
+        self.idleDistricts = {}     # district doId -> how long it has had no player in it
         self.sent = 0
         self.runDir = config.GetString('bot-run-dir', '../run')
         self.botsJson = config.GetString('bot-districts-file', BOTS_JSON_FILE)   # SPLIT: the /mod panel's file
@@ -537,6 +548,9 @@ class BotDirector(DirectObject):
             return
         cls = obj.className
         if cls == 'DistributedToon':
+            # SLOW MOTION: remember WHICH district the player is in, not just his zone. Every district holds the
+            # same zone ids, so a zone alone cannot tell an idle district from a busy one.
+            self.playerDistricts[obj.doId] = view.parentId
             self.__playerAt(obj.doId, view.zoneId)
         elif cls == 'DistributedDoor':
             a = self.world.zoneToArea.get(view.zoneId)
@@ -560,6 +574,7 @@ class BotDirector(DirectObject):
         newArea = self.world.zoneToArea.get(zoneId) if zoneId is not None else None
         if zoneId is None:
             self.players.pop(avId, None)
+            self.playerDistricts.pop(avId, None)
         else:
             self.players[avId] = zoneId
         if oldArea is not None and oldArea is not newArea:
@@ -726,15 +741,47 @@ class BotDirector(DirectObject):
     def __tick(self, task):
         t0 = globalClock.getRealTime()
         now = t0
-        for bot in list(self.bots.values()):
-            if bot.state != 'offline' and bot.nextTick <= now:
-                try:
-                    # smoothness: each bot's position is computed for and stamped with ITS moment in the loop (a
-                    # 420-bot pass takes 10-140 ms; one loop-start stamp made late bots' samples look that much
-                    # older, and a client's clock-skew averaging then pulled the toon back ~1 ft at run speed)
-                    bot.tick(globalClock.getRealTime())
-                except Exception:
-                    self.error('bot tick', traceback.format_exc())
+        # DUE QUEUE: the pass used to walk every bot in the pool and test nextTick, so it cost O(pool) whether or
+        # not anything was due -- with 1419 bots essentially all of them were due every pass, one pass took
+        # 781 ms (TICK is 0.05) and the AI loop ran at 1.3 Hz. Servicing from a heap of (due, avId) costs O(due),
+        # and DUE_BUDGET_MS bounds the pass so it cannot overrun the interval and cascade.
+        #
+        # Lazy heap: an entry is popped, the bot serviced, and the bot's NEW nextTick pushed. A bot is therefore
+        # never dropped -- including when its nextTick moves backwards underneath us (a recall, an arrival, a walk
+        # start), which the re-seed sweep below catches. Round-robin falls out of the heap: a serviced bot's due
+        # moves forward, so the next-due bot is a different one.
+        q, inQ = self.__dueQ, self.__inQ
+        budget = DUE_BUDGET_MS / 1000.0
+        pass0 = globalClock.getRealTime()
+        serviced = 0
+        while q and q[0][0] <= now:
+            if serviced and globalClock.getRealTime() - pass0 > budget:
+                break                      # hand the rest to the next pass rather than overshoot the budget
+            _, avId = heapq.heappop(q)
+            inQ.pop(avId, None)
+            bot = self.bots.get(avId)
+            if bot is None or bot.state == 'offline':
+                continue
+            if bot.nextTick > now:         # re-armed by something outside tick(): keep it scheduled
+                heapq.heappush(q, (bot.nextTick, avId))
+                inQ[avId] = True
+                continue
+            try:
+                # smoothness: each bot's position is computed for and stamped with ITS moment in the loop (a
+                # 420-bot pass takes 10-140 ms; one loop-start stamp made late bots' samples look that much
+                # older, and a client's clock-skew averaging then pulled the toon back ~1 ft at run speed)
+                bot.tick(globalClock.getRealTime())
+            except Exception:
+                self.error('bot tick', traceback.format_exc())
+            serviced += 1
+            heapq.heappush(q, (bot.nextTick, avId))
+            inQ[avId] = True
+        # Seed anyone armed but not queued. O(n) today, but only over bots the heap does NOT hold, and the
+        # condition is a dict lookup -- this runs once per new login/recall/arrival, not once per due bot.
+        for bot in self.bots.values():
+            if bot.state != 'offline' and bot.avId not in inQ:
+                heapq.heappush(q, (bot.nextTick, bot.avId))
+                inQ[bot.avId] = True
         if now - self.lastDirector >= 1.0 and self.air.districtId and self.world is not None:
             self.lastDirector = now
             try:
@@ -742,6 +789,7 @@ class BotDirector(DirectObject):
             except Exception:
                 self.error('director', traceback.format_exc())
         self.tickMs = (self.tickMs + [(globalClock.getRealTime() - t0) * 1000.0])[-600:]
+        self.dueServiced = serviced
         return Task.again
 
     def __readSwitch(self):
@@ -955,7 +1003,7 @@ class BotDirector(DirectObject):
         self.__visibleCounts(counts)                 # sweep fix: a playground counts only who stands in it
         if abs(getattr(self, 'hidden', 0) - getattr(self, 'rollHidden', 0)) > 12 and now - self.lastFit > 180.0:
             self.__rollTargets(repick=False)         # POP: the share out of sight moved: re-fit the targets to the pool
-        self.load.update()                          # P10b: watched zones (full-rate broadcasts)
+        self.load.update(now)                       # P10b: watched zones (full-rate broadcasts)
         for a in self.world.areas.values():          # P7: the street a real player is on is busy
             if a.kind == 'street':
                 base = getattr(a, 'baseTarget', a.target)
@@ -1260,6 +1308,10 @@ class BotDirector(DirectObject):
             'districts': {str(d): sum(per.values()) for d, per in counts.items()},
             'districtQuotas': {str(d): self.districtQuota(d, self.air.districts.get(d, {}).get('name', '?'))
                                for d in self.air.districts},
+            # SLOW MOTION: where the tick's time goes, so a rate that will not rise can be traced to a phase
+            'prof': space.prof(),
+            'dueServiced': self.dueServiced,
+            'idleDistricts': sorted(self.idleDistricts),
         }
         lines = ['TTBOTS  %s  up %ds  Enabled=%s  online %d / %d bots (pool %d, %d still to create in the DB)'
                  % (data['time'], data['uptime'], 'ON' if self.enabled else 'OFF', online, len(self.bots),

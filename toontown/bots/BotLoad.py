@@ -29,7 +29,18 @@ SWEEP_WAIT = 3.0          # s after the stale-toon sweep before the first login
 BACKOFF = 10.0            # s before the first retry of a failed login (doubles, max BACKOFF_MAX)
 BACKOFF_MAX = 300.0
 DISTRICT_REQUERY = 5.0    # s between district queries until it is found
-SLOW_BCAST = 3.0          # s between position broadcasts of a moving bot nobody watches
+SLOW_BCAST = 1.0          # s between position broadcasts of a moving bot nobody watches
+# SLOW MOTION: was 3.0. At 3 s an unwatched moving toon sends a position every 3 s and the client has nothing
+# to interpolate between, so toons visibly crawl. MayBroadcast was dropping more sends (171193) than it let
+# through (152243) -- this is the rate the player actually sees, not the tick rate.
+
+# IDLE DISTRICTS: a district no real player is in broadcasts at a cheaper rate. Nobody there is watching, and the
+# bandwidth saved goes to the district that has one -- which is why 1419 bots all crawled at once.
+#
+# The rate applies to the BROADCAST, not the tick. Stretching the tick instead moves the toon further between
+# samples and leaves the client interpolating a stale position, which reads as SLOWER motion, not cheaper.
+IDLE_BCAST = 4.0           # s between position broadcasts in an unoccupied district (SLOW_BCAST is 1.0)
+IDLE_AFTER = 20.0          # s a district may be empty before it idles (a player may still be loading in)
 
 notify = DirectNotifyGlobal.directNotify.newCategory('BotLoad')
 
@@ -109,9 +120,11 @@ class LoadGuard:
             notify.info('[TTBOTS] all %d bots present, %.0f s after the process started' % (total, up))
 
     # ---- 2. traffic -----------------------------------------------------------------------------
-    def update(self):
+    def update(self, now=None):
         """Once a director second: recompute the watched areas; flush the newly watched ones."""
         d = self.director
+        if now is None:
+            now = globalClock.getRealTime()
         try:            # A/B switch for measurements: <run>/bots.fullrate present = every zone counts as watched
             self.fullRate = os.path.exists(os.path.join(d.runDir, 'bots.fullrate'))
         except Exception:
@@ -132,6 +145,7 @@ class LoadGuard:
         newAreas = areas - self.watchedAreas
         newZones = zones - self.playerZones
         self.watchedAreas = areas
+        self.__idleDistricts(now, zones)
         self.playerZones = zones
         if newAreas or newZones:
             for bot in d.bots.values():
@@ -152,11 +166,64 @@ class LoadGuard:
         if z in self.playerZones:
             return True
         a = self.director.world.zoneToArea.get(z)
-        return a is not None and a.id in self.watchedAreas
+        if a is not None and a.id in self.watchedAreas:
+            return True
+        # SLOW MOTION: a client in a district can see every area of it, so "watched" has to mean the whole
+        # district, not the 5 areas around the player. Gating his own district at SLOW_BCAST made the toons
+        # around him update once a second -- which is what was reported as slow motion.
+        return self.busyDistrict(getattr(bot, 'districtId', None))
+
+    def busyDistrict(self, districtId):
+        if districtId is None:
+            return False
+        return districtId in set(self.director.playerDistricts.values())
+
+    def idle(self, bot):
+        """True when this bot is in a district no real player is in (and has been empty for IDLE_AFTER s), so it
+        can be ticked at a fraction of the rate. Nobody there sees it move, and the time saved goes to the
+        district that does have a player."""
+        if self.fullRate or self.playerZones:
+            return False
+        d = getattr(self.director, 'idleDistricts', None)
+        if not d:
+            return False
+        did = getattr(bot, 'districtId', None)
+        return did is not None and d.get(did, 0.0) > 0.0
+
+    def __idleDistricts(self, now, playerZones):
+        """{districtId: emptyFor} for the districts no real player is in. A district is idle only once it has been
+        empty for IDLE_AFTER s: a player teleports in, and while he loads (QUIET zone) every district stays busy so
+        his arrival finds the bots moving rather than waking them up.
+
+        The district comes from the view the player's DistributedToon arrived on (view.parentId), NOT from his
+        zone: every district holds the same zone ids, so zone 2000 is Toontown Central three times over."""
+        cur = getattr(self, 'idleSince', {})
+        busy = set(self.director.playerDistricts.values())
+        out = {}
+        for did in getattr(self.director.air, 'districtOrder', []):
+            if did in busy:
+                cur.pop(did, None)
+                continue
+            since = cur.get(did)
+            if since is None:
+                since = now
+            else:
+                out[did] = now - since
+            cur[did] = since
+        for did in list(cur):
+            if did not in getattr(self.director.air, 'districtOrder', []):
+                cur.pop(did, None)
+        self.idleSince = cur
+        self.director.idleDistricts = {d: for_ for d, for_ in out.items() if for_ >= IDLE_AFTER}
 
     def mayBroadcast(self, bot, now):
-        """A moving bot's periodic broadcast: always where watched and when it stops, else every SLOW_BCAST s."""
-        if not bot.path or now - getattr(bot, 'lastBcast', 0.0) >= SLOW_BCAST or self.watched(bot):
+        """A moving bot's periodic broadcast: always where watched and when it stops, else every SLOW_BCAST s --
+        or IDLE_BCAST, the cheaper rate, when the bot's district has no player in it."""
+        if not bot.path or self.watched(bot):
+            self.stats['bcast'] += 1
+            return True
+        gap = IDLE_BCAST if self.idle(bot) else SLOW_BCAST
+        if now - getattr(bot, 'lastBcast', 0.0) >= gap:
             self.stats['bcast'] += 1
             return True
         self.stats['bcastSlowSkip'] += 1

@@ -60,6 +60,16 @@ _IDX = {'t': -1e9, 'areas': {}, 'grids': {}, 'battles': {}, 'bt': -1e9}
 PROF = {}               # what this costs: name -> [calls, seconds] (<run>/bots-space.json every 30 s)
 
 
+def prof():
+    """The phase profile as plain data for the status file: name -> calls / total ms / mean ms / share of the
+    total. Share is what makes it actionable -- freeNode at half the time and index at two fifths of it is a
+    different fix to one where they are equal."""
+    total = sum(v[1] for v in PROF.values()) or 0.0
+    return {k: {'calls': v[0], 'ms': round(v[1] * 1000.0, 1), 'meanMs': round(v[1] * 1000.0 / max(v[0], 1), 3),
+                'share': round(100.0 * v[1] / total, 1)}
+            for k, v in sorted(PROF.items(), key=lambda kv: -kv[1][1])}
+
+
 def _now():
     return globalClock.getRealTime()
 
