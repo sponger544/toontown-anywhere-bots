@@ -65,6 +65,10 @@ EXTERIOR_DOOR_TYPES = (1, 3, 5, 7, 9, 11, 13)
 PLAYING_ON_AFTER = 10.0     # PROGRESSION (owner 1a): s of a real player online before the bots level up
 PLAYING_OFF_AFTER = 120.0   # s of nobody before they stop starting progress activities
 STYLE_RANK = {'grinder': 0, 'regular': 1, 'casual': 2}     # logins prefer grinders, then regulars
+# SPLIT: the /mod panel writes /ot/data/bots-districts.json (per-district counts + an enable flag). BOTS_JSON_FILE
+# overrides it for tests; 0-1000 is the range the panel validates on both sides.
+BOTS_JSON_FILE = os.path.join('/ot', 'data', 'bots-districts.json')
+MAX_DISTRICT_BOTS = 1000
 PLACE_KINDS = ('fountain', 'gazebo', 'trolley', 'gagshop', 'hq', 'fishing', 'clothes', 'petshop', 'statue',
                'toonhall', 'bank', 'library', 'school', 'partygate', 'gametable', 'picnictable', 'golfkart',
                'racingpad', 'viewingpad', 'leaderboard', 'kartshop')
@@ -79,6 +83,14 @@ class BotDirector(DirectObject):
         self.pool = BotPool(air)
         self.world = None
         self.bots = {}               # avId -> BotToon (every bot with a DB toon)
+        # SPLIT: per-district views. Zone ids are the SAME in every district (a hood is 2000 everywhere),
+        # so `views` must stay a merge of all of them or the three districts overwrite each other; the
+        # per-bot district decides which district's view a bot actually belongs to.
+        self.districtViews = {}      # district doId -> {zoneId: BotZoneView}
+        self.districtMgmt = {}       # district doId -> management view
+        self.districtStats = {}      # district doId -> district stats view
+        self.__districtReady = False  # SPLIT: the per-pool startup work runs on the first district only
+        self.districtQuotas = {}     # SPLIT: district doId -> how many bots that district runs (the panel writes it)
         self.views = {}              # zoneId -> BotZoneView (shared)
         self.mgmtView = None
         self.statsView = None        # PROGRESSION: the district's ToontownDistrictStats (avatar count)
@@ -109,6 +121,7 @@ class BotDirector(DirectObject):
         self.tickMs = []
         self.sent = 0
         self.runDir = config.GetString('bot-run-dir', '../run')
+        self.botsJson = config.GetString('bot-districts-file', BOTS_JSON_FILE)   # SPLIT: the /mod panel's file
         self.cap = config.GetInt('bot-cap', 420)      # P8c: 300 + 60 Cog HQ regulars; POP: +60 for bots out of sight
         self.loginsPerSec = config.GetInt('bot-logins-per-sec', 5)
         self.movesPerSec = config.GetInt('bot-moves-per-sec', 3)
@@ -139,22 +152,32 @@ class BotDirector(DirectObject):
         taskMgr.doMethodLater(TICK, self.__tick, 'bots-tick')
 
     def __districtUp(self, districtId):
-        self.mgmtView = self.air.openView(districtId, OTP_ZONE_ID_MANAGEMENT)
-        self.statsView = self.air.openView(districtId, OTP_ZONE_ID_DISTRICTS_STATS)     # PROGRESSION: pace switch
+        # SPLIT: every district gets its own zone views. openView keys views by (parentId << 32) | zoneId,
+        # so the views are already per-district; the director used to keep them in one dict keyed by zone
+        # alone, which silently merged the three districts (and left bots in the others invisible).
+        dv = self.districtViews.setdefault(districtId, {})
+        self.districtMgmt[districtId] = self.air.openView(districtId, OTP_ZONE_ID_MANAGEMENT)
+        self.districtStats[districtId] = self.air.openView(districtId, OTP_ZONE_ID_DISTRICTS_STATS)  # PROGRESSION
         zones = [QUIET]
         for a in self.world.areas.values():
             zones += a.zones
         if hasattr(self.air, 'openViews'):          # P10b: batched zone queries (one relay per 100 zones)
             for z, v in zip(zones, self.air.openViews(districtId, zones)):
-                self.views[z] = v
+                dv[z] = v
         else:
             for z in zones:
-                self.views[z] = self.air.openView(districtId, z)
-        self.notify.info('[TTBOTS] director: district %s, %d areas, %d shared zone views' % (
-            districtId, len(self.world.areas), len(self.views)))
+                dv[z] = self.air.openView(districtId, z)
+        self.views = self.__mergedViews()
+        self.notify.info('[TTBOTS] director: district %s, %d areas, %d shared zone views (%d districts)' % (
+            districtId, len(self.world.areas), len(self.views), len(self.districtViews)))
         for spec in self.pool.specs:
             if self.pool.isReady(spec):
                 self.__addBot(spec)
+        # after the bots exist: a quota is only meaningful once there is something to hand out
+        self.__assignDistrict()
+        if self.__districtReady:
+            return                        # the rest is per-pool, not per-district: do it once
+        self.__districtReady = True
         self.load.sweep(list(self.bots.values()))           # P10b: toons left live by an earlier process
         for a in self.world.areas.values():                  # POP: street visgroup vis lists (a player's view)
             if a.kind == 'street':
@@ -168,19 +191,54 @@ class BotDirector(DirectObject):
         self.pool.start()
         self.__rollTargets()
 
-    def __districtDown(self):
-        self.pool.stop()
-        for bot in self.bots.values():
-            bot.gone('district down')
-        for v in self.views.values():
-            self.air.closeView(v)
-        self.views = {}
-        self.players = {}
-        if self.mgmtView:
-            self.air.closeView(self.mgmtView)
+    def __assignDistrict(self, districtId):
+        """SPLIT: which bots live in this district. Independent pools: each district gets its own quota of
+        the registry, and a bot that already has a district keeps it, so a district restart does not
+        migrate everyone. Without /ot/data/bots.json every district may hold the whole pool (old behaviour);
+        a district that is switched off, or whose quota is used up, gets nothing."""
+        name = self.air.districts.get(districtId, {}).get('name', '?')
+        quota = self.districtQuota(districtId, name)
+        if not quota:
+            self.notify.info('[TTBOTS] director: %s runs no bots (quota 0)' % name)
+            return
+        have = sum(1 for b in self.bots.values() if b.districtId == districtId)
+        room = quota - have
+        if room <= 0:
+            return
+        take = [b for b in self.bots.values() if b.districtId is None][:room]
+        for bot in take:
+            bot.districtId = districtId
+            bot.districtName = name
+        self.notify.info('[TTBOTS] director: %s takes %d of its %d bots (%d already there)' % (
+            name, len(take), quota, have))
+
+    def __mergedViews(self):
+        """zoneId -> a live view for it, from any district. Zone ids repeat across districts, so the
+        merged map is what the pre-split code (players, realPlayersNear, the audit) keeps reading."""
+        merged = {}
+        for dv in self.districtViews.values():
+            for z, v in dv.items():
+                merged.setdefault(z, v)
+        return merged
+
+    def __districtDown(self, districtId=None):
+        ids = [districtId] if districtId is not None else list(self.districtViews)
+        gone = False
+        for did in ids:
+            for v in self.districtViews.pop(did, {}).values():
+                self.air.closeView(v)
+            for d in (self.districtMgmt, self.districtStats):
+                v = d.pop(did, None)
+                if v is not None:
+                    self.air.closeView(v)
+            gone = True
+        if gone:
+            self.pool.stop()
+            for bot in self.bots.values():
+                bot.gone('district down')
+            self.views = self.__mergedViews()
+            self.players = {}
             self.mgmtView = None
-        if self.statsView:
-            self.air.closeView(self.statsView)
             self.statsView = None
 
     def __addBot(self, spec):
@@ -188,6 +246,33 @@ class BotDirector(DirectObject):
         if e and e.get('avId') and e['avId'] not in self.bots:
             self.bots[e['avId']] = BotToon(self, spec, e)
             self.air.botSenders.add(self.air.botChannel(e['accountId'], e['avId']))
+            self.__assignDistrict(e['avId'])     # SPLIT: a bot created after start still needs a district
+
+    def __assignDistrict(self, avId=None):
+        """SPLIT: give one unassigned bot (or re-check every district) a home. A bot keeps its district, so
+        a district restart does not migrate everyone; independent pools mean each district has its own quota."""
+        targets = [b for b in self.bots.values() if b.districtId is None] if avId is None else \
+            [self.bots[avId]] if avId in self.bots and self.bots[avId].districtId is None else []
+        if not targets:
+            return
+        for districtId in getattr(self.air, 'districtOrder', []):
+            if not targets:
+                break
+            name = self.air.districts.get(districtId, {}).get('name', '?')
+            quota = self.districtQuota(districtId, name)
+            if not quota:
+                continue
+            have = sum(1 for b in self.bots.values() if b.districtId == districtId)
+            room = quota - have
+            if room <= 0:
+                continue
+            placed = 0
+            for bot in targets[:room]:
+                bot.districtId, bot.districtName = districtId, name
+                placed += 1
+            targets = targets[room:]
+            self.notify.info('[TTBOTS] director: %s takes %d bots (%d of %d placed there)' % (
+                name, placed, have + placed, quota))
 
     def viewOf(self, zoneId):
         return self.views.get(zoneId)
@@ -598,6 +683,30 @@ class BotDirector(DirectObject):
             self.notify.info('[TTBOTS] director: Enabled switched %s' % ('ON' if on else 'OFF'))
         self.enabled = on
 
+    def districtQuota(self, districtId, name):
+        """SPLIT: how many bots this district runs. /ot/data/bots-districts.json (written by the /mod panel) holds
+        per-district counts; until one exists every district runs the whole pool, which is the old
+        behaviour. A district absent from the file gets nothing (the panel's unchecked box)."""
+        try:
+            with open(self.botsJson) as f:
+                cfg = json.load(f)
+        except (OSError, ValueError):
+            cfg = {}
+        d = cfg.get('districts')
+        if not isinstance(d, dict) or not d:
+            return self.cap
+        entry = d.get(str(districtId))
+        if entry is None:
+            entry = d.get(name)
+        if isinstance(entry, dict):
+            if not entry.get('enabled', True):
+                return 0
+            entry = entry.get('count', self.cap)
+        try:
+            return max(0, min(int(entry), MAX_DISTRICT_BOTS))
+        except (TypeError, ValueError):
+            return self.cap
+
     def eligible(self, bot, area):
         """May this bot stand here? (Where the director PUTS it is placeable().)"""
         rule = ELIGIBLE.get(area.kind)          # P8b: Cog HQ places have their own rule
@@ -613,7 +722,11 @@ class BotDirector(DirectObject):
         return area.id in SHARED or area.hood in bot.reach()
 
     def placeable(self, bot, area):
-        """PROGRESSION: where the director may send a bot (fill, spare, rotate): the crew only to Cog HQ places."""
+        """PROGRESSION: where the director may send a bot (fill, spare, rotate): the crew only to Cog HQ places.
+        SPLIT: also, only inside the bot's own district — every district holds the same hood ids, so without
+        this a bot placed for district A would be activated into district B."""
+        if bot.districtId is not None and bot.districtId not in self.districtViews:
+            return False                     # its district is down: nowhere to put it
         if bot.crew and area.kind != 'coghq':
             return False
         return self.eligible(bot, area)

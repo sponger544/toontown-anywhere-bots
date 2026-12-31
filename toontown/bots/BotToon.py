@@ -136,6 +136,11 @@ class BotToon:
         self._reach = (None, None, None)
         self.accountId = entry['accountId']
         self.avId = entry['avId']
+        # SPLIT: a bot belongs to one district, decided when the director places it. The old code read
+        # air.districtId (one global for the whole pool), which is why every bot lived in the first
+        # district to answer. sendActivate takes the parent as a parameter, so only this has to change.
+        self.districtId = None
+        self.districtName = ''
         self.channel = self.air.botChannel(self.accountId, self.avId)
         self.state = 'offline'      # offline / activating / present / leaving
         self.area = None
@@ -200,8 +205,8 @@ class BotToon:
         if z == old:
             return
         was = self.__dict__.get('_interest')
-        self.__dict__['_interest'] = self.air.openView(self.air.districtId, z) \
-            if z is not None and self.air.districtId else None
+        self.__dict__['_interest'] = self.air.openView(self.districtId, z) \
+            if z is not None and self.districtId else None
         if was is not None:
             self.air.closeView(was)
 
@@ -288,12 +293,12 @@ class BotToon:
         self.state = 'activating'
         self.zoneId = zoneId
         self.seenCallback = seenCallback
-        self.air.sendActivate(self.avId, self.air.districtId, zoneId)
+        self.air.sendActivate(self.avId, self.districtId, zoneId)
         if not self.postRemoved:
             # if this process dies, the message director deletes the toon and tells the friends UD
             self.air.addPostRemoveDelete(self.avId, self.channel)
             self.air.addPostRemoveUpdate(OTP_DO_ID_TOON_PRESENCE, 'ToonPresence', 'avatarOffline',
-                                         [self.avId, self.air.districtName])
+                                         [self.avId, self.districtName])
             self.postRemoved = True
 
     def onSeen(self, view, obj):
@@ -303,7 +308,7 @@ class BotToon:
             self.air.setOwner(self.avId, self.accountId + (1003 << 32))
             self.send('setParent', [ToontownGlobals.SPRender])
             self.air.sendInternal(OTP_DO_ID_TOON_PRESENCE, 'ToonPresence', 'avatarOnline',
-                                  [self.avId, self.friendIds(), self.air.districtName, []])
+                                  [self.avId, self.friendIds(), self.districtName, []])
             self.director.syncClock(self)
             if getattr(self.director, 'load', None) is not None:     # P10b
                 self.director.load.loginOk(self)
@@ -329,7 +334,7 @@ class BotToon:
         old, self.zoneId = self.zoneId, zoneId
         dg = PyDatagram()
         dg.addServerHeader(self.avId, self.air.ourChannel, STATESERVER_OBJECT_SET_LOCATION)
-        dg.addUint32(self.air.districtId)
+        dg.addUint32(self.districtId)
         dg.addUint32(zoneId)
         self.air.send(dg)
         if old == OTPGlobals.QuietZone and zoneId != OTPGlobals.QuietZone and self.state == 'present':
@@ -343,7 +348,7 @@ class BotToon:
         self.path = []
         if self.state in ('present', 'leaving', 'activating'):
             self.air.sendInternal(OTP_DO_ID_TOON_PRESENCE, 'ToonPresence', 'avatarOffline',
-                                  [self.avId, self.air.districtName])
+                                  [self.avId, self.districtName])
             dg = PyDatagram()
             dg.addServerHeader(self.avId, self.channel, STATESERVER_OBJECT_DELETE_RAM)
             dg.addUint32(self.avId)
@@ -752,8 +757,8 @@ class BotToon:
         # DistributedPlayer.teleportQuery + Place.handleTeleportQuery: friends only, and only
         # while standing somewhere (a toon mid-teleport answers "busy", like a client does)
         if requesterId in self.friendIds() and self.state == 'present' and self.travel is None \
-                and self.area is not None and self.air.districtId and self.zoneId:
-            args = [self.avId, 1, self.air.districtId, self.area.hood, self.zoneId]
+                and self.area is not None and self.districtId and self.zoneId:
+            args = [self.avId, 1, self.districtId, self.area.hood, self.zoneId]
         else:
             args = [self.avId, 0, 0, 0, 0]
         self.send('teleportResponse', args, doId=requesterId)
