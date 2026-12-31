@@ -15,6 +15,7 @@ venv/
 !win32/.vscode/tasks.json
 !linux/.vscode/tasks.json
 !darwin/.vscode/tasks.json
+!docker/data/gameconfig.json
 *.buildings
 *.trackRecords
 PPYTHON_PATH
