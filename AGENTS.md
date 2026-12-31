@@ -12,9 +12,9 @@ Notes for any agent working in this repository.
   process, merged in. The anywhere base is the parent; bots are the merged-in side. The merge and all integration work
   were done by AI; humans only tested that the game runs.
 
-One repo, one history, branch `master`. Remote: `git.lbundo.com/AI/toontown-elsewhere-fork`.
-No deploy directory exists yet; when one is created, use `/opt/containers/toontown-elsewhere-fork`
-(container `toontown-elsewhere`, host port **7383** — 7382 is taken by the parent's deploy — runtime root `/ot`).
+One repo, one history, branch `master`. Remote: `git.lbundo.com/AI/toontown-classic-bots`.
+No deploy directory exists yet; when one is created, use `/opt/containers/toontown-classic-bots`
+(container `toontown-classic-bots`, host port **7383** — 7382 is taken by the elsewhere deploy — runtime root `/ot`).
 Docker runs through `sg docker -c "…"` on this host.
 
 ## Layout
