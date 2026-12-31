@@ -23,6 +23,23 @@ nginx
 python -u /ot/auth_service.py > $L/auth.log 2>&1 &
 python -u /ot/wsbridge.py > $L/bridge.log 2>&1 &
 python -u /ot/discord_status.py > $L/discord.log 2>&1 &       # edits one Discord message with the number of toons playing (needs data/discord_webhook)
+# THE BOT doId GUARD. Astron's database (dbId 4003) hands out doIds from ONE monotonic cursor
+# (astrondb/info.yaml's `next`), shared by the bot pool AND real players, and a bot's channel is
+# built from its own doIds ((accountId << 32) | avId) -- so doId uniqueness is identity, and a
+# real toon allocated inside the bot band would be indistinguishable from a bot. The pool fills
+# the band throttled (bot-create-per-sec), so without this a player registering while it fills
+# lands inside the band. Raise the cursor to the reserved floor BEFORE the database starts: the
+# band below stays the bots', and every later allocation (bot or player) starts above it.
+# Idempotent -- an existing higher cursor is left alone.
+FLOOR=$(sed -n 's/^bot-do-id-floor[[:space:]]\+\([0-9]\+\).*$/\1/p' /ot/src/etc/Configrc.prc | head -1)
+if [ -n "$FLOOR" ] && [ -f /ot/data/astrondb/info.yaml ]; then
+  CUR=$(sed -n 's/^[[:space:]]*next:[[:space:]]*\([0-9]\+\).*$/\1/p' /ot/data/astrondb/info.yaml | head -1)
+  CUR=${CUR:-0}
+  if [ "$CUR" -lt "$FLOOR" ]; then
+    echo "next: $FLOOR" > /ot/data/astrondb/info.yaml
+    echo "bot doId guard: reserved the band below $FLOOR for the bot pool (cursor was $CUR)"
+  fi
+fi
 # point Astron's database at the data volume so toons and accounts survive container rebuilds
 sed 's#directory: ../databases/astrondb#directory: /ot/data/astrondb#' /ot/src/astron/config/astrond-linux.yml > /ot/src/astron/config/astrond-run.yml
 cd /ot/src/astron/linux && chmod +x astrond && ./astrond --loglevel info ../config/astrond-run.yml > $L/astron.log 2>&1 &

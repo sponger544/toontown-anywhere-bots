@@ -126,13 +126,21 @@ catalog-instant-delivery 0
 
 # Bots (toontown-classic-bots): the bot AI is its own process (see docker/run.sh), on its own channel range
 want-bot-toons 1
-bot-cap 420
-bot-pool-size 480
-bot-create-per-sec 4.0
+bot-cap 3000
+bot-pool-size 3000
+bot-create-per-sec 20.0
+bot-create-in-flight 16
 bot-logins-per-sec 5
 bot-moves-per-sec 3
 bot-rotate-every 2.0
 bot-registry-file /ot/data/bots.json
 bot-run-dir /ot/data/run
+# The doId band reserved for bots. Astron's database (dbId 4003) hands out doIds from one
+# monotonic cursor shared by bots AND real toons, and a bot's channel is built from its doIds
+# ((accountId << 32) | avId), so doId uniqueness is identity. The pool fills the band throttled,
+# so a player registering while it fills would otherwise land inside it. docker/run.sh raises the
+# DB cursor to this floor before anything allocates, keeping the whole band below it for bots.
+# 3000 bots x 2 ids (account + toon) = 6000; the floor leaves a round 10000 of headroom.
+bot-do-id-floor 100010000
 halloween-all-october 0
 

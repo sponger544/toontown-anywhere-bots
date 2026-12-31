@@ -122,6 +122,10 @@ class BotPool:
         self.path = config.GetString('bot-registry-file', 'astron/databases/bots.json')
         self.size = config.GetInt('bot-pool-size', POOL_SIZE)
         self.perSec = config.GetFloat('bot-create-per-sec', 4.0)
+        # How many creates may be outstanding at once. The DB answers asynchronously, so this -- not
+        # perSec -- is what actually caps fill rate; a 3000-bot pool needs it raised or the band
+        # takes the better part of an hour to fill and players land inside it while it does.
+        self.inFlightMax = config.GetInt('bot-create-in-flight', 4)
         self.registry = {}
         self.specs = []                 # every bot, by key order
         self.pending = []               # keys still to create in the DB
@@ -231,7 +235,7 @@ class BotPool:
             self.notify.info('[TTBOTS] pool: every bot is in the DB (%d created this start, %d errors)'
                              % (self.created, self.errors))
             return task.done
-        if len(self.inFlight) >= 4:
+        if len(self.inFlight) >= self.inFlightMax:
             return task.again
         key = self.pending.pop(0)
         spec = next(s for s in self.specs if s['key'] == key)
