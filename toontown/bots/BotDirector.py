@@ -843,12 +843,15 @@ class BotDirector(DirectObject):
         all (then every district may hold the whole pool, the old behaviour). Once the file configures
         districts, one that is switched off or simply absent runs none -- that is the panel's unchecked box."""
         cfg = self.districtCfg()
-        if not cfg:
-            return self.cap
+        if not self.districtsConfigured:
+            return self.cap              # no file at all: every district may hold the whole pool
+        # Every district switched OFF empties cfg too, and "all off" must mean ZERO -- not the old
+        # "unconfigured" reading of an empty map, which handed back cap and spawned 1526 bots with every
+        # box unchecked. districtsConfigured is the flag that tells those two cases apart.
         v = cfg.get(str(districtId))
         if v is None:
             v = cfg.get(name)
-        return self.cap if v is None and not self.districtsConfigured else v
+        return 0 if v is None else v
 
     def districtCfg(self):
         """the panel's per-district config, re-read when the file changes (mtime). {key: quota} for the keys
