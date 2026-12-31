@@ -387,7 +387,9 @@ def mod_state(withLog=True):
     accounts=game_db()["owner"]
     districts=[]
     for f in sorted(os.listdir(MOD)) if os.path.isdir(MOD) else []:
-        if not (f.startswith("online-") and f.endswith(".json")): continue
+        # online-all.json is the cross-district summary ModToolsAI writes, not a district: without this it is
+        # listed as a fourth district named None with no toons, which is what emptied the panel.
+        if not (f.startswith("online-") and f.endswith(".json")) or f == "online-all.json": continue
         try: d=json.load(open(os.path.join(MOD,f)))
         except Exception: continue
         d["stale"]=time.time()-d.get("updated",0)>30
