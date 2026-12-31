@@ -1404,8 +1404,14 @@ class BotDirector(DirectObject):
                                       and b.travel is None)} for a in areas],
             # SPLIT (option A): per-district population, so the panel's count is checkable against reality
             'districts': {str(d): sum(per.values()) for d, per in counts.items()},
-            'districtQuotas': {str(d): self.districtQuota(d, self.air.districts.get(d, {}).get('name', '?'))
+            'districtQuotas': {str(d): self.districtQuota(d, self.districtName(d))
                                for d in self.air.districts},
+            # WHICH district this process is. The panel (online-<district>.json, written by each district AI
+            # from its own doId2do) and this file disagreed for several rounds: the bots here believed they were
+            # in Toon Valley while the panel showed the other two districts empty. Naming the district and its
+            # population lets the two be compared directly instead of inferred.
+            'ownDistrict': self.districtName(self.ownDistrictId()) if self.ownDistrictId() else None,
+            'ownDistrictId': self.ownDistrictId(),
             # SLOW MOTION: where the tick's time goes, so a rate that will not rise can be traced to a phase
             'prof': space.prof(),
             'dueServiced': self.dueServiced,
@@ -1415,6 +1421,12 @@ class BotDirector(DirectObject):
                  % (data['time'], data['uptime'], 'ON' if self.enabled else 'OFF', online, len(self.bots),
                     data['pool'], data['poolPending']),
                  'real players: %s' % (', '.join('%s@%s' % p for p in data['players']) or 'none'),
+                 # WHICH district this process fills, and whether the /mod panel agrees. The panel and this file
+                 # disagreed for several rounds (every toon in Toon Valley while its two siblings sat empty), and
+                 # neither said so in words, so say it here.
+                 'DISTRICT: this process serves %s (%s), holding %d -- the panel counts what its own district AI '
+                 'sees, so compare against /mod/online-all.json'
+                 % (data.get('ownDistrict'), data.get('ownDistrictId'), online),
                  'PROGRESSION: playing=%s (%s); real online now %d (district count, bots on the AI, seen: %s)' % (
                      'ON' if self.playing else 'OFF', self.playingWhy, self.realOnline, getattr(self, 'paceCounts', None)),
                  'POP: bots = SEEN there (a watched street: in his view); all = every bot of the area; out of sight %d'
