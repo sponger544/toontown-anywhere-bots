@@ -135,11 +135,13 @@ bot-moves-per-sec 3
 bot-rotate-every 2.0
 bot-registry-file /ot/data/bots.json
 bot-run-dir /ot/data/run
-# The doId band reserved for bots. Astron's database (dbId 4003) hands out doIds from one
-# monotonic cursor shared by bots AND real toons, and a bot's channel is built from its doIds
-# ((accountId << 32) | avId), so doId uniqueness is identity. The pool fills the band throttled,
-# so a player registering while it fills would otherwise land inside it. docker/run.sh raises the
-# DB cursor to this floor before anything allocates, keeping the whole band below it for bots.
+# The doId floor the bot pool starts allocating from. Astron's database (dbId 4003) hands out
+# doIds from ONE monotonic cursor shared by bots AND real toons. A bot's channel is built from its
+# own doIds ((accountId << 32) | avId) and BotDirector keys both self.bots and self.players by
+# doId, so a real toon sharing an id with a bot is a player the director reads as a bot -- whose
+# chats then go nowhere. docker/run.sh raises the cursor to this floor before anything allocates:
+# the bots' 6000 objects are spent low and players start above them. It is a starting point, not a
+# reserved band -- both still draw from the one cursor, so they interleave above it.
 # 3000 bots x 2 ids (account + toon) = 6000; the floor leaves a round 10000 of headroom.
 bot-do-id-floor 100010000
 halloween-all-october 0
