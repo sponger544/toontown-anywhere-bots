@@ -1,8 +1,9 @@
 # Running the server in Docker
 
 This folder builds **one image that runs the whole Open Toontown server**: Astron (built from source), the UberDOG, three districts
-(Toon Valley, Giggle Grove, Silly Meadow), a WebSocket bridge for the browser client, a small sign-in service, nginx, and nightly
-backups. It is the same system that runs [Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere).
+(Toon Valley, Giggle Grove, Silly Meadow), the ~420-bot pool (`toontown/bots/BotAIStart`), a WebSocket bridge for the browser
+client, a small sign-in service, nginx, and nightly backups. It is a fork of [Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)
+with the bots from [toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots) merged in.
 
 The image has the game's **code**. It does **not** have the game's **resources** (the art, sound and DNA files): they belong to
 Disney, they are not in this repository, and a public image must not contain them. You bring your own and mount them.
@@ -18,7 +19,7 @@ docker pull ghcr.io/lpuffyy/open-toontown-anywhere:latest
 or build it yourself from the root of this repository:
 
 ```
-docker build -f docker/Dockerfile -t open-toontown-anywhere .
+docker build -f docker/Dockerfile -t toontown-elsewhere .
 ```
 
 (The first build compiles Astron and takes several minutes.)
@@ -28,15 +29,21 @@ docker build -f docker/Dockerfile -t open-toontown-anywhere .
 You need a folder of the game's resources with `phase_3`, `phase_4` and the rest inside, and two empty folders for the data.
 
 ```
-docker run -d --name open-toontown --restart unless-stopped -p 7380:80 \
+docker run -d --name toontown-elsewhere --restart unless-stopped -p 7382:80 \
   -v /srv/ot/resources:/ot/src/resources:ro \
   -v /srv/ot/databases:/ot/src/astron/databases \
   -v /srv/ot/data:/ot/data \
-  ghcr.io/lpuffyy/open-toontown-anywhere:latest
+  toontown-elsewhere:latest
 ```
 
-or with Compose (`docker/docker-compose.yml`). Wait about **two and a half minutes** (the three districts start one after
-another). Each of `/srv/ot/data/logs/ai1.log` to `ai3.log` ends with `Done.` when its district is open.
+or with Compose (`docker/docker-compose.yml`), which is how this host runs it:
+
+```
+docker compose -f docker/docker-compose.yml up -d --build
+```
+
+Wait about **two and a half minutes** (the three districts start one after another). Each of `data/logs/ai1.log` to `ai3.log`
+ends with `Done.` when its district is open, and `data/logs/bots.log` shows the ~420 bots logging in.
 
 | Mount | What it holds |
 |---|---|
@@ -50,10 +57,12 @@ Port **80** inside is the only port to publish: nginx serves the page and packs,
 
 ## The client
 
-The browser client (the page, its Python glue, and the scripts that build the download packs from your resources) is in
-[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere), in its `web/` folder.
+The browser client (the page, its Python glue, and the scripts that build the download packs from your resources) is in this
+repository's `web/` folder. `web/build_code_zip.py` rebuilds the client's `_code.zip` from the tree — **run it after any change
+to the game code or to a `.dc` file** (`etc/toon.dc`, `etc/otp.dc`), since a `.dc` change alters the server hash the client
+checks and a stale pack then fails to connect.
 
-To run the client against your own server, follow "Running the client on your own machine" in that folder's `README.md`. Open the page by the
+To run the client against your own server, follow "Running the client on your own machine" in `web/README.md`. Open the page by the
 machine's network address, not `localhost`: on `localhost` the page tries to unpack a `.tar.gz`, and the browser's Python has no `tarfile` module,
 so it stops at the spinner with `ModuleNotFoundError: No module named 'tarfile'`.
 

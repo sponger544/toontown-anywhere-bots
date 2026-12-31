@@ -1,15 +1,21 @@
-# Open Toontown: Anywhere
+# Toontown: Elsewhere
 
 **Play it: <https://toontown.puffsco.com/>** (Toontown on iPhone, iPad, Android and PC, free, in your web browser)
 
 A fork of [Open Toontown](https://github.com/open-toontown/open-toontown), the code of Disney's Toontown Online (sv1.0.47.38), made to
-run the game for [Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere): the whole server in one Docker image, and a
-client that runs in a web browser.
+run the game in a web browser. This repository merges two projects:
 
-What this fork adds (everything is on the `anywhere` branch, the default):
+- **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** — the base. The whole server in one Docker image and a
+  client that runs in a browser (Panda3D compiled to WASM).
+- **[toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots)** — the ~420 bot toons and the bot AI process,
+  merged in so the streets have life in them.
 
-- **A Docker image of the whole server**: Astron, the UberDOG, three districts, a WebSocket bridge, a sign-in service and nginx.
-- **[`otpy`](otpy)**: a pure-Python replacement for the compiled `libotp` and `libtoontown`, so the game runs on a plain Linux server and in a browser.
+What this fork adds (everything is on `master`, the default branch):
+
+- **A Docker image of the whole server**: Astron, the UberDOG, three districts, the bot AI pool, a WebSocket bridge, a sign-in
+  service and nginx.
+- **[`otpy`](otpy)**: a pure-Python replacement for the compiled `libotp` and `libtoontown`, so the game runs on a plain Linux
+  server and in a browser.
 - Astron compatibility, a server-side friend manager, cross-district friends, invasions, the Districts page, fishing and quest fixes.
 - The Disney classic characters are removed.
 - Parts of the estate, house and catalog code are adapted from [Toontown Infinite](https://github.com/TT-Infinite-Archive/source) (AGPL-3.0, see [NOTICE.md](NOTICE.md)).
@@ -24,27 +30,27 @@ Disney's, so they are not in this repository or in the image: you supply them. T
 `phase_4` and the rest directly inside it.
 
 ```
-docker run -d --name open-toontown --restart unless-stopped -p 7380:80 \
+docker run -d --name toontown-elsewhere --restart unless-stopped -p 7382:80 \
   -v /srv/ot/resources:/ot/src/resources:ro \
   -v /srv/ot/databases:/ot/src/astron/databases \
   -v /srv/ot/data:/ot/data \
-  ghcr.io/lpuffyy/open-toontown-anywhere:latest
+  toontown-elsewhere:latest
 ```
 
 Or with Compose: put the three folders next to [`docker/docker-compose.yml`](docker/docker-compose.yml) and run
-`docker compose -f docker/docker-compose.yml up -d`.
+`docker compose -f docker/docker-compose.yml up -d --build`.
 
-Wait about two and a half minutes. The server is ready when `/srv/ot/data/logs/ai1.log`, `ai2.log` and `ai3.log` each end with `Done.`.
-Only port 80 inside the container is published; do not publish Astron's own ports.
+Wait about two and a half minutes. The server is ready when `data/logs/ai1.log`, `ai2.log` and `ai3.log` each end with `Done.`,
+and `data/logs/bots.log` shows the bots logging in. Only port 80 inside the container is published; do not publish Astron's own ports.
 
-To build the image yourself instead of pulling it: `docker build -f docker/Dockerfile -t open-toontown-anywhere .`
+To build the image yourself: `docker build -f docker/Dockerfile -t toontown-elsewhere .`
 
-More (mounts, staff accounts, sign-in, what is inside the image): [docker/README.md](docker/README.md).
+More (mounts, staff accounts, sign-in, the bots, what is inside the image): [docker/README.md](docker/README.md).
 
 ## Play
 
-The browser client, and the scripts that build its download packs from your resources, are in
-[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere) (its `web/` folder).
+The browser client, and the scripts that build its download packs from your resources, are in this repository's [`web/`](web)
+folder. Run `python3 web/build_code_zip.py` after changing the game code or a `.dc` file, so the client's pack matches the server.
 
 ## Running without Docker
 
