@@ -369,6 +369,8 @@ const DIRTY_MSG = 'Not saved yet -- press Save.';
 function renderBots() {
   const cfg = (state && state.bots && state.bots.districts) || {};
   const live = (state && state.districts) || [];
+  const cap = (state && state.bots && state.bots.cap) || 600;
+  const idle = (state && state.bots && state.bots.idle) || 'auto';
   $('botsState').textContent = (state && state.bots && state.bots.status) || 'The bots have not reported yet.';
   const box = $('botDistricts');
   if (botsDirty && botsMatches(cfg)) {           // the saved file caught up with what is on screen
@@ -383,9 +385,22 @@ function renderBots() {
     const c = cfg[n] || { count: 0, enabled: true };
     return '<div class="row" style="align-items:center;margin-bottom:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-boton="' + esc(n) + '"' +
       (c.enabled ? ' checked' : '') + '> <b>' + esc(n) + '</b></label>' +
-      '<input type="number" min="0" max="550" step="1" data-botn="' + esc(n) + '" value="' + (c.count || 0) + '" style="width:90px">' +
+      '<input type="number" min="1" max="600" step="1" data-botn="' + esc(n) + '" value="' + (c.count || 0) + '" style="width:90px">' +
       '<span class="sub">bots</span></div>';
-  }).join('') : '<p class="empty">No district has reported yet.</p>';
+  }).join('') +
+    // WORLD CAP and the IDLE selector: the cap is the total across every district (astrond arbitrates it),
+    // and the selector says what the population does while nobody is on. A selector rather than a checkbox
+    // because "follow the auto-switch" is a real third behaviour, not the negation of the other two.
+    '<div class="row" style="align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center">When nobody is online' +
+    '<select id="botIdle" style="width:auto">' +
+    [['always','fill to the cap'],['auto','follow the game (PROGRESSION)'],['never','idle everything']]
+      .map((o) => '<option value="' + o[0] + '"' + (idle === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+    '</select></label>' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center">World cap' +
+    '<input type="number" id="botCap" min="1" max="600" step="1" value="' + cap + '" style="width:90px"> bots</label>' +
+    '<span class="sub">split across the districts that are on</span></div>'
+    : '<p class="empty">No district has reported yet.</p>';
 }
 // does the pane show exactly what is saved? then a redraw is harmless
 function botsMatches(cfg) {
@@ -406,6 +421,9 @@ function botsForm() {
     const n = cb.dataset.boton, el = document.querySelector('[data-botn="' + CSS.escape(n) + '"]');
     out[n] = { enabled: cb.checked, count: el ? el.value : 0 };
   });
+  const cap = $('botCap'), idle = $('botIdle');
+  if (cap) out.cap = cap.value;
+  if (idle) out.idle = idle.value;
   return out;
 }
 ['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => {
@@ -415,10 +433,16 @@ function botsForm() {
 }, true));
 $('botsSave').addEventListener('click', async () => {
   const form = botsForm(), msg = $('botsMsg');
-  for (const n in form) {                       // the same 0-550 range the server enforces
+  for (const n in form) {                       // the same 1-600 range the server enforces
+    if (n === 'cap' || n === 'idle') continue;
     const v = Number(form[n].count);
-    if (!Number.isInteger(v) || v < 0 || v > 550) { msg.textContent = 'Bots in ' + n + ' must be a whole number from 0 to 550.'; return }
+    if (!Number.isInteger(v) || v < 1 || v > 600) { msg.textContent = 'Bots in ' + n + ' must be a whole number from 1 to 600.'; return }
     form[n].count = v;
+  }
+  if (form.cap != null) {
+    const c = Number(form.cap);
+    if (!Number.isInteger(c) || c < 1 || c > 600) { msg.textContent = 'The world cap must be a whole number from 1 to 600.'; return }
+    form.cap = c;
   }
   $('botsSave').disabled = true;
   try { await api('action', { action: 'districts', districts: form }); botsDirty = false; msg.textContent = 'Saved.' }

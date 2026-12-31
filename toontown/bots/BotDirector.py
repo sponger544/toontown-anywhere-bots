@@ -76,6 +76,7 @@ STYLE_RANK = {'grinder': 0, 'regular': 1, 'casual': 2}     # logins prefer grind
 # at 500-600 toons, so a district may not ask for more than a client could ever show).
 BOTS_JSON_FILE = os.path.join('/ot', 'data', 'bots-districts.json')
 MAX_DISTRICT_BOTS = 550
+WORLD_CAP_MAX = 600      # the panel's per-district and world cap ceiling (auth_service BOTS_MAX)
 PLACE_KINDS = ('fountain', 'gazebo', 'trolley', 'gagshop', 'hq', 'fishing', 'clothes', 'petshop', 'statue',
                'toonhall', 'bank', 'library', 'school', 'partygate', 'gametable', 'picnictable', 'golfkart',
                'racingpad', 'viewingpad', 'leaderboard', 'kartshop')
@@ -145,9 +146,15 @@ class BotDirector(DirectObject):
         # the /mod panel keys its counts by NAME, so a district identified by id still needs its name to look
         # its quota up (districtQuota tries the id, then the name).
         self.onlyDistrictLabel = config.GetString('bot-district-name', '') or None
+        # the panel's WORLD cap (bots-districts.json "cap"): the total across every district, which is what
+        # makes "600 at most, ever" true. bot-cap above is per process and so was 3x what it claimed.
+        self.worldCap = 0
+        # "idle": what the population does while nobody is online -- always / auto (follow PROGRESSION) / never
+        self.idleMode = 'auto'
         self.sent = 0
         self.runDir = config.GetString('bot-run-dir', '../run')
         self.botsJson = config.GetString('bot-districts-file', BOTS_JSON_FILE)   # SPLIT: the /mod panel's file
+        self._readWorldCfg()
         self.cap = config.GetInt('bot-cap', 420)      # P8c: 300 + 60 Cog HQ regulars; POP: +60 for bots out of sight
         self.loginsPerSec = config.GetInt('bot-logins-per-sec', 5)
         self.movesPerSec = config.GetInt('bot-moves-per-sec', 3)
@@ -380,6 +387,7 @@ class BotDirector(DirectObject):
             return
         before = dict(self.districtsCache)
         self.districtCfg()                              # re-reads only when the file changed
+        self._readWorldCfg()                            # same file: the world cap and the idle mode
         if self.districtsCache == before:
             return
         self.lastLimits = now
@@ -919,7 +927,65 @@ class BotDirector(DirectObject):
             v = cfg.get(name)
         if v is None:
             v = cfg.get(getattr(self, 'onlyDistrictLabel', None) or '')
-        return 0 if v is None else v
+        v = 0 if v is None else v
+        share = self.capShare()
+        return v if share is None else min(v, share)
+
+    def capShare(self):
+        """The WORLD cap split across the districts that are ON, or None when the panel set no cap.
+
+        bot-cap is read PER PROCESS, so 1650 meant 4950 allowed world-wide and the per-district quotas were the
+        only thing limiting anything. The panel's "cap" is the real total: divided by how many districts are on,
+        each process takes its share. One district on takes the whole cap -- which is the owner's own case: a
+        single busy district costs less than three half-full ones, because astrond arbitrates the traffic."""
+        cap = self.worldCap
+        if not cap:
+            return None
+        on = [k for k, v in (self.districtCfgRaw() or {}).items() if v.get('enabled', True)]
+        n = max(1, len(on))
+        return max(1, int(cap) // n)
+
+    def districtCfgRaw(self):
+        """{key: {"count": int, "enabled": bool}} as the panel wrote it -- the quota map drops the disabled
+        districts, and the cap split needs to know how many are on."""
+        try:
+            with open(self.botsJson) as f:
+                d = json.load(f).get('districts')
+        except (OSError, ValueError, AttributeError):
+            return {}
+        return d if isinstance(d, dict) else {}
+
+    def _readWorldCfg(self):
+        """The panel's world cap and idle mode, re-read with the district quotas (both live in the same file,
+        and the bot AI re-reads it by mtime so a panel edit applies without a restart)."""
+        try:
+            m = os.path.getmtime(self.botsJson)
+        except OSError:
+            return
+        if m == getattr(self, 'worldCfgMtime', None):
+            return
+        self.worldCfgMtime = m
+        try:
+            with open(self.botsJson) as f:
+                d = json.load(f)
+        except (OSError, ValueError, AttributeError):
+            return
+        try:
+            self.worldCap = max(1, min(WORLD_CAP_MAX, int(d.get('cap', 0))))
+        except (TypeError, ValueError):
+            self.worldCap = 0
+        mode = d.get('idle', 'auto')
+        self.idleMode = mode if mode in ('always', 'auto', 'never') else 'auto'
+
+    def idleAll(self):
+        """True when the population should idle: the panel said "never", or it said "auto" and PROGRESSION has
+        no real player online. "always" fills to the cap whatever -- the world is then busy the moment the
+        owner logs in instead of empty for the ~30 s a refill takes."""
+        if self.idleMode == 'always':
+            return False
+        if self.idleMode == 'never':
+            return True
+        return not self.playing
 
     def districtCfg(self):
         """the panel's per-district config, re-read when the file changes (mtime). {key: quota} for the keys
@@ -1117,7 +1183,7 @@ class BotDirector(DirectObject):
                 else:
                     a.viewTarget = None
                     a.target = base
-        if not self.enabled:
+        if not self.enabled or self.idleAll():
             self.__drain(now)
         else:
             self.__recall(now, counts)

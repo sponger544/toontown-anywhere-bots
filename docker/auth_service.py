@@ -404,7 +404,8 @@ def mod_state(withLog=True):
     except Exception: openReports=0
     return {"now":int(time.time()),"districts":districts,"banned":banned,"log":log,"accountCount":len(users),"openReports":openReports,"waitingNames":len(waiting_names()),
             "ipBans":sorted(({"ip":k,**v} for k,v in ipbans().items()),key=lambda b:-b.get("time",0)),
-            "bots":{"districts":bots_districts(),"status":bots_status()}}
+            "bots":{"districts":bots_districts(),"cap":bots_cap(),"idle":bots_idle(),
+                    "status":bots_status()}}
 def bots_status():
     """the bot AI's own report (<run>/bots-status.txt), so the panel can show what the counts did"""
     try:
@@ -472,34 +473,66 @@ def update_ask(kind,by):
 BOTS_DISTRICTS="/ot/data/bots-districts.json"
 RUN_DIR="/ot/data/run"
 RUN_SWITCH=os.path.join(RUN_DIR,"bots.enabled")
-BOTS_MAX=550
+BOTS_MAX=600
+BOTS_DEFAULT_CAP=600
+# IDLE: what the bot population does while nobody is on. "always" fills to the cap (the world is busy when you
+# log in), "auto" follows the PROGRESSION auto-switch (a real player online), "never" idles everything.
+IDLE_MODES=("always","auto","never")
+def bots_cfg():
+    try: d=json.load(open(BOTS_DISTRICTS))
+    except (OSError,ValueError,AttributeError): d={}
+    if not isinstance(d,dict): d={}
+    return d
+def bots_cap():
+    try: return max(1,min(BOTS_MAX,int(bots_cfg().get("cap",BOTS_DEFAULT_CAP))))
+    except (TypeError,ValueError): return BOTS_DEFAULT_CAP
+def bots_idle():
+    m=bots_cfg().get("idle","auto")
+    return m if m in IDLE_MODES else "auto"
 def bots_districts():
     """what is in the file now: {district: {"count": int, "enabled": bool}} ({} when nobody has set it)"""
     try: d=json.load(open(BOTS_DISTRICTS)).get("districts")
     except (OSError,ValueError,AttributeError): return {}
     return d if isinstance(d,dict) else {}
 def districts_write(req,by):
-    """save the panel's per-district counts and switches. Counts are 0-1000 ints; a district absent from
+    """save the panel's per-district counts and switches. Counts are 1-600 ints; a district absent from
     the reply is dropped, which is how an unchecked box switches a district's bots off.
     The bot AI re-reads the file by mtime, so saving applies without a restart; the ON/OFF file is written
-    too, because that is the switch the bot process already watches."""
+    too, because that is the switch the bot process already watches.
+
+    "cap" is the WORLD total -- 600 bots at most, ever, across every district -- so astrond arbitrates a known
+    load instead of 3 x bot-cap. "idle" says what the population does while nobody is on: always / auto (follow
+    the PROGRESSION auto-switch) / never."""
     if not isinstance(req,dict): return "Nothing to save.",None
     out={}
+    cap=BOTS_DEFAULT_CAP
+    idle=None
     for k,v in req.items():
-        name=str(k).strip()[:60]
+        key=str(k).strip()[:60]
+        if key=="cap":
+            try: cap=max(1,min(BOTS_MAX,int(v)))
+            except (TypeError,ValueError): return "The world cap is not a whole number.",None
+            continue
+        if key=="idle":
+            if str(v) not in IDLE_MODES: return "Unknown idle mode %r."%str(v),None
+            idle=str(v); continue
+        name=key
         if not name or not isinstance(v,dict): continue
-        try: count=max(0,min(BOTS_MAX,int(v.get("count",0))))
+        try: count=max(1,min(BOTS_MAX,int(v.get("count",1))))
         except (TypeError,ValueError): return "The number of bots in %s is not a whole number."%name,None
         out[name]={"count":count,"enabled":bool(v.get("enabled"))}
     anyOn=any(v["enabled"] and v["count"]>0 for v in out.values())
+    payload={"districts":out,"cap":cap}
+    if idle is not None: payload["idle"]=idle
     with LOCK:
         tmp=BOTS_DISTRICTS+".tmp"
-        with open(tmp,"w") as f: json.dump({"districts":out},f)
+        with open(tmp,"w") as f: json.dump(payload,f)
         os.replace(tmp,BOTS_DISTRICTS)
         with open(RUN_SWITCH+".tmp","w") as f: f.write("on\n" if anyOn else "off\n")
         os.replace(RUN_SWITCH+".tmp",RUN_SWITCH)
-    mod_audit(by,"bot districts: "+", ".join("%s=%d%s"%(k,v["count"],"" if v["enabled"] else " off") for k,v in out.items()) or "empty")
-    return None,{"saved":out}
+    mod_audit(by,"bot districts: cap %d idle=%s: "%(cap, idle or bots_idle())
+              +", ".join("%s=%d%s"%(k,v["count"],"" if v["enabled"] else " off") for k,v in out.items()) or "empty")
+    return None,{"saved":out,"cap":cap,"idle":idle}
 def restart_bots(by):
     """recycle the bot AI process: it holds the pool, so a new count in a district that is already running
     needs the process gone. The districts keep running, so players are not disconnected."""
