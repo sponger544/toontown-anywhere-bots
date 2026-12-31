@@ -28,7 +28,7 @@ This repository merges the two projects above into one server, on branch `master
 
 ## What exactly changed in the merge
 
-Everything below is on `master`; the merge itself is commit `2db8c7e`, and the follow-up commits are listed after it.
+Everything below is on `master`.
 
 **Merged in from classic-bots (DaffyDabz):**
 
@@ -44,16 +44,16 @@ Everything below is on `master`; the merge itself is commit `2db8c7e`, and the f
 
 **Integrated by AI after the merge (the real conflict was the friend/presence protocol):**
 
-- **Friend/presence protocol port** (`8af9d3a`, `66bf292`) — the one genuine merge conflict. Classic-bots' bots
+- **Friend/presence protocol port** — the one genuine merge conflict. Classic-bots' bots
   talked to `TTFriendsManager` (doId 4666), which the anywhere base had replaced with `ToonPresence` (doId 4730,
   whose `avatarOnline`/`avatarOffline` take a district name plus friend lists instead of an account id).
   `BotAIRepository.py` and `BotToon.py` were ported to the new protocol, and the last piece of classic-bots code
   left inside a base file (a treat-phrase hook in `DistributedToonAI.py`) was removed — everything outside
   `toontown/bots/` is stock toontown-anywhere.
-- **Moderator panel fix** (`99f5eb5`) — the `/mod` panel read the baked-in seed database instead of the live one,
+- **Moderator panel fix** — the `/mod` panel read the baked-in seed database instead of the live one,
   so accounts and toons created after first start never showed up; it now reads `/ot/data`. Also fixed an
   "in battle" tag that was true for every toon (a uint32 `battleId` defaults to 0).
-- **Docs and data hygiene** (`58daff0`, `98f0756`, `2848081`, `9718897`) — README/docker-README refreshed for this
+- **Docs and data hygiene** — README/docker-README refreshed for this
   fork, `gameconfig.json` reduced to an empty file (its keys had no consumers), and the carried-over test accounts
   dropped from the seed `accounts.json` so a fresh deploy starts clean (new accounts are created on first login).
 

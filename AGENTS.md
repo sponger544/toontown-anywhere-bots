@@ -9,10 +9,12 @@ Notes for any agent working in this repository.
 - **[lPuffyy/toontown-anywhere](https://github.com/lPuffyy/toontown-anywhere)** — the base. Whole server in one Docker image,
   plus a browser client (Panda3D → WASM via pygbag).
 - **[DaffyDabz/toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots)** — the ~420 bot toons and the bot AI
-  process, merged in via merge commit `2db8c7e`. The anywhere base is the parent; bots are the merged-in side.
+  process, merged in. The anywhere base is the parent; bots are the merged-in side. The merge and all integration work
+  were done by AI; humans only tested that the game runs.
 
-One repo, one history, branch `master`. Remote: `git.lbundo.com/AI/toontown-elsewhere`.
-Deploy: `/opt/containers/toontown-elsewhere` (container `toontown-elsewhere`, host port **7382**, runtime root `/ot`).
+One repo, one history, branch `master`. Remote: `git.lbundo.com/AI/toontown-elsewhere-fork`.
+No deploy directory exists yet; when one is created, use `/opt/containers/toontown-elsewhere-fork`
+(container `toontown-elsewhere`, host port **7383** — 7382 is taken by the parent's deploy — runtime root `/ot`).
 Docker runs through `sg docker -c "…"` on this host.
 
 ## Layout
@@ -30,8 +32,8 @@ Docker runs through `sg docker -c "…"` on this host.
 ## Build / run / deploy
 
 ```sh
-# build + deploy (canonical: /opt/containers/toontown-elsewhere)
-cd /opt/containers/toontown-elsewhere && sg docker -c "docker compose up -d --build"
+# build + deploy from a checkout of this repo (compose file at the root):
+sg docker -c "docker compose up -d --build"
 
 # client pack, after ANY change to game code or a .dc file
 python3 web/build_code_zip.py            # add --check to diff without writing
@@ -56,13 +58,14 @@ The build compiles Astron from source and takes several minutes; the three distr
 - **Astron's client protocol is little-endian**; the 2013 client's dc hash for `etc/toon.dc` + `etc/otp.dc` is `0x4041fa63`.
 - **BotAI needs `etc/Configrc.prc` loaded before the generated `docker-bots.prc`**, or it dies with `KeyError: 'FriendManager'`.
 - **The container image has no `ps` or `pgrep`.** Find a pid by scanning `/proc/*/cmdline`.
-- **Deploy-dir files are root-owned.** Editing `/opt/containers/toontown-elsewhere/**` usually needs `sudo`.
+- **Deploy-dir files can be root-owned.** Editing files under `/opt/containers/**` may need `sudo`.
 
 ## Conventions
 
-- Keep commits small and working; the deploy dir is a sibling checkout, not a submodule — sync changed files across.
-- `docker/data/` holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is gitignored; `docker/databases/`
-  is the seed that gets copied onto first start. **Keep the two `accounts.json` mappings in step** — a stale seed entry made a
-  returning player land on an empty account.
+- Keep commits small and working; a deploy directory, if one is made, is a sibling checkout, not a submodule —
+  sync changed files across.
+- `data/` at the deploy root holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is not in
+  version control; `databases/` is the seed that gets copied onto the data volume on first start. **Keep the seed
+  `accounts.json` in step with reality** — a stale seed entry made a returning player land on an empty account.
 - Secrets come from env vars only; never commit them.
 - Don't add documentation files for changes unless asked; update `README.md` / `docker/README.md` / this file instead.
