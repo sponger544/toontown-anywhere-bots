@@ -26,17 +26,6 @@ from otp.otpbase import OTPGlobals
 from toontown.bots import space
 from toontown.toonbase import ToontownGlobals
 
-# SLOW MOTION: imported lazily (BotLoad imports this module, so a top-level import would be circular) and kept
-# beside the other rate constants so the intervals read together.
-#
-# An unoccupied district ticks AND broadcasts slower. Both matter: throttling only the broadcast left the tick
-# running at BCAST, so two empty districts of 200 bots each still consumed the shared tick budget and starved
-# the district the player was in -- enabling them made his toons slower.
-#
-# A moving toon still TICKS often enough to walk (IDLE_TICK); only the position samples thin out.
-IDLE_TICK = 1.0           # s between ticks of a moving bot in an unoccupied district (BCAST is 0.3)
-IDLE_EVERY = 4.0          # s between ticks of a STANDING bot in an unoccupied district (IDLE is 1.0)
-
 WALK_SPEED = 8.0                           # ft/s strolling
 RUN_SPEED = OTPGlobals.ToonForwardSpeed    # 20 ft/s, a player running (the run cycle's own speed)
 # owner 09-25: real players ran almost everywhere; a stroll was the odd one out. Ambient trips (playground,
@@ -497,14 +486,7 @@ class BotToon:
                 self.moving = False
         fast = self.path or self.dirty or self.travel is not None \
             or (self.activity is not None and getattr(self.activity, 'fast', False))
-        load = getattr(self.director, 'load', None)
-        idle = load is not None and load.idle(self)
         self.nextTick = now + (BCAST if fast else IDLE)
-        if idle:
-            # An unoccupied district ticks slower, and that is the point: the tick BUDGET is shared, so 400 bots
-            # in two empty districts ticking at BCAST starved the district the player is in -- enabling them made
-            # HIS toons slower. Slow the tick here and the visible district gets the services it was missing.
-            self.nextTick = now + (IDLE_TICK if fast else IDLE_EVERY)
         if self.path and self.state == 'present':
             load = getattr(self.director, 'load', None)
             if load is None or load.watched(self):

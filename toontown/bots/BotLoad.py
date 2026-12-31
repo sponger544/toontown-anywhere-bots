@@ -14,9 +14,10 @@
    position broadcast: every broadcast costs the State Server a fan-out to the main AI and the
    location channel. A zone is WATCHED when a real player is in it, in its area, in a neighbouring
    area (he can walk in through a tunnel) or the area is warm (he is loading into it). Outside
-   watched zones a moving bot broadcasts once per SLOW_BCAST s and always when it stops (the RAM
-   position field stays fresh), and SpeedChat / emotes are not sent at all (not RAM: nobody sees
-   them). The moment a zone becomes watched every bot in it broadcasts at once, then at full rate.
+   watched zones a moving bot broadcasts at full rate and always when it stops (the RAM position
+   field stays fresh), and SpeedChat / emotes are not sent at all (not RAM: nobody sees them). The moment a
+   zone becomes watched every bot in it broadcasts at once, then at full rate.
+   A moving bot outside every watched area sends once per FAR_BCAST s (see below).
 """
 import os
 import random
@@ -29,17 +30,15 @@ SWEEP_WAIT = 3.0          # s after the stale-toon sweep before the first login
 BACKOFF = 10.0            # s before the first retry of a failed login (doubles, max BACKOFF_MAX)
 BACKOFF_MAX = 300.0
 DISTRICT_REQUERY = 5.0    # s between district queries until it is found
-SLOW_BCAST = 1.0          # s between position broadcasts of a moving bot nobody watches
-# SLOW MOTION: was 3.0. At 3 s an unwatched moving toon sends a position every 3 s and the client has nothing
-# to interpolate between, so toons visibly crawl. MayBroadcast was dropping more sends (171193) than it let
-# through (152243) -- this is the rate the player actually sees, not the tick rate.
-
-# IDLE DISTRICTS: a district no real player is in broadcasts at a cheaper rate. Nobody there is watching, and the
-# bandwidth saved goes to the district that has one -- which is why 1419 bots all crawled at once.
-# The tick throttles too (BotToon.IDLE_TICK / IDLE_EVERY), and that is the half that matters: the tick budget is
-# SHARED, so two empty districts of 200 bots each ticking at BCAST starved the district the player was in.
-# Throttling only the broadcast left the tick running and enabling them made his toons slower.
-IDLE_BCAST = 1.0           # s between position broadcasts in an unoccupied district (SLOW_BCAST is 1.0)
+# VIEW-SCOPED RATE: only the areas a client can SEE or WALK TO run at full rate. Everything else in his
+# district still ticks and still moves -- it just sends fewer position samples, because nobody can see it.
+#
+# This replaces the old district-wide "watched", which covered 34 of 36 areas and therefore throttled nothing
+# (slowSkip was 0.08% of broadcasts): a toon on a street across the district cost exactly what a toon in the
+# playground the player stood in did.
+#
+# The other districts no longer need throttling at all -- each has its own process and its own budget.
+FAR_BCAST = 2.0           # s between position broadcasts of a moving bot nobody can see (BCAST is 0.3)
 IDLE_AFTER = 20.0          # s a district may be empty before it idles (a player may still be loading in)
 
 notify = DirectNotifyGlobal.directNotify.newCategory('BotLoad')
@@ -145,6 +144,10 @@ class LoadGuard:
         newAreas = areas - self.watchedAreas
         newZones = zones - self.playerZones
         self.watchedAreas = areas
+        # SLOW MOTION: "near" is the areas a client can see or walk to (his own plus their tunnel neighbours).
+        # That is what watched() now asks, so a toon on a street across the district costs a fraction of what
+        # one in the playground he stands in does.
+        self.nearAreas = set(areas)
         self.__idleDistricts(now, zones)
         self.playerZones = zones
         if newAreas or newZones:
@@ -160,18 +163,26 @@ class LoadGuard:
         return a.id if a is not None else None
 
     def watched(self, bot):
+        """Full rate for a bot a client can actually SEE: his own zone, and the areas he can walk to from
+        there (the tunnels). Everything else in his district is `far` -- still ticked, but at FAR_BCAST.
+
+        This replaces the district-wide reading, which made "watched" true for 34 of 36 areas and so throttled
+        nothing (slowSkip was 0.08% of broadcasts): a toon on a street across the district cost exactly what a
+        toon in the playground he stood in did."""
         if self.fullRate:
             return True
         z = bot.zoneId
         if z in self.playerZones:
             return True
         a = self.director.world.zoneToArea.get(z)
-        if a is not None and a.id in self.watchedAreas:
+        if a is not None and a.id in self.nearAreas:
             return True
-        # SLOW MOTION: a client in a district can see every area of it, so "watched" has to mean the whole
-        # district, not the 5 areas around the player. Gating his own district at SLOW_BCAST made the toons
-        # around him update once a second -- which is what was reported as slow motion.
-        return self.busyDistrict(getattr(bot, 'districtId', None))
+        return False
+
+    def far(self, bot):
+        """Ticked, but not in anyone's view: a slower position cadence. The other districts have their own
+        process now, so this is about DISTANCE within the district, not about which district it is."""
+        return not self.watched(bot)
 
     def busyDistrict(self, districtId):
         if districtId is None:
@@ -218,13 +229,12 @@ class LoadGuard:
         self.director.idleDistricts = {d: for_ for d, for_ in out.items() if for_ >= IDLE_AFTER}
 
     def mayBroadcast(self, bot, now):
-        """A moving bot's periodic broadcast: always where watched and when it stops, else every SLOW_BCAST s --
-        or IDLE_BCAST, the cheaper rate, when the bot's district has no player in it."""
+        """A moving bot's periodic broadcast: always where watched (a client can see or walk there) and when it
+        stops, else every FAR_BCAST s -- nobody within sight is going to see it move."""
         if not bot.path or self.watched(bot):
             self.stats['bcast'] += 1
             return True
-        gap = IDLE_BCAST if self.idle(bot) else SLOW_BCAST
-        if now - getattr(bot, 'lastBcast', 0.0) >= gap:
+        if now - getattr(bot, 'lastBcast', 0.0) >= FAR_BCAST:
             self.stats['bcast'] += 1
             return True
         self.stats['bcastSlowSkip'] += 1

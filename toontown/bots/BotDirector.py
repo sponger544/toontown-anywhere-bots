@@ -557,6 +557,15 @@ class BotDirector(DirectObject):
         bot.freeSince = globalClock.getRealTime()
 
     # ---- views: who is where ----------------------------------------------------------------
+    def __isForeignBot(self, obj, view):
+        """A toon that belongs to ANOTHER district's bot process. The pool's doIds live at or above
+        bot-do-id-floor (run.sh reserves that band so a player is never handed one), and this process only knows
+        its OWN bots by doId -- so anything above the floor that is not in self.bots is another district's bot."""
+        floor = getattr(self, 'botIdFloor', None)
+        if floor is None:
+            floor = self.botIdFloor = config.GetInt('bot-do-id-floor', 100010000)
+        return obj.doId >= floor
+
     def __viewEnter(self, view, obj):
         bot = self.bots.get(obj.doId)
         if bot is not None:
@@ -565,6 +574,11 @@ class BotDirector(DirectObject):
             return
         cls = obj.className
         if cls == 'DistributedToon':
+            # SPLIT: the other districts' bots are NOT players. They live in their own process now, so this one
+            # does not know them by doId -- and counting them as players made playerZones cover 212 zones of
+            # 880 "toons", which put every area within reach and throttled nothing. Only a real client counts.
+            if self.__isForeignBot(obj, view):
+                return
             # SLOW MOTION: remember WHICH district the player is in, not just his zone. Every district holds the
             # same zone ids, so a zone alone cannot tell an idle district from a busy one.
             self.playerDistricts[obj.doId] = view.parentId
