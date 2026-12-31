@@ -14,8 +14,6 @@
 > conflict resolution and the integration work described below. **Humans were used only to test that the game
 > runs**: no human wrote or reviewed the merged code, line by line.
 
-**Play it: <https://toontown.puffsco.com/>** (Toontown on iPhone, iPad, Android and PC, free, in your web browser)
-
 ## What is this
 
 A fork of [Open Toontown](https://github.com/open-toontown/open-toontown) made to run the game in a web browser.
