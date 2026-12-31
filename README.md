@@ -1,24 +1,70 @@
 # Toontown: Elsewhere
 
+> **Credit where it's due.** This project is a complete merge of two creations:
+>
+> - **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** by **lPuffyy** — the browser client
+>   (Panda3D compiled to WebAssembly) and the Dockerized whole-server stack that form this project's base.
+> - **[Toontown: Classic Bots](https://github.com/DaffyDabz/toontown-classic-bots)** by **DaffyDabz** — the
+>   ~420 bot toons and the bot AI process, merged in from the classic-bots side.
+>
+> Both projects are themselves built on **[Open Toontown](https://github.com/open-toontown/open-toontown)**,
+> the open-source preservation of Disney's Toontown Online (sv1.0.47.38).
+>
+> **The two projects were merged completely by AI** — an AI agent (OpenHands) performed the full merge, the
+> conflict resolution and the integration work described below. **Humans were used only to test that the game
+> runs**: no human wrote or reviewed the merged code, line by line.
+
 **Play it: <https://toontown.puffsco.com/>** (Toontown on iPhone, iPad, Android and PC, free, in your web browser)
 
-A fork of [Open Toontown](https://github.com/open-toontown/open-toontown), the code of Disney's Toontown Online (sv1.0.47.38), made to
-run the game in a web browser. This repository merges two projects:
+## What is this
 
-- **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** — the base. The whole server in one Docker image and a
-  client that runs in a browser (Panda3D compiled to WASM).
-- **[toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots)** — the ~420 bot toons and the bot AI process,
-  merged in so the streets have life in them.
+A fork of [Open Toontown](https://github.com/open-toontown/open-toontown) made to run the game in a web browser.
+This repository merges the two projects above into one server, on branch `master`:
 
-What this fork adds (everything is on `master`, the default branch):
+- **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** (lPuffyy) — **the base**. The whole server in one
+  Docker image (Astron, UberDOG, districts, WebSocket bridge, sign-in service, nginx) and a client that runs in a
+  browser (Panda3D → WASM via pygbag).
+- **[Toontown: Classic Bots](https://github.com/DaffyDabz/toontown-classic-bots)** (DaffyDabz) — the bot side. Its
+  `toontown/bots/` package (the ~420-toon pool and the bot AI process) was merged in whole, so the streets have life
+  in them: the bots walk, socialize, battle, level up and play like real players.
 
-- **A Docker image of the whole server**: Astron, the UberDOG, three districts, the bot AI pool, a WebSocket bridge, a sign-in
-  service and nginx.
-- **[`otpy`](otpy)**: a pure-Python replacement for the compiled `libotp` and `libtoontown`, so the game runs on a plain Linux
-  server and in a browser.
-- Astron compatibility, a server-side friend manager, cross-district friends, invasions, the Districts page, fishing and quest fixes.
-- The Disney classic characters are removed.
-- Parts of the estate, house and catalog code are adapted from [Toontown Infinite](https://github.com/TT-Infinite-Archive/source) (AGPL-3.0, see [NOTICE.md](NOTICE.md)).
+## What exactly changed in the merge
+
+Everything below is on `master`; the merge itself is commit `2db8c7e`, and the follow-up commits are listed after it.
+
+**Merged in from classic-bots (DaffyDabz):**
+
+- The complete `toontown/bots/` package: the bot pool (~480-entry registry in `databases/bots.json`, 480 bot toons
+  with their own Astron accounts and avatars in `databases/astrondb/`), their walk maps and activity code, and the
+  `BotAIStart` process that runs them like real players.
+- `docker/run.sh` now starts the bot AI after the districts are up (its own channel range, 404000000), and the
+  Astron database was moved onto the `/ot/data` volume so toons and accounts survive container rebuilds; the
+  database is seeded from `databases/` on first start.
+- `etc/Configrc.prc` gained the bot-pool keys (pool size, registry path).
+- `web/build_code_zip.py` ships the merged tree to the browser client, including the bots' code and their walk-map
+  data, so the client bundle matches the server.
+
+**Integrated by AI after the merge (the real conflict was the friend/presence protocol):**
+
+- **Friend/presence protocol port** (`8af9d3a`, `66bf292`) — the one genuine merge conflict. Classic-bots' bots
+  talked to `TTFriendsManager` (doId 4666), which the anywhere base had replaced with `ToonPresence` (doId 4730,
+  whose `avatarOnline`/`avatarOffline` take a district name plus friend lists instead of an account id).
+  `BotAIRepository.py` and `BotToon.py` were ported to the new protocol, and the last piece of classic-bots code
+  left inside a base file (a treat-phrase hook in `DistributedToonAI.py`) was removed — everything outside
+  `toontown/bots/` is stock toontown-anywhere.
+- **Moderator panel fix** (`99f5eb5`) — the `/mod` panel read the baked-in seed database instead of the live one,
+  so accounts and toons created after first start never showed up; it now reads `/ot/data`. Also fixed an
+  "in battle" tag that was true for every toon (a uint32 `battleId` defaults to 0).
+- **Docs and data hygiene** (`58daff0`, `98f0756`, `2848081`, `9718897`) — README/docker-README refreshed for this
+  fork, `gameconfig.json` reduced to an empty file (its keys had no consumers), and the carried-over test accounts
+  dropped from the seed `accounts.json` so a fresh deploy starts clean (new accounts are created on first login).
+
+The base projects' own features carry over untouched: the browser client and its install flow, `otpy` (the
+pure-Python replacement for the compiled `libotp`/`libtoontown`, so the game runs on a plain Linux server and in a
+browser), Astron compatibility, the server-side friend manager, cross-district friends, invasions, the Districts
+page, fishing and quest fixes, and the removal of the Disney classic characters. Parts of the estate, house and
+catalog code are adapted from [Toontown Infinite](https://github.com/TT-Infinite-Archive/source) (AGPL-3.0, see
+[NOTICE.md](NOTICE.md)).
 
 **Based on Toontown Infinite** — <https://github.com/TT-Infinite-Archive/source>
 
@@ -63,11 +109,13 @@ compiled `libotp` and `libtoontown` extensions are not used by the game.
 
 ## License and credits
 
-Open Toontown is the work of its contributors; this fork adds Toontown: Anywhere's changes on top. See [LICENSE](LICENSE). Panda3D files in
-`docker/overlay` keep their own license (`docker/overlay/LICENSE-Panda3D.txt`).
+Open Toontown is the work of its contributors. The two projects merged here — **Toontown: Anywhere** by **lPuffyy**
+and **Toontown: Classic Bots** by **DaffyDabz** — are both BSD 3-Clause; this fork adds the merge and integration
+work on top. See [LICENSE](LICENSE). Panda3D files in `docker/overlay` keep their own license
+(`docker/overlay/LICENSE-Panda3D.txt`).
 
 ## AI disclosure
 
-Parts of this fork's code, tooling and documentation were written with the help of Claude, an AI model made by Anthropic, working under the
-direction of the project owner, who reviews and tests the changes before they go live. Recent commits that include AI-written changes carry
-a `Co-Authored-By` line naming Claude; older commits do not.
+The complete merge of the two base projects, and the integration work described above, was done by AI: an OpenHands
+agent performed it under the direction of the project owner, who tested that the game runs. Commits that include
+AI-written changes carry a `Co-Authored-By` line.
