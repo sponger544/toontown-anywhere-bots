@@ -1,19 +1,19 @@
 # Toontown: Elsewhere
 
-**Play it: <https://toontown.puffsco.com/>** (Toontown on iPhone, iPad, Android and PC, free, in your web browser)
+**Play it: <http://openhands.lan:7382/>** (Toontown on iPhone, iPad, Android and PC, free, in your web browser)
 
 A fork of [Open Toontown](https://github.com/open-toontown/open-toontown), the code of Disney's Toontown Online (sv1.0.47.38), made to
 run the game in a web browser. This repository merges two projects:
 
 - **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** — the base. The whole server in one Docker image and a
   client that runs in a browser (Panda3D compiled to WASM).
-- **[toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots)** — the ~420 bot toons and the bot AI process,
+- **[toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots)** — the bot toons and the bot AI processes,
   merged in so the streets have life in them.
 
 What this fork adds (everything is on `master`, the default branch):
 
-- **A Docker image of the whole server**: Astron, the UberDOG, three districts, the bot AI pool, a WebSocket bridge, a sign-in
-  service and nginx.
+- **A Docker image of the whole server**: Astron, the UberDOG, three districts, a bot AI process per district, a WebSocket bridge,
+  a sign-in service and nginx.
 - **[`otpy`](otpy)**: a pure-Python replacement for the compiled `libotp` and `libtoontown`, so the game runs on a plain Linux
   server and in a browser.
 - Astron compatibility, a server-side friend manager, cross-district friends, invasions, the Districts page, fishing and quest fixes.
@@ -24,8 +24,8 @@ What this fork adds (everything is on `master`, the default branch):
 
 ## Run the server
 
-You need [Docker](https://docs.docker.com/get-docker/) and a copy of the game's **resources** (the art, sound and DNA files). They are
-Disney's, so they are not in this repository or in the image: you supply them. The
+You need [Docker](https://docs.docker.com/get-docker/) and a copy of the game's **resources**: the art, sound and DNA files, about
+**890 MB**. They are Disney's, so they are not in this repository and are not baked into the image — you mount them. The
 [open-toontown/resources](https://github.com/open-toontown/resources) repository has them. The folder you mount must have `phase_3`,
 `phase_4` and the rest directly inside it.
 
@@ -41,25 +41,53 @@ Or with Compose: put the three folders next to [`docker/docker-compose.yml`](doc
 `docker compose -f docker/docker-compose.yml up -d --build`.
 
 Wait about two and a half minutes. The server is ready when `data/logs/ai1.log`, `ai2.log` and `ai3.log` each end with `Done.`,
-and `data/logs/bots.log` shows the bots logging in. Only port 80 inside the container is published; do not publish Astron's own ports.
+and `data/logs/bots-toon_valley.log` (plus `bots-giggle_grove.log` and `bots-silly_meadow.log`) shows the bots logging in. Only
+port 80 inside the container is published; do not publish Astron's own ports.
 
 To build the image yourself: `docker build -f docker/Dockerfile -t toontown-elsewhere .`
 
 More (mounts, staff accounts, sign-in, the bots, what is inside the image): [docker/README.md](docker/README.md).
 
+## The moderator panel: `/mod`
+
+Sign in with an account marked `admin` in `data/users.json`. Nine tabs:
+
+| Tab | What it does |
+|---|---|
+| **Online** | Who is playing, in which district, and how many. The per-district counts here are what the bots are measured against. |
+| **Bots** | The bot population — see below. |
+| **Reports** | Player bug reports. |
+| **Names** | Typed toon names waiting for approval, and the blocked-word list. |
+| **Chat** | Message everyone, or send one player a notification. |
+| **Accounts** | Accounts, access levels and bans. |
+| **Events** | Push notifications. Players subscribe to the kinds they want, so a message only reaches those who picked it; saved messages can be re-sent. |
+| **Bans & activity** | The ban list and what accounts have been doing. |
+| **Server** | Rebuild the client packs, run a full server update, and see when it last ran. |
+
+### The Bots tab
+
+Each district runs its **own bot process**, and the panel drives all three through `/ot/data/bots-districts.json`. The bot
+processes re-read that file when it changes, so an edit applies without a restart.
+
+| Setting | What it does |
+|---|---|
+| a district's **number** | That district's requested population (1–600) |
+| a district's **box** | Whether it spawns at all |
+| **World cap** | The total across every district (1–2000), divided between the districts that count |
+| **Bot spawning** | `Always` — split by what is requested · `Auto` — split by who is online · `Idle` — as Auto, but stops when nobody is on · `Off` — no bot spawns |
+
+`Auto` and `Idle` read the panel's own `online-<district>.json` files to find out who is where, because a bot process only sees
+its own district. **An unoccupied district spawns nothing under either** — which is the point: one player in one district gets
+that district's full request while the other two stay empty.
+
+To see what a district is actually doing, read `data/run/<district>/bots-status.json`. It carries `spawnMode`, `worldCap`,
+`capShare`, `occupied`, `fillQuota` and `assigned`, so "why is this district at N" is answerable from the file rather than from
+the code. `data/mod/online-all.json` gives every district's count in one place.
+
 ## Play
 
 The browser client, and the scripts that build its download packs from your resources, are in this repository's [`web/`](web)
 folder. Run `python3 web/build_code_zip.py` after changing the game code or a `.dc` file, so the client's pack matches the server.
-
-## Running without Docker
-
-The upstream way (Panda3D SDK, then Astron, UberDOG, a district and the client by hand from `win32`, `darwin` or `linux`) still works
-for development; see the [upstream README](https://github.com/open-toontown/open-toontown#setup).
-
-The `otp` and `toontown` packages automatically install the bundled `otpy` classes before loading game code, including on desktop.
-Existing `panda3d.otp` and `panda3d.toontown` imports resolve to these Python replacements. Panda3D still provides the core engine;
-compiled `libotp` and `libtoontown` extensions are not used by the game.
 
 ## License and credits
 
@@ -68,6 +96,6 @@ Open Toontown is the work of its contributors; this fork adds Toontown: Anywhere
 
 ## AI disclosure
 
-Parts of this fork's code, tooling and documentation were written with the help of Claude, an AI model made by Anthropic, working under the
-direction of the project owner, who reviews and tests the changes before they go live. Recent commits that include AI-written changes carry
-a `Co-Authored-By` line naming Claude; older commits do not.
+Parts of this fork's code, tooling and documentation were written with the help of an AI agent working under the direction of the
+project owner, who reviews and tests the changes before they go live. Commits that include AI-written changes carry a
+`Co-authored-by` line naming the agent; older commits do not.

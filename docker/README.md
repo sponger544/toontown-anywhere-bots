@@ -1,7 +1,7 @@
 # Running the server in Docker
 
 This folder builds **one image that runs the whole Open Toontown server**: Astron (built from source), the UberDOG, three districts
-(Toon Valley, Giggle Grove, Silly Meadow), the ~420-bot pool (`toontown/bots/BotAIStart`), a WebSocket bridge for the browser
+(Toon Valley, Giggle Grove, Silly Meadow), a bot AI process per district (`toontown/bots/BotAIStart`), a WebSocket bridge for the browser
 client, a small sign-in service, nginx, and nightly backups. It is a fork of [Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)
 with the bots from [toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots) merged in.
 
@@ -43,7 +43,7 @@ docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 Wait about **two and a half minutes** (the three districts start one after another). Each of `data/logs/ai1.log` to `ai3.log`
-ends with `Done.` when its district is open, and `data/logs/bots.log` shows the ~420 bots logging in.
+ends with `Done.` when its district is open, and `data/logs/bots-toon_valley.log` (one per district) shows the bots logging in.
 
 | Mount | What it holds |
 |---|---|
