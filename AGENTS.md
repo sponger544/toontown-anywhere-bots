@@ -79,8 +79,21 @@ Occupancy is **read**, not known: a bot process sees its own district's players 
 - **`bot-cap` is per process.** 1650 meant 4950 allowed world-wide; the panel's `cap` is the real total.
 - **The quota must be enforced every tick**, not only when the config changes. The release loop used to sit inside a
   changed-only branch, so `capShare` read 0 and nothing was logged out.
-- **Released bots land in `counts[None]`**, the spare pool. Filling that group with no quota used `sum(a.max)` — the
-  whole world's target — so a switched-off district refilled anyway and the world blew its cap.
+- **A district only fills bots it OWNS.** `BotToon.activate()` returns straight to `offline` when `districtId` is
+  None — it will not send a None parent to the stateserver — so the fill loop offering a spare "sent" a bot that
+  never appeared: **4545 fill arrivals against 21 present**, and the population sat at a tenth of its request. The
+  candidate list must be `b.districtId == districtId`, not `in (None, districtId)`.
+
+Two more that produced confident wrong answers:
+
+- **`__assignDistrict` existed TWICE.** The quota-based one at ~251 was shadowed by a per-`avId` one at ~359, so the
+  first was dead code. Python allows the duplicate silently; only the second ever ran.
+- **`docker compose up --build` served a stale image** more than once (cached `COPY` layer). Confirm with
+  `docker exec toontown-elsewhere md5sum /ot/src/toontown/bots/BotDirector.py` before debugging code.
+
+**Measuring CPU here misled twice.** `/proc` jiffies over a window, divided wrongly, gave "29.5 cores of 16"
+(saturated) when the truth was 2.0 (13%) — and `loadavg 3.36/16 = 21%` agreed with the operator's Proxmox reading.
+Cross-check a CPU number against `loadavg` before believing it.
 
 ## Gotchas that have bitten us
 
@@ -113,9 +126,11 @@ Occupancy is **read**, not known: a bot process sees its own district's players 
   `backup-pre-district-split` (before the per-district process split). Data snapshots live in
   `/ot/data/backups/`: `known-good-before-occupancy.tgz`, `pre-district-split.tgz`. Restore both together — a git
   rollback alone does not bring back the toons.
-- Diagnostics live in the status files (`/ot/data/run/<district>/bots-status.json`): `spawnMode`, `worldCap`,
-  `capShare`, `occupied`, `fillQuota`, `fillNeed`, plus `online-all.json` in `/ot/data/mod/`. Read those before
-  reasoning from code — "the cap isn't respected" took several rounds because the inputs were not visible.
+- Diagnostics live in `/ot/data/run/<district>/bots-status.json`: `spawnMode`, `worldCap`, `capShare`, `occupied`,
+  `fillQuota`, `assigned`, plus `online-all.json` in `/ot/data/mod/` for every district at once. Read those before
+  reasoning from code — "the cap isn't respected" took many rounds because the inputs were not visible. The
+  exploratory probes (`fillCandidates`, `fillBudget`, `botStates`, `countsShape`, …) were removed once the cause was
+  found; `arrivals`/`departures` (counted by reason) are the cheapest way to see a fill that sends but never lands.
 - `docker/data/` holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is gitignored; `docker/databases/`
   is the seed that gets copied onto first start. **Keep the two `accounts.json` mappings in step** — a stale seed entry made a
   returning player land on an empty account.

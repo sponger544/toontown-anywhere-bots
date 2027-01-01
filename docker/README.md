@@ -127,8 +127,10 @@ bot processes re-read it when it changes, so an edit applies without a restart:
 only sees its own district. An unoccupied district spawns nothing under either.
 
 To see what a district is actually doing, read `/ot/data/run/<district>/bots-status.json` — it carries
-`spawnMode`, `worldCap`, `capShare`, `occupied` and `fillQuota`, so "why is this district at N" is answerable from
-the file rather than from the code. `/ot/data/mod/online-all.json` gives every district's count in one place.
+`spawnMode`, `worldCap`, `capShare`, `occupied`, `fillQuota` and `assigned`, so "why is this district at N" is
+answerable from the file rather than from the code. `/ot/data/mod/online-all.json` gives every district's count in one
+place, and `arrivals`/`departures` in the same status file count logins and logouts by reason — the quickest way to
+spot a district that is being asked to fill but not landing anyone.
 
 ## Typed toon names
 

@@ -16,7 +16,6 @@ Views are SHARED and refcounted (BotAIRepository.openView): one per location zon
 Real players are counted from those views: a DistributedToon that is not one of our bots is a
 client's toon (bots never count).
 """
-import collections
 import json
 import math
 import os
@@ -429,12 +428,8 @@ class BotDirector(DirectObject):
                 bot.districtId = None
                 bot.districtName = ''
             if len(over) > quota:
-                self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released) '
-                                 '[id=%s share=%s cfgHas=%s quotaById=%s quotaByName=%s]'
-                                 % (name, quota, len(over) - quota, districtId, self.capShare(),
-                                    str(districtId) in self.districtsCache,
-                                    self.districtQuota(districtId, ''),
-                                    self.districtQuota(districtId, name)))
+                self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released)'
+                                 % (name, quota, len(over) - quota))
 
     def viewOf(self, zoneId):
         return self.views.get(zoneId)
@@ -1290,7 +1285,6 @@ class BotDirector(DirectObject):
             # (districtId None) land under counts[None], and filling it with no quota used sum(a.max) -- the
             # whole world's target -- so a district that had just been switched off refilled to 400 anyway, and
             # the world blew its cap. Spares fill only up to what this district's share allows.
-            self.__lastCounts = counts
             for did in sorted(counts, key=lambda d: (d is None, d)):
                 self.__fill(now, counts[did], online, did if did is not None else self.ownDistrictId())
             self.__rotate(now, counts)
@@ -1367,12 +1361,16 @@ class BotDirector(DirectObject):
         need = [a for a in self.world.areas.values() if counts.get(a, 0) < a.target - (
             FILL_SLACK if a.kind in VISIBLE_KINDS and not a.players and a.id not in self.warm else 0)]
         need.sort(key=lambda a: self.__priority(a, counts))
+        # Only bots this district OWNS may log in here. activate() bails straight back to 'offline' when
+        # districtId is None (it will not send a None parent to the stateserver), so offering a spare meant
+        # the fill "sent" a bot that never appeared: 4545 fill arrivals against 21 present.
         offline = [b for b in self.bots.values() if b.state == 'offline' and self.load.mayLogin(b, now)   # P10b
                    and not progress_pool.waitingReset(self, b)            # PROGRESSION: fresh toons only
-                   # A SPARE (districtId None) is this process's own toon and may fill its district: the
-                   # release loop frees bots exactly this way, so requiring a match on districtId left the
-                   # pool empty after a district switch -- 667 offline toons, quota 400, and nothing to send.
-                   and (districtId is None or b.districtId in (None, districtId))]
+                   # Only a bot this district OWNS. activate() returns straight to 'offline' when
+                   # districtId is None -- it will not send a None parent to the stateserver -- so offering a
+                   # spare made the fill "send" a bot that never appeared: 4545 fill arrivals against 21
+                   # present, and the population sat at a tenth of its request.
+                   and (districtId is None or b.districtId == districtId)]
         random.shuffle(offline)
         offline.sort(key=lambda b: STYLE_RANK.get(b.style, 1))          # PROGRESSION: grinders log in first
         for a in need:
@@ -1392,7 +1390,6 @@ class BotDirector(DirectObject):
                 if bot is None:
                     break
                 counts[a] = counts.get(a, 0) + 1
-                self.fillAttempts = getattr(self, 'fillAttempts', 0) + 1
                 self.__send(bot, a, 'fill')
         # areas over target with nobody else needing their bots: log the extra ones out
         thin = 2
@@ -1593,35 +1590,13 @@ class BotDirector(DirectObject):
             # population lets the two be compared directly instead of inferred.
             'ownDistrict': self.districtName(self.ownDistrictId()) if self.ownDistrictId() else None,
             'ownDistrictId': self.ownDistrictId(),
-            # The world cap's inputs, so "why is this district at N" is answerable from the status file alone:
-            # the mode, the cap, who is on, and what THIS district's share came out as. Without these the
-            # cap-not-being-respected report could only be answered by reading code.
+            # Kept from the long hunt for "the cap is not respected": these say what the district was ALLOWED
+            # and what it did, so a mismatch is visible without reading the fill loop again.
             'spawnMode': self.spawnMode, 'worldCap': self.worldCap,
             'capShare': self.capShare(),
             'occupied': sorted(self.occupiedNames()),
-            # why the fill is or is not running: the quota it computed, and how far the areas are from target.
-            # "share says 600 but nothing spawns" could only be answered by reading code until this existed.
-            # what the pool is doing: "0 online with a quota of 400" needs the bot STATES to explain. If every
-            # toon is 'activating' or waiting on a reset, the fill loop has nothing it may log in.
-            'botStates': dict(collections.Counter(b.state for b in self.bots.values())),
-            'offlineEligible': sum(1 for b in self.bots.values()
-                                   if b.state == 'offline'
-                                   and self.load.mayLogin(b, globalClock.getRealTime())
-                                   and not progress_pool.waitingReset(self, b)),
-            'fillAttempts': getattr(self, 'fillAttempts', 0),
-            'assigned': sum(1 for b in self.bots.values() if b.districtId is not None),
-            'spare': sum(1 for b in self.bots.values() if b.districtId is None),
-            'onlineByState': dict(collections.Counter(
-                b.state for b in self.bots.values() if b.state != 'offline')),
-            'countsShape': {str(k): len(v) for k, v in (getattr(self, '__lastCounts', {}) or {}).items()},
-            'countsTotal': sum(sum(v.values()) for v in (getattr(self, '__lastCounts', {}) or {}).values()),
-            'loginHold': getattr(self.load, 'loginHold', 0.0),
-            'now': globalClock.getRealTime(),
             'fillQuota': self.districtQuota(self.ownDistrictId(), self.districtName(self.ownDistrictId())),
-            'fillTarget': sum(a.target for a in self.world.areas.values()),
-            'fillNeed': sum(1 for a in self.world.areas.values()
-                            if sum(c.get(a, 0) for c in getattr(self, '__lastCounts', {}).values())
-                            < a.target),
+            'assigned': sum(1 for b in self.bots.values() if b.districtId is not None),
             'enabled': self.enabled, 'idleAll': self.idleAll(), 'playing': self.playing,
             # SLOW MOTION: where the tick's time goes, so a rate that will not rise can be traced to a phase
             'prof': space.prof(),
