@@ -1,4 +1,4 @@
-# Toontown: Elsewhere
+# Toontown: Anywhere Bots
 
 > **Credit where it's due.** This project is a complete merge of two creations:
 >
@@ -56,6 +56,10 @@ Everything below is on `master`.
 - **Docs and data hygiene** — README/docker-README refreshed for this
   fork, `gameconfig.json` reduced to an empty file (its keys had no consumers), and the carried-over test accounts
   dropped from the seed `accounts.json` so a fresh deploy starts clean (new accounts are created on first login).
+- **Kept in step with the base** — this fork tracks [Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)
+  and pulls its updates in: the latest sync brings the upstream web-client stability work (WebGL context restore on
+  tab return, modifier-key release on blur, touch-pointer guards after a WASM fault, vorbis/music out-of-memory
+  handling, lower startup memory for iPhone 7 and legacy iOS, and releasing decoded textures that are never drawn).
 
 The base projects' own features carry over untouched: the browser client and its install flow, `otpy` (the
 pure-Python replacement for the compiled `libotp`/`libtoontown`, so the game runs on a plain Linux server and in a

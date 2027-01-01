@@ -4,7 +4,7 @@ Notes for any agent working in this repository.
 
 ## What this is
 
-**Toontown: Elsewhere** — a fork of Open Toontown (Disney's Toontown Online, sv1.0.47.38) that merges two projects:
+**Toontown: Anywhere Bots** — a fork of Open Toontown (Disney's Toontown Online, sv1.0.47.38) that merges two projects:
 
 - **[lPuffyy/toontown-anywhere](https://github.com/lPuffyy/toontown-anywhere)** — the base. Whole server in one Docker image,
   plus a browser client (Panda3D → WASM via pygbag).
