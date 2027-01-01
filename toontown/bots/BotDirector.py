@@ -16,6 +16,7 @@ Views are SHARED and refcounted (BotAIRepository.openView): one per location zon
 Real players are counted from those views: a DistributedToon that is not one of our bots is a
 client's toon (bots never count).
 """
+import collections
 import json
 import math
 import os
@@ -409,6 +410,11 @@ class BotDirector(DirectObject):
             self.__assignDistrict()
             # the per-district counters changed shape, so the area ranges must be re-fit to the new district count
             self.__rollTargets(repick=False)
+        # Claim spares EVERY pass, not only when the config changed. A bot the fill loop sends activates with
+        # districtId None -- the release loop clears it, and __countKey files it under None -- so nothing ever
+        # gave it a district back: 1995 fill attempts, and the /mod panel showed the district holding {'None':
+        # 15} while its own population stayed at 0. Assigning is idempotent, so running it every pass is cheap.
+        self.__assignDistrict()
         # ENFORCE EVERY PASS, not only when the config changed. districtQuota reads 0 for a district the mode
         # has switched off, but the release used to sit inside the changed-only branch -- so the number was
         # right and nothing was logged out, which is why 1050 bots stayed up under a cap of 600 in BOTH modes.
@@ -423,8 +429,12 @@ class BotDirector(DirectObject):
                 bot.districtId = None
                 bot.districtName = ''
             if len(over) > quota:
-                self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released)'
-                                 % (name, quota, len(over) - quota))
+                self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released) '
+                                 '[id=%s share=%s cfgHas=%s quotaById=%s quotaByName=%s]'
+                                 % (name, quota, len(over) - quota, districtId, self.capShare(),
+                                    str(districtId) in self.districtsCache,
+                                    self.districtQuota(districtId, ''),
+                                    self.districtQuota(districtId, name)))
 
     def viewOf(self, zoneId):
         return self.views.get(zoneId)
@@ -1359,7 +1369,10 @@ class BotDirector(DirectObject):
         need.sort(key=lambda a: self.__priority(a, counts))
         offline = [b for b in self.bots.values() if b.state == 'offline' and self.load.mayLogin(b, now)   # P10b
                    and not progress_pool.waitingReset(self, b)            # PROGRESSION: fresh toons only
-                   and (districtId is None or b.districtId == districtId)]  # SPLIT: only this district's bots
+                   # A SPARE (districtId None) is this process's own toon and may fill its district: the
+                   # release loop frees bots exactly this way, so requiring a match on districtId left the
+                   # pool empty after a district switch -- 667 offline toons, quota 400, and nothing to send.
+                   and (districtId is None or b.districtId in (None, districtId))]
         random.shuffle(offline)
         offline.sort(key=lambda b: STYLE_RANK.get(b.style, 1))          # PROGRESSION: grinders log in first
         for a in need:
@@ -1379,6 +1392,7 @@ class BotDirector(DirectObject):
                 if bot is None:
                     break
                 counts[a] = counts.get(a, 0) + 1
+                self.fillAttempts = getattr(self, 'fillAttempts', 0) + 1
                 self.__send(bot, a, 'fill')
         # areas over target with nobody else needing their bots: log the extra ones out
         thin = 2
@@ -1587,6 +1601,22 @@ class BotDirector(DirectObject):
             'occupied': sorted(self.occupiedNames()),
             # why the fill is or is not running: the quota it computed, and how far the areas are from target.
             # "share says 600 but nothing spawns" could only be answered by reading code until this existed.
+            # what the pool is doing: "0 online with a quota of 400" needs the bot STATES to explain. If every
+            # toon is 'activating' or waiting on a reset, the fill loop has nothing it may log in.
+            'botStates': dict(collections.Counter(b.state for b in self.bots.values())),
+            'offlineEligible': sum(1 for b in self.bots.values()
+                                   if b.state == 'offline'
+                                   and self.load.mayLogin(b, globalClock.getRealTime())
+                                   and not progress_pool.waitingReset(self, b)),
+            'fillAttempts': getattr(self, 'fillAttempts', 0),
+            'assigned': sum(1 for b in self.bots.values() if b.districtId is not None),
+            'spare': sum(1 for b in self.bots.values() if b.districtId is None),
+            'onlineByState': dict(collections.Counter(
+                b.state for b in self.bots.values() if b.state != 'offline')),
+            'countsShape': {str(k): len(v) for k, v in (getattr(self, '__lastCounts', {}) or {}).items()},
+            'countsTotal': sum(sum(v.values()) for v in (getattr(self, '__lastCounts', {}) or {}).values()),
+            'loginHold': getattr(self.load, 'loginHold', 0.0),
+            'now': globalClock.getRealTime(),
             'fillQuota': self.districtQuota(self.ownDistrictId(), self.districtName(self.ownDistrictId())),
             'fillTarget': sum(a.target for a in self.world.areas.values()),
             'fillNeed': sum(1 for a in self.world.areas.values()
