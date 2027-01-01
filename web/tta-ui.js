@@ -15,9 +15,23 @@
       if (k && k.indexOf(OLD) === 0 && LS.getItem(NEW + k.slice(OLD.length)) === null) LS.setItem(NEW + k.slice(OLD.length), LS.getItem(k));
     }
   } catch (e) {}
+  // Legacy low-RAM iPhones (iPhone 6s/7/8/SE1: 2 GB RAM, capped at iOS 15-16)
+  const TIGHT_IOS = (() => {
+    try {
+      const ua = navigator.userAgent;
+      if (!/iPhone|iPod/.test(ua)) return false;
+      const m = /CPU iPhone OS (\d+)_/.exec(ua) || /Version\/(\d+)\./.exec(ua);
+      const ver = m ? parseInt(m[1], 10) : 0;
+      if (ver > 0 && ver <= 15) return true;
+      const lo = Math.min(screen.width || 0, screen.height || 0), hi = Math.max(screen.width || 0, screen.height || 0);
+      return ver > 0 && ver <= 16 && lo <= 375 && hi <= 667;
+    } catch (e) { return false; }
+  })();
+  const DEFAULT_RES = TIGHT_IOS ? '1' : '2';
   // storage names that hold the downloaded game files keep their earlier names, so those 390 MB are not fetched again
   const T = window.ttr = window.tta = {   // (the game code in the server pack still looks for window.ttr)
-    aa: (() => { try { return window.localStorage.getItem('tta_aa') === '0' ? '0' : '1'; } catch (e) { return '1'; } })(),
+    aa: (() => { try { const v = window.localStorage.getItem('tta_aa'); if (v === '0' || v === '1') return v; } catch (e) {} return TIGHT_IOS ? '0' : '1'; })(),
+    tightMem: TIGHT_IOS,
     pyReady: false, go: false, exiting: false, cleanExitPacket: '', gameConfig: '', typeBtn: '', dbg: false, safeL: 0, safeR: 0, safeT: 0, safeB: 0, vh: 0, pycode: '', winW: 0, winH: 0, mc: 0, cookie: '', inp: '0,0,0,0,0,0,0,0', camN: 0, sprintN: 0, txtIn: 0, txtSub: 0, txtVal: '',
     // The game connection normally goes through the same address as the page (via the tunnel). A tester can use the direct route instead by opening
     // the page with ?ws=wss://ws.puffsco.com/ws (remembered on that device; ?ws=off goes back). Only addresses under our own domain are accepted:
@@ -57,8 +71,15 @@
     };
     try {
       const W = WebAssembly;
-      W.Module = new Proxy(W.Module, { construct: (t, a, n) => { note(a[0]); return Reflect.construct(t, a, n); } });
-      for (const f of ['instantiate', 'compile']) { const real = W[f]; W[f] = function (src) { note(src); return real.apply(W, arguments); }; }
+      W.Module = new Proxy(W.Module, { construct: (t, a, n) => { const m = Reflect.construct(t, a, n); note(a[0]); return m; } });
+      for (const f of ['instantiate', 'compile']) {
+        const real = W[f];
+        W[f] = function (src) {
+          const p = real.apply(W, arguments);
+          if (p && p.then) p.then(() => note(src), () => {});
+          return p;
+        };
+      }
     } catch (e) {}
     T.dropEngineBytes = () => {
       let n = 0;
@@ -120,7 +141,7 @@
   // Everyone else is logged quietly: crash information, one device/sign-in line and a few startup stage timings.
   // No passwords, touches or ongoing frame timings are recorded. At most 400 lines per visit.
   let quietSent = 0, lastQuiet = '';
-  const QUIET_WANT = /Traceback|[A-Za-z_]*(Error|Exception)\b|STEP FAILED|reconnecting|webnet: (closed|error)|Aborted|TTA startup timing:/;
+  const QUIET_WANT = /AREA STUCK|Traceback|[A-Za-z_]*(Error|Exception)\b|STEP FAILED|reconnecting|webnet: (closed|error)|Aborted|TTA startup timing:/;
   function quietLog(m) {
     if (quietSent >= 400) return;
     let want = false;
@@ -186,7 +207,7 @@
     if (visit.lines.length > DL_LINES) visit.lines.shift();
     // Signs of a crash, for the question on the next sign-in screen. Ordinary play throws the odd traceback, so one alone
     // only counts when the visit ended soon after it.
-    if (/webglcontextlost|Aborted\(|MemoryError|STEP FAILED \(\d{3,}/.test(m)) visit.fatal = 1;
+    if (/AREA STUCK|webglcontextlost: unrecovered|Aborted\(|MemoryError|STEP FAILED \(\d{3,}/.test(m)) visit.fatal = 1;
     if (/Traceback|STEP FAILED|page error|unhandled/.test(m)) visit.errAt = Date.now();
     if (visit.fatal || /Traceback|(Error|Exception)\b|STEP FAILED|page error|unhandled|Aborted/.test(m)) dlSave();
     else if (!dlTimer) dlTimer = setTimeout(dlSave, 2000);
@@ -226,12 +247,45 @@
     try { await navigator.clipboard.writeText(text); btn.textContent = 'Log copied'; return; } catch (e) {}
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
-  addEventListener('pagehide', () => { visit.closed = 1; dlSave(); });
+  addEventListener('pagehide', (e) => {
+    if (glLost && !e.persisted) reportUnrecoveredGlLost('pagehide while lost');
+    visit.closed = 1;
+    dlSave();
+  });
   addEventListener('pageshow', () => { visit.closed = 0; });
   document.addEventListener('visibilitychange', dlSave);
   let glLostOverlay = null;
-  function showGlLostOverlay() {
+  let glLost = false;
+  let glLostReported = false;
+  let glLostTimer = null;
+  let glVerifying = false;
+  let glVerifyTimer = null;
+  let glVerifyCleanup = null;
+  const GL_RESTORE_GRACE_MS = 2500;
+  const GL_VERIFY_MS = 1500;
+  function reportUnrecoveredGlLost(reason) {
+    if (glLostReported) return;
+    glLostReported = true;
+    plog('JS| webglcontextlost: unrecovered (' + reason + ')');
+    sendCrash('WebGLContextLost: the game picture was lost');
+  }
+  function hideGlLostOverlay() {
+    if (glLostOverlay) { glLostOverlay.remove(); glLostOverlay = null; }
+  }
+  function clearGlLostTimer() {
+    if (glLostTimer) { clearTimeout(glLostTimer); glLostTimer = null; }
+  }
+  function clearGlVerifyTimer() {
+    if (glVerifyTimer) { clearTimeout(glVerifyTimer); glVerifyTimer = null; }
+  }
+  function stopGlRestoreCheck() {
+    clearGlVerifyTimer();
+    if (glVerifyCleanup) { const fn = glVerifyCleanup; glVerifyCleanup = null; fn(); }
+    glVerifying = false;
+  }
+  function showGlLostOverlay(reason) {
     if (glLostOverlay || !document.body) return;
+    reportUnrecoveredGlLost(reason || 'showing reload overlay');
     glLostOverlay = document.createElement('div');
     glLostOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.92);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#fff;text-align:center;';
     const card = document.createElement('div');
@@ -251,13 +305,95 @@
     glLostOverlay.appendChild(card);
     document.body.appendChild(glLostOverlay);
   }
+  function scheduleGlLostCheck() {
+    clearGlLostTimer();
+    if (!glLost || document.hidden) return;
+    glLostTimer = setTimeout(() => {
+      glLostTimer = null;
+      if (glLost && !document.hidden) showGlLostOverlay();
+    }, GL_RESTORE_GRACE_MS);
+  }
+  function scheduleGlVerifyTimeout() {
+    clearGlVerifyTimer();
+    if (!glVerifying || document.hidden) return;
+    glVerifyTimer = setTimeout(() => {
+      glVerifyTimer = null;
+      if (glVerifying && !document.hidden) {
+        stopGlRestoreCheck();
+        showGlLostOverlay('post-restore render check failed');
+      }
+    }, GL_VERIFY_MS);
+  }
+  function startGlRestoreCheck(cv) {
+    stopGlRestoreCheck();
+    const gl = cv && cv.GLctxObject && cv.GLctxObject.GLctx;
+    if (!gl || (gl.isContextLost && gl.isContextLost())) {
+      showGlLostOverlay('post-restore context unavailable');
+      return;
+    }
+    glVerifying = true;
+    const names = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'];
+    const patched = [];
+    let lastCheck = 0;
+    glVerifyCleanup = () => {
+      for (const p of patched) {
+        if (p.hadOwn) gl[p.name] = p.orig;
+        else delete gl[p.name];
+      }
+    };
+    for (const name of names) {
+      if (typeof gl[name] !== 'function') continue;
+      const hadOwn = Object.prototype.hasOwnProperty.call(gl, name);
+      const orig = gl[name];
+      patched.push({ name, hadOwn, orig });
+      gl[name] = function () {
+        const res = orig.apply(this, arguments);
+        const now = Date.now();
+        if (glVerifying && now - lastCheck >= 100) {
+          lastCheck = now;
+          let ok = false;
+          try {
+            const lost = gl.isContextLost && gl.isContextLost();
+            const prog = !lost ? gl.getParameter(gl.CURRENT_PROGRAM) : null;
+            ok = !!(!lost && prog && gl.isProgram(prog) && gl.getError() === 0);
+          } catch (err) { ok = false; }
+          if (ok) {
+            stopGlRestoreCheck();
+            glLost = false;
+            glLostReported = false;
+            hideGlLostOverlay();
+            plog('JS| webglcontextrestored: verified drawing');
+          }
+        }
+        return res;
+      };
+    }
+    scheduleGlVerifyTimeout();
+  }
   addEventListener('webglcontextlost', (e) => {
-    plog('JS| webglcontextlost: the game picture was lost');
     const cv = document.querySelector('canvas.emscripten');
-    if (!cv || e.target !== cv) return;
-    sendCrash('WebGLContextLost: the game picture was lost');
-    showGlLostOverlay();
+    const isGame = !!(cv && e.target === cv);
+    plog('JS| webglcontextlost: the game picture was lost' + (document.hidden ? ' (hidden)' : ' (visible)') + (isGame ? '' : ' (non-game canvas)'));
+    if (!isGame) return;
+    e.preventDefault();
+    stopGlRestoreCheck();
+    glLost = true;
+    scheduleGlLostCheck();
   }, true);
+  addEventListener('webglcontextrestored', (e) => {
+    const cv = document.querySelector('canvas.emscripten');
+    const isGame = !!(cv && e.target === cv);
+    plog('JS| webglcontextrestored: the game picture returned' + (isGame ? '' : ' (non-game canvas)'));
+    if (!isGame) return;
+    clearGlLostTimer();
+    startGlRestoreCheck(cv);
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (!glLost) return;
+    if (document.hidden) { clearGlLostTimer(); clearGlVerifyTimer(); }
+    else if (glVerifying) scheduleGlVerifyTimeout();
+    else scheduleGlLostCheck();
+  });
   // Did the visit before this one end badly? A lost picture or a stuck game, a page that died while on screen, or one
   // closed within two minutes of an error. Asked once for each such visit.
   let crashAsked = false;
@@ -280,10 +416,15 @@
     dn++; try { new Image().src = '/__d?' + encodeURIComponent(m) + '&r=' + Date.now(); } catch (e) {}
   }
   T.plog = plog;
+  let wasmDead = false;
   {
-    addEventListener('error', (e) => { plog('JS| page error: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+    addEventListener('error', (e) => { if (/memory access out of bounds|Aborted\(/.test(String(e.message || (e.error && e.error.message) || ''))) wasmDead = true;
+      plog('JS| page error: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
       crashJs(e.error, e.message, e.filename ? 'at ' + e.filename.replace(/\?.*/, '') + ':' + e.lineno + ':' + (e.colno || 0) : ''); });
-    addEventListener('unhandledrejection', (e) => { plog('JS| unhandled rejection: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason));
+    addEventListener('unhandledrejection', (e) => {
+      const reason = String((e.reason && (e.reason.stack || e.reason.message)) || e.reason || '');
+      if (/memory access out of bounds|Aborted\(/.test(reason)) wasmDead = true;
+      plog('JS| unhandled rejection: ' + reason);
       crashJs(e.reason, 'UnhandledRejection: ' + (e.reason && e.reason.message || e.reason)); });
     (LOGGING ? ['error', 'warn'] : ['error']).forEach((lv) => { const o = console[lv]; console[lv] = function () { o.apply(console, arguments); try { plog('JS| console.' + lv + ': ' + Array.prototype.slice.call(arguments).map(String).join(' ').slice(0, 600)); } catch (e) {} }; });
     plog((LOGGING ? 'JS| log session started: ' : 'JS| session: ') + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight + ' gpu ' + (T.gpu || '?') + ' route ' + (T.wsUrl.indexOf('//' + location.host + '/') >= 0 ? 'tunnel' : 'direct'));       // (the direct route is decided a moment later: see "JS| route")
@@ -306,7 +447,8 @@
     if (kbHold) return;
     measure(); fitTitle(); layouts.forEach((f) => f());      // (the title first: the sign-in layout then shrinks and lifts it to clear the fields on a short screen)
     // Open Toontown test build: draw at the page's own pixel size by default (a phone's full screen resolution is too slow); ?res=1.5 or ?res=2 for sharper
-    let cap = 2; try { cap = parseFloat(new URLSearchParams(location.search).get('res') || localStorage.getItem('tta_res') || '2') || 2; } catch (e) { cap = 2; }
+    const defCap = parseFloat(DEFAULT_RES);
+    let cap = defCap; try { cap = parseFloat(new URLSearchParams(location.search).get('res') || localStorage.getItem('tta_res') || DEFAULT_RES) || defCap; } catch (e) { cap = defCap; }
     cap = Math.max(0.5, Math.min(cap, 2));
     const dpr = Math.min(window.devicePixelRatio || 1, cap);
     // A tablet opened from the Home Screen reports a window a little shorter than its screen (iPad landscape: 796 of 820), so the game
@@ -472,10 +614,10 @@
   const vid = el('video', null, load); vid.id = 'tta-lvid'; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'none'; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.style.display = 'none';
   const vsnd = el('button', null, load); vsnd.id = 'tta-vsnd'; vsnd.textContent = 'Sound: off'; vsnd.style.display = 'none';
   vsnd.addEventListener('click', () => { vid.muted = !vid.muted; if (!vid.muted) { vid.volume = 0.7; vid.play().catch(() => {}); } vsnd.textContent = vid.muted ? 'Sound: off' : 'Sound: on'; });
-  let vidBad = false; vid.addEventListener('error', () => { vidBad = true; vid.style.display = 'none'; vsnd.style.display = 'none'; });
+  let vidBad = TIGHT_IOS; vid.addEventListener('error', () => { if (!vid.getAttribute('src')) return; vidBad = true; vid.style.display = 'none'; vsnd.style.display = 'none'; });
   function vidRun(on) {
     if (vidBad) return;
-    if (on) { if (!vid.getAttribute('src')) vid.src = 'tta-install-movie.mp4?v=2'; const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); } else if (vid.getAttribute('src')) vid.pause();
+    if (on) { if (!vid.getAttribute('src')) vid.src = 'tta-install-movie.mp4?v=2'; const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); } else if (vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
   }
   const bar = el('div', null, load); bar.id = 'tta-bar'; const barFill = el('i', null, bar);
   const status = el('div', null, load); status.id = 'tta-status';
@@ -579,7 +721,7 @@
     if (/[?&]lazyfs=1/.test(location.search)) localStorage.removeItem('tta_lazyfs');
     LAZYFS = localStorage.getItem('tta_lazyfs') !== '0';
   } catch (e) {}
-  const LZ_MIN = 16384, LZ_BLOCK = 262144, LZ_CACHE_MAX = 24 * 1048576;
+  const LZ_MIN = 16384, LZ_BLOCK = 262144, LZ_CACHE_MAX = (TIGHT_IOS ? 8 : 24) * 1048576;
   const LZ = T.lz = { files: 0, bytes: 0, saved: 0, blocks: 0, blockBytes: 0, ms: 0, hits: 0, slow: 0, maxMs: 0, errors: 0 };
   const lzCache = new Map(); let lzCacheBytes = 0;
   const lzPacks = new Map();              // pack address -> its saved copy as a Blob (on disk, not in memory)
@@ -595,7 +737,8 @@
       if (!local) x.setRequestHeader('Range', 'bytes=' + from + '-' + (from + LZ_BLOCK - 1));
       x.overrideMimeType('text/plain; charset=x-user-defined');    // the only way a synchronous request on the main thread can return bytes
       x.send(null);
-      if (local && x.status !== 200) throw new Error('status ' + x.status);
+      const expected = saved ? Math.min(LZ_BLOCK, Math.max(0, saved.size - from)) : 0;
+      if (local && (x.status !== 200 || (expected > 0 && !x.responseText.length))) throw new Error('status ' + x.status + ' len ' + x.responseText.length);
     } catch (e) {
       if (!local) { LZ.errors++; throw e; }
       plog('JS| mem the saved copy could not be read, asking the server instead: ' + e);
@@ -700,7 +843,9 @@
     const tr = performance.now(), created = !bp;
     if (!bp) {
       MEM.packBlobs++;
-      bp = (async () => {
+      const preloaded = lzPacks.get(e.key);
+      if (preloaded) bp = Promise.resolve(preloaded);
+      else bp = (async () => {
         if (store.cache) { const r = await store.cache.match(e.key); if (r) return await r.blob(); }
         else { const b = await idb.get(e.key); if (b) return b; }
         // the saved copy is gone (the browser cleared it, or it could not be kept): fetch the pack again
@@ -817,10 +962,12 @@
     let cache = null;
     try { if (typeof caches !== 'undefined' && !/nocache/.test(location.search)) cache = await caches.open('ttr-packs-v1'); } catch (e) { cache = null; }
     store.cache = cache;
-    if (LOWMEM && !cache) {            // low-memory mode needs the browser to keep the packs: check that it does
-      try { await idb.put('tta-probe', new Blob(['x'])); const pb = await idb.get('tta-probe'); await idb.del('tta-probe'); if (!pb) throw new Error('not kept'); }
-      catch (e) { LOWMEM = false; T.lowmem = false; plog('JS| mem low-memory mode turned off: this browser cannot keep the saved game files (' + e + ')'); }
+    let hasIdb = false;
+    if (!cache && (LOWMEM || LAZYFS)) {            // low-memory / lazy mode needs the browser to keep the packs: check that it does
+      try { await idb.put('tta-probe', new Blob(['x'])); const pb = await idb.get('tta-probe'); await idb.del('tta-probe'); if (!pb) throw new Error('not kept'); hasIdb = true; }
+      catch (e) { if (LOWMEM) { LOWMEM = false; T.lowmem = false; plog('JS| mem low-memory mode turned off: this browser cannot keep the saved game files (' + e + ')'); } }
     }
+    const canLazy = LAZYFS && !!(cache || hasIdb);
     const want = new Set(packs.map((p) => base + '/_packs/' + p[0] + '.zip?s=' + p[1]));   // the size is part of the address: a browser cache ignores everything after a # , so a changed pack was never fetched again
     try {
       if (cache) { for (const k of await cache.keys()) { if (!want.has(k.url.replace(location.origin, '')) && !want.has(k.url)) await cache.delete(k); } }
@@ -866,21 +1013,24 @@
           MEM.stubs++; MEM.savedBytes += data.length - stub.length;
           return;
         }
-        if (LAZYFS && cache && off !== null && !path.startsWith('_code/') && data.length >= LZ_MIN) { fsLazy(dest, key, off, data.length); return; }
+        if (canLazy && off !== null && !path.startsWith('_code/') && data.length >= LZ_MIN) { fsLazy(dest, key, off, data.length); return; }
         fsWrite(dest, off === null ? data : data.slice());      // (a decompressed file is already a copy)
       }, chunks ? (v) => chunks.push(v) : null);
       if (putP) await putP;
-      if (LAZYFS && cache) {
+      if (canLazy && cache) {
         try { const r = await cache.match(key); if (r) lzPacks.set(key, await r.blob()); } catch (e) { plog('JS| mem no saved copy to read ' + name + ' from: ' + e); }
       }
       if (chunks) { try { await idb.put(key, new Blob(chunks, { type: 'application/zip' })); } catch (e) { console.warn('could not save ' + name, e); } chunks = null; }
+      if (canLazy && !cache) {
+        try { const saved = blob || await idb.get(key); if (saved) lzPacks.set(key, saved); } catch (e) { plog('JS| mem no saved copy to read ' + name + ' from: ' + e); }
+      }
       done++; upd(fromNet);
       plog('JS| mem pack ' + name + ' loaded (' + mb(size) + ' MB, ' + (fresh ? 'downloaded' : 'from the saved copy') + '); game files in memory so far ' + mbs(MEM.fsBytes) + ' MB, ' + MEM.stubs + ' music stubs');
       plog('JS| startup pack ' + name + ' source=' + source + ' zipMB=' + mb(size) + ' elapsedMs=' + Math.round(performance.now() - packAt) + ' totalMs=' + Math.round(performance.now() - restoreAt));
       await sleep(0);
     }
     plog('JS| startup packs-ready elapsedMs=' + Math.round(performance.now() - restoreAt) + ' totalMs=' + Math.round(performance.now() - bootAt));
-    plog('JS| mem ALL PACKS LOADED: ' + packs.length + ' packs, ' + mb(total) + ' MB of zips; ' + mbs(MEM.fsBytes) + ' MB held in memory as ' + MEM.fsFiles + ' files; ' + MEM.stubs + ' music files kept in the saved pack (' + mbs(MEM.savedBytes) + ' MB not in memory); lowmem ' + (LOWMEM ? 'on' : 'off') + '; saved copies in ' + (cache ? 'Cache API' : 'IndexedDB'));
+    plog('JS| mem ALL PACKS LOADED: ' + packs.length + ' packs, ' + mb(total) + ' MB of zips; ' + mbs(MEM.fsBytes) + ' MB held in memory as ' + MEM.fsFiles + ' files; ' + MEM.stubs + ' music files kept in the saved pack (' + mbs(MEM.savedBytes) + ' MB not in memory)' + (LZ.files ? '; ' + LZ.files + ' lazy files (' + mbs(LZ.bytes) + ' MB not in memory)' : '') + '; lowmem ' + (LOWMEM ? 'on' : 'off') + '; saved copies in ' + (cache ? 'Cache API' : 'IndexedDB'));
     if (T.memBeat) T.memBeat('packs loaded');
     setStatus('Ready', '', 1);
   }
@@ -1342,6 +1492,30 @@
     try { await downloadAll(); showLogin(); plog('JS| startup login-ready totalMs=' + Math.round(performance.now() - T.bootStart)); }
     catch (e) { console.error(e); showError(String(e && e.stack || e)); }
   }
+  // After the graphics process was reset, or right after a page was closed or reloaded, a phone's browser can refuse to give a page any
+  // graphics for up to a few minutes. The game would start without a picture and stay on the loading screen for good. Ask first, and
+  // wait here, saying so, until the browser agrees. The test picture is let go of at once.
+  function canDraw() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (!gl || (gl.isContextLost && gl.isContextLost())) return false;
+      if (!T.gpu) { const ext = gl.getExtension('WEBGL_debug_renderer_info'); T.gpu = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); }
+      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return true;
+    } catch (e) { return false; }
+  }
+  async function graphicsReady() {
+    if (canDraw()) return;
+    const t0 = Date.now(), waited = () => Math.round((Date.now() - t0) / 1000);
+    plog('JS| session graphics not ready: the browser gives no picture, waiting');
+    while (!canDraw()) {
+      if (waited() < 150) setStatus('Waiting for graphics...', 'Your browser is resetting its graphics. This can take a minute or two. Toontown will start by itself.', null);
+      else setStatus('Still no graphics', 'Close your browser or the Toontown app completely, then open it again.', null);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+    plog('JS| session graphics came back after ' + waited() + ' s');
+    setStatus('Starting Toontown...', '', null);
+  }
   async function startGame(cookie) {
     T.gameStartAt = performance.now();
     login.style.display = 'none'; cardClose(); showLoad(true);
@@ -1354,6 +1528,7 @@
       clearTimeout(timer);
       if (r.ok) T.gameConfig = await r.text();
     } catch (e) { }
+    await graphicsReady();
     T.cookie = cookie; T.go = true;
     plog('JS| session user: ' + String(cookie).split(':')[0] + ' route ' + (T.wsUrl.indexOf('//' + location.host + '/') >= 0 ? 'tunnel' : 'direct'));       // the name only, never the password
   }
@@ -1678,7 +1853,7 @@
   const mine = (r) => !r.platforms || r.platforms.indexOf('web') >= 0;
   let setNote = null, setRestart = null;
   const BEHAVIOUR = {        // row id -> [current value, what choosing a value does]; a row this app has no behaviour for is left out
-    picture_quality: [() => String(lsGet('tta_res', '') || '2'), (v) => { lsSet('tta_res', v); relayout(); }],
+    picture_quality: [() => String(lsGet('tta_res', '') || DEFAULT_RES), (v) => { lsSet('tta_res', v); relayout(); }],
     smooth_edges: [() => T.aa, (v) => { lsSet('tta_aa', v); if (setNote) setNote.style.visibility = v === T.aa ? 'hidden' : ''; if (setRestart) setRestart.style.display = v === T.aa ? 'none' : ''; }],
     fps: [() => lsGet('tta_fps', '1'), (v) => { lsSet('tta_fps', v); applyFps(); }],
     cog_level_font_size: [() => lsGet('tta_cog_level_font_size', '100'), (v) => lsSet('tta_cog_level_font_size', v)],
@@ -2020,7 +2195,9 @@
     } catch (e) {}
   })();
   const KEYINFO = { ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39],
-    ControlLeft: ['Control', 17], Delete: ['Delete', 46], End: ['End', 35], Home: ['Home', 36], AltLeft: ['Alt', 18], F8: ['F8', 119], F7: ['F7', 118], Tab: ['Tab', 9] };
+    ControlLeft: ['Control', 17], ControlRight: ['Control', 17], Delete: ['Delete', 46], End: ['End', 35], Home: ['Home', 36],
+    AltLeft: ['Alt', 18], AltRight: ['Alt', 18], ShiftLeft: ['Shift', 16], ShiftRight: ['Shift', 16],
+    MetaLeft: ['Meta', 91], MetaRight: ['Meta', 93], F8: ['F8', 119], F7: ['F7', 118], Tab: ['Tab', 9] };
   let keyMap = {};           // the player's key (event code) -> action id
   try { keyMap = JSON.parse(lsGet('tta_keys', '{}')) || {}; } catch (e) { keyMap = {}; }
   const saveKeys = () => lsSet('tta_keys', JSON.stringify(keyMap));
@@ -2042,14 +2219,19 @@
     return textOn || !!(a && a !== tin && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable || a.getAttribute('role') === 'textbox'));
   }
   function sendKey(type, code, e) {
-    if (!KEYINFO[code]) return;
+    if (wasmDead || T.exiting || !KEYINFO[code]) return;
+    const cv = document.querySelector('canvas.emscripten');
+    if (!cv) return;
     const [key, kc] = KEYINFO[code];
     const down = type === 'keydown';
-    const ev = new KeyboardEvent(type, { key, code, keyCode: kc, which: kc, repeat: !!(e && e.repeat), bubbles: true, cancelable: true,
-      ctrlKey: (code === 'ControlLeft' && down) || !!(e && e.ctrlKey), altKey: (code === 'AltLeft' && down) || !!(e && e.altKey), shiftKey: !!(e && e.shiftKey) });
+    const loc = /^(Shift|Control|Alt|Meta)Right$/.test(code) ? 2 : /^(Shift|Control|Alt|Meta)Left$/.test(code) ? 1 : 0;
+    const ev = new KeyboardEvent(type, { key, code, keyCode: kc, which: kc, location: loc, repeat: !!(e && e.repeat), bubbles: true, cancelable: true,
+      ctrlKey: ((code === 'ControlLeft' || code === 'ControlRight') && down) || !!(e && e.ctrlKey),
+      altKey: ((code === 'AltLeft' || code === 'AltRight') && down) || !!(e && e.altKey),
+      shiftKey: ((code === 'ShiftLeft' || code === 'ShiftRight') && down) || !!(e && e.shiftKey),
+      metaKey: ((code === 'MetaLeft' || code === 'MetaRight') && down) || !!(e && e.metaKey) });
     try { Object.defineProperty(ev, 'keyCode', { get: () => kc }); Object.defineProperty(ev, 'which', { get: () => kc }); } catch (err) {}
     ev.ttaMade = true;
-    const cv = document.querySelector('canvas.emscripten') || document;
     try { cv.dispatchEvent(ev); } catch (err) { plog('JS| key send failed ' + err); }
   }
   function onKey(e) {
@@ -2081,8 +2263,14 @@
   // switching away with a remapped key held: let it go in the game too
   // Also let go of the movement keys: a key held while switching away (Alt+Tab, another tab) never sends its key-up to the game, which then
   // thinks it is still held or has lost the keyboard, and the toon cannot move when the player comes back.
-  const MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ControlLeft', 'AltLeft'];
+  const MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight',
+    'ShiftLeft', 'ShiftRight', 'MetaLeft', 'MetaRight'];
   function releaseAll() {
+    if (wasmDead || T.exiting) {
+      Object.keys(heldKeys).forEach((c) => { delete heldKeys[c]; });
+      return;
+    }
     Object.keys(heldKeys).forEach((c) => { sendKey('keyup', heldKeys[c]); delete heldKeys[c]; });
     MOVE_KEYS.forEach((c) => sendKey('keyup', c));
   }
@@ -2315,6 +2503,7 @@
     }
     const isGame = (t) => t && t.classList && t.classList.contains('emscripten');
     function fire(type, e, buttons) {
+      if (wasmDead || T.exiting) return;
       const cv = document.querySelector('canvas.emscripten'); if (!cv) return;
       cv.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY,
         screenX: e.screenX, screenY: e.screenY, button: 0, buttons: buttons !== undefined ? buttons : (type === 'mouseup' ? 0 : 1) }));
