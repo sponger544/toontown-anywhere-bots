@@ -146,7 +146,8 @@ from panda3d.core import loadPrcFileData
 
 for line in ("load-display pandagles2", "audio-library-name null", "toontown-auto-run 0", "want-dev #f",
              "connect-method native", "sync-video 0", "notify-level warning",
-             "garbage-collect-states-rate 0.05", "uniquify-transforms 0", "transform-cache 0"):       # the engine's cache clean-up checked everything every frame and grew to 10 ms a frame
+             "garbage-collect-states-rate 0.05", "uniquify-transforms 0", "transform-cache 0",       # the engine's cache clean-up checked everything every frame and grew to 10 ms a frame
+             "allow-incomplete-render 0"):       # a texture whose picture was let go (_drop_undrawn_textures) is read again before it is drawn, not shown blurred for a few frames first
     loadPrcFileData("", line)
 # The server runs in normal mode, so the game must too: dev mode makes the client ask the server for a cog factory's level spec (which a
 # normal server denies), run leak checks and call Python 2 code. "want-dev #f" alone is too late if the engine has already read the setting.
@@ -551,7 +552,8 @@ def boost_decals(root):
 
 from panda3d.core import Texture as _Tex
 try:
-    _FMT16 = "fmt16=1" in str(platform.window.location.search)
+    _q_fmt = str(platform.window.location.search)
+    _FMT16 = ("fmt16=1" in _q_fmt) or (bool(getattr(TTA, "tightMem", False)) and "fmt16=0" not in _q_fmt)
 except BaseException:
     _FMT16 = False
 from direct.showbase import Loader as _Loader
@@ -760,7 +762,7 @@ _DOM.DirectOptionMenu.__init__ = _dom_init
 # Keep the game's own on-screen items (chat buttons, laff meter, book, FPS) inside the phone's safe area (notch, rounded corners,
 # home bar). The layout code is shared with the native apps (hud.py); the page tells it how big the safe area is.
 import hud
-hud.install(ShowBase, lambda: (float(TTA.safeL), float(TTA.safeR), float(TTA.safeT), float(TTA.safeB), float(TTA.vh)))
+hud.install(ShowBase, lambda _tta=TTA: (float(_tta.safeL), float(_tta.safeR), float(_tta.safeT), float(_tta.safeB), float(_tta.vh)))
 
 
 def _install_smooth_walk():
@@ -839,7 +841,7 @@ _A43 = 4.0 / 3.0
 _PERF = {"slow": [], "gc": []}
 
 
-def _install_perf_probes(b):
+def _install_perf_probes(b, _perf=_PERF, _tb=traceback):
     """Find what makes the game hitch: time garbage collections and the loader's calls, and tune the collector so it does not run
     long collections in the middle of play (the program is long lived: what it has built by now is not garbage)."""
     import gc
@@ -849,19 +851,18 @@ def _install_perf_probes(b):
         gc.freeze()                       # what exists now is permanent: the collector stops re-scanning it every time
         gc.set_threshold(20000, 20, 1000)
     except BaseException:
-        print("web: gc tuning failed", traceback.format_exc())
+        print("web: gc tuning failed", _tb.format_exc())
     t0 = [0.0]
 
     def gc_cb(phase, info):
-        perf = globals().get("_PERF")
-        if perf is None:
+        if _perf is None:
             return
         if phase == "start":
             t0[0] = _t.perf_counter()
         else:
             dt = (_t.perf_counter() - t0[0]) * 1000.0
             if dt > 15:
-                perf["gc"].append("gen%d %.0fms" % (info.get("generation", -1), dt))
+                _perf["gc"].append("gen%d %.0fms" % (info.get("generation", -1), dt))
     gc.callbacks.append(gc_cb)
 
     ld = getattr(b, "loader", None)
@@ -871,45 +872,47 @@ def _install_perf_probes(b):
             if orig is None:
                 continue
 
-            def wrap(*a, __orig=orig, __name=name, **k):
+            def wrap(*a, __orig=orig, __name=name, __perf=_perf, **k):
                 t = _t.perf_counter()
                 try:
                     return __orig(*a, **k)
                 finally:
                     dt = (_t.perf_counter() - t) * 1000.0
                     if dt > 25:
-                        _PERF["slow"].append("%s %s %.0fms" % (__name, str(a[0])[-48:] if a else "", dt))
+                        __perf["slow"].append("%s %s %.0fms" % (__name, str(a[0])[-48:] if a else "", dt))
             setattr(ld, name, wrap)
     print("web: perf probes installed")
 
 
-def _anchor_hud(b):
+def _anchor_hud(b, _hud=hud):
     """The game lays its screen-edge buttons out for a 4:3 screen; hud.py hangs the ones near the sides from the screen's edges."""
-    hud.anchor_hud(b)
+    _hud.anchor_hud(b)
 
 
-def _web_mouse_click_count():
+def _web_mouse_click_count(_platform=platform):
     """Read the page's mouse-click counter (the page counts left clicks on the game canvas)."""
     try:
-        bridge = getattr(platform.window, "tta", None)
+        bridge = getattr(_platform.window, "tta", None)
         if bridge is None:
-            bridge = getattr(platform.window, "ttr", None)
+            bridge = getattr(_platform.window, "ttr", None)
         return int(getattr(bridge, "mc", 0))
     except BaseException:
         return 0
 
 
-def _install_chat_click_fallback(b):
+def _install_chat_click_fallback(b, _builtins=builtins, _tb=traceback, _click_count=_web_mouse_click_count):
     """Advance a local NPC speech page if its 3D nametag click target misses."""
     if getattr(b, "_tta_chat_click_fallback", False):
         return
     b._tta_chat_click_fallback = True
 
-    def on_mouse1():
+    def on_mouse1(_builtins=_builtins, _tb=_tb):
         try:
+            local = getattr(_builtins, "localAvatar", None)
+            if local is None:
+                return
             from otp.avatar.Avatar import Avatar
             from direct.task import Task
-            local = getattr(builtins, "localAvatar", None)
             candidates = list(Avatar.ActiveAvatars)
             try:
                 candidates.extend(b.cr.doId2do.values())
@@ -940,16 +943,16 @@ def _install_chat_click_fallback(b):
                                         "tta-chat-click-fallback-%s" % id(av))
                 return
         except BaseException:
-            print("web: chat-click fallback failed", traceback.format_exc())
+            print("web: chat-click fallback failed", _tb.format_exc())
 
     b._tta_chat_click_handler = on_mouse1
-    b._tta_last_mouse_click = _web_mouse_click_count()
+    b._tta_last_mouse_click = _click_count()
     b.accept("mouse1", on_mouse1)
 
 
-def _poll_chat_click_fallback(b):
+def _poll_chat_click_fallback(b, _click_count=_web_mouse_click_count):
     try:
-        current = _web_mouse_click_count()
+        current = _click_count()
         previous = int(getattr(b, "_tta_last_mouse_click", current))
         if current != previous:
             b._tta_last_mouse_click = current
@@ -960,41 +963,36 @@ def _poll_chat_click_fallback(b):
         pass
 
 
-def _sync_size(b):
+def _sync_size(b, _tta=TTA, _wp=WindowProperties, _tb=traceback, _install=_install_chat_click_fallback, _poll=_poll_chat_click_fallback):
     try:
-        tta = globals().get("TTA")
-        if tta is None:
-            return
-        w, h = int(tta.winW), int(tta.winH)
-        _install_chat_click_fallback(b)
-        _poll_chat_click_fallback(b)
+        w, h = int(_tta.winW), int(_tta.winH)
+        _install(b)
+        _poll(b)
         try:
-            tta.pw, tta.ph = int(b.win.getXSize()), int(b.win.getYSize())
+            _tta.pw, _tta.ph = int(b.win.getXSize()), int(b.win.getYSize())
         except BaseException:
             pass
         if w > 0 and h > 0 and getattr(b, "win", None) is not None and (b.win.getXSize(), b.win.getYSize()) != (w, h):
-            props = WindowProperties()
+            props = _wp()
             props.setSize(w, h)
             b.win.requestProperties(props)
     except BaseException:
-        tb = globals().get("traceback")
-        if tb is not None:
-            print("web: size sync failed", tb.format_exc())
+        print("web: size sync failed", _tb.format_exc())
 
 
-def _run_debug_code():
+def _run_debug_code(_tta=TTA, _last=_last_code, _tb=traceback):
     """Developer console: the page can set tta.pycode to Python source, which runs here once."""
     try:
-        code = str(TTA.pycode)
+        code = str(_tta.pycode)
     except BaseException:
         return
-    if code and code != _last_code[0]:
-        _last_code[0] = code
+    if code and code != _last[0]:
+        _last[0] = code
         try:
             exec(code, globals())
         except BaseException:
             print("web: debug code failed")
-            print(traceback.format_exc())
+            print(_tb.format_exc())
 
 
 def TTA_mark(msg):
@@ -1004,7 +1002,31 @@ def TTA_mark(msg):
         pass
 
 
-def _free_leftovers():
+def _drop_undrawn_textures(waiting):
+    """Let go of the decoded pictures of textures that have not been drawn.
+
+    An area loads every texture its building set could need, and only the ones that get drawn leave the game's memory (for
+    graphics memory). The rest stay decoded all the time the area is up. Panda reads a picture again from its file if the
+    texture is drawn after all. (Its own preload-textures setting is no use here: with it off, each model gets its own copy
+    of a shared texture, and graphics memory nearly doubles.)
+
+    waiting: what the last call found. Only textures that were waiting then too are dropped, so ones loaded a moment ago
+    get to be drawn first. Returns the new list and the bytes let go."""
+    from panda3d.core import TexturePool
+    found, freed = set(), 0
+    for tex in TexturePool.findAllTextures():
+        if not tex.hasRamImage() or not tex.getLoadedFromImage() or tex.getKeepRamImage() or tex.getFullpath().empty():
+            continue
+        key = tex.this
+        if key in waiting:
+            freed += tex.getRamImageSize()
+            tex.clearRamImage()
+        else:
+            found.add(key)
+    return found, freed
+
+
+def _free_leftovers(include_all_so=True):
     """Let go of files that are only needed to start the engine. The browser build keeps its files in memory, so each of these costs memory all game."""
     try:
         import glob, os, sys, platform, traceback     # (all here: the browser runner can wipe this module's globals)
@@ -1014,7 +1036,12 @@ def _free_leftovers():
         freed = 0
         pkg = os.path.dirname(sys.modules["panda3d"].__file__)
         # The engine module is loaded: emptied, not removed, so that importing another part of panda3d later still finds it (by its file number).
-        for path in glob.glob(pkg + "/*.so"):
+        if include_all_so:
+            so_paths = glob.glob(pkg + "/*.so")
+        else:
+            core_so = getattr(sys.modules.get("panda3d.core"), "__file__", None)
+            so_paths = [core_so] if core_so and os.path.exists(core_so) else []
+        for path in so_paths:
             size = os.path.getsize(path)
             if size > 10_000_000:
                 open(path, "wb").close()
@@ -1024,65 +1051,107 @@ def _free_leftovers():
         for name in ("panda", "panda-model", "panda-walk*", "teapot", "ripple"):    # Panda's sample models, which the game never loads
             unused += glob.glob(pkg + "/models/%s.egg*" % name)
         for path in unused:
-            freed += os.path.getsize(path)
-            os.remove(path)
+            if os.path.exists(path):
+                freed += os.path.getsize(path)
+                os.remove(path)
         copy = page.dropEngineBytes() if hasattr(page, "dropEngineBytes") else 0
-        print("web: freed %.0f MB of start-up files and %.0f MB of the engine loader's copy" % (freed / 1e6, float(copy or 0) / 1e6))
+        if freed > 0 or (copy or 0) > 0:
+            print("web: freed %.0f MB of start-up files and %.0f MB of the engine loader's copy" % (freed / 1e6, float(copy or 0) / 1e6))
     except Exception:
         import traceback
         print("web: could not free the start-up files", traceback.format_exc())
 
 
+def _globals_keeper(names, log=print):
+    """The browser runner can wipe this module's globals while the game runs; every function here that looks a name up then raises NameError.
+    Returns a function that puts back whatever has gone (names that are still there keep their current value) and says so the first times."""
+    kept = dict(names)
+    told = [0]
+
+    def restore():
+        if all(k in names for k in kept):
+            return 0
+        gone = [k for k in kept if k not in names]
+        for k in gone:
+            names[k] = kept[k]
+        told[0] += 1
+        if told[0] <= 3:
+            log("web: put back %d wiped names (time %d): %s" % (len(gone), told[0], ", ".join(sorted(gone)[:12])))
+        return len(gone)
+    return restore
+
+
 async def main():
+    _restore_names = _globals_keeper(main.__globals__)
     # Keep frame helpers alive when the game resets its __main__ globals.
     _frame_sync_size = _sync_size
     _frame_anchor_hud = _anchor_hud
     _frame_debug_code = _run_debug_code
     _frame_free_leftovers = _free_leftovers
+    _frame_drop_undrawn = _drop_undrawn_textures
+    _keep_undrawn = "undrawn=1" in _q      # (?undrawn=1 on the address keeps them, to compare)
     _aio = asyncio       # a local name: the browser runner can wipe this module's globals, and a lookup of `asyncio` then killed the frame pump (NameError)
-    TTA.pyReady = True
+    _perf = _PERF
+    _tta = TTA
+    _tb = traceback
+    _builtins = builtins
+    _install_probes = _install_perf_probes
+    _full_prec = _full_precision_shader
+    _depth_rst = _depth_reset
+    _webnet = webnet
+    _os = os
+    _sys = sys
+    _mark = TTA_mark
+    _smooth = _install_smooth_walk
+    _fix_t = fix_transparency
+    _uber_fn = apply_uber
+    _decals = boost_decals
+    _sharpen = sharpen_world_textures
+    _load_prc_data = loadPrcFileData
+    _frame_free_leftovers(False)
+    _tta.pyReady = True
     print("web: ready, waiting for the page to download the game files and sign in")
-    while not bool(TTA.go) and not bool(TTA.dbg):
+    while not bool(_tta.go) and not bool(_tta.dbg):
         await _aio.sleep(0.1)
-    cookie = str(TTA.cookie)
-    webnet.WS_URL = str(TTA.wsUrl)
-    os.makedirs("logs", exist_ok=True)
+    cookie = str(_tta.cookie)
+    _webnet.WS_URL = str(_tta.wsUrl)
+    _os.makedirs("logs", exist_ok=True)
     started = False
     try:
         # Open Toontown: the compiled libotp / libtoontown are replaced by our pure-Python versions
-        TTA_mark("importing otpy")
+        _mark("importing otpy")
         import otpy.install
         otpy.install.install()
         try:
-            _install_smooth_walk()
+            _smooth()
         except BaseException:
-            print("web: smooth walking not installed", traceback.format_exc())
+            print("web: smooth walking not installed", _tb.format_exc())
         import otpy.dnaparser
 
         def _dna_model_hook(np):
             is_char = False
-            fix_transparency(np, not is_char)
-            apply_uber(np)
-            boost_decals(np)
-            sharpen_world_textures(np)
+            _fix_t(np, not is_char)
+            _uber_fn(np)
+            _decals(np)
+            _sharpen(np)
         otpy.dnaparser.MODEL_HOOK = _dna_model_hook
-        TTA_mark("otpy installed")
+        _mark("otpy installed")
         from panda3d.core import loadPrcFile
         loadPrcFile("etc/Configrc.prc")
         # Ask for 4x multisampling on the framebuffer unless smooth edges is off (from GremzyGames's remaster branch)
-        _edges = str(TTA.aa) != "0"
-        loadPrcFileData("", "framebuffer-multisample %d" % int(_edges))
-        loadPrcFileData("", "multisamples %d" % (4 if _edges else 0))
-        loadPrcFileData("", "framebuffer-optional 1")
+        _edges = str(_tta.aa) != "0"
+        _load_prc_data("", "framebuffer-multisample %d" % int(_edges))
+        _load_prc_data("", "multisamples %d" % (4 if _edges else 0))
+        _load_prc_data("", "framebuffer-optional 1")
         print("web: smooth edges", "on (4x)" if _edges else "off")
         for line in ("load-display pandagles2", "audio-library-name null", "toontown-auto-run 0", "want-dev #f", "connect-method native",
-                     "sync-video 0", "notify-level warning", "garbage-collect-states-rate 0.05", "uniquify-transforms 0", "transform-cache 0", "dna-path resources", "default-model-extension .bam",
+                     "sync-video 0", "notify-level warning", "garbage-collect-states-rate 0.05", "uniquify-transforms 0", "transform-cache 0", "allow-incomplete-render 0", "dna-path resources", "default-model-extension .bam",
                      "interpolate-frames 1",       # blend between an animation's frames (the toon animations are authored at 24 fps and look choppy without it)
                      "vertex-buffers 1", "aspect-ratio 0"):      # the game's own config turns vertex buffers OFF, which a browser (WebGL) cannot do
-            loadPrcFileData("", line)
+            _load_prc_data("", line)
         try:
-            if int(TTA.winW) > 0:
-                loadPrcFileData("", "win-size %d %d" % (int(TTA.winW), int(TTA.winH)))
+            if int(_tta.winW) > 0:
+                _load_prc_data("", "win-size %d %d" % (int(_tta.winW), int(_tta.winH)))
         except Exception:
             pass
         user = cookie.split(":")[0] or "dev"
@@ -1090,31 +1159,32 @@ async def main():
         # "name:password" - that is never passed on; the bare name is used, which a server that wants tokens turns away.
         _tok = cookie.split(":", 1)[1] if ":" in cookie else ""
         playToken = _tok if (_tok.count("|") == 3 and _tok.split("|")[0] == user) else user
-        os.environ["LOGIN_TOKEN"] = user
+        _os.environ["LOGIN_TOKEN"] = user
         import runpy
-        _out, _err = sys.stdout, sys.stderr
+        _out, _err = _sys.stdout, _sys.stderr
         from toontown.launcher.ToontownDummyLauncher import ToontownDummyLauncher
-        sys.stdout, sys.stderr = _out, _err         # the game's launcher module redirects output to a log file; keep ours (it shows in the browser console)
+        _sys.stdout, _sys.stderr = _out, _err         # the game's launcher module redirects output to a log file; keep ours (it shows in the browser console)
 
         class WebLauncher(ToontownDummyLauncher):
             def getPlayToken(self):
                 return playToken
 
-        builtins.launcher = WebLauncher()
+        _builtins.launcher = WebLauncher()
 
         class _Game:
             name = "toontown"
             process = "client"
 
-        builtins.game = _Game()
+        _builtins.game = _Game()
         print("web: running toontown.toonbase.ToontownStart as", user)
         runpy.run_module("toontown.toonbase.ToontownStart", run_name="__main__")
-        print("web: ToontownStart returned; base =", getattr(builtins, "base", None))
-        _full_precision_shader(builtins.base)
-        _depth_reset(builtins.base)
+        print("web: ToontownStart returned; base =", getattr(_builtins, "base", None))
+        _full_prec(_builtins.base)
+        _depth_rst(_builtins.base)
+        _frame_free_leftovers(True)
     except BaseException:
         print("web: STARTUP FAILED")
-        print(traceback.format_exc())
+        print(_tb.format_exc())
         return
     frames = 0
     import time as _time
@@ -1184,10 +1254,12 @@ async def main():
             return "place=?"
 
     _tsweep = {"at": _time.perf_counter()}            # last sweep of unused textures
+    _undrawn = {"at": _time.perf_counter(), "waiting": set(), "on": not _keep_undrawn}
     _sf = {"n": 0}                                    # how many steps have raised
     _pf = {"last": None, "dts": [], "steps": []}      # frame timing: how long frames take, and how much of that is the game's own step
     while True:
-        b = getattr(builtins, "base", None)
+        _restore_names()
+        b = getattr(_builtins, "base", None)
         if b is not None:
             try:
                 _t0 = _time.perf_counter()
@@ -1203,6 +1275,15 @@ async def main():
                             print("web: released %d unused textures" % _n)
                     except BaseException:
                         pass
+                if _undrawn["on"] and _t1 - _undrawn["at"] > 5.0:
+                    _undrawn["at"] = _t1
+                    try:
+                        _undrawn["waiting"], _n = _frame_drop_undrawn(_undrawn["waiting"])
+                        if _n > 1e6:
+                            print("web: dropped %.0f MB of textures that were not drawn" % (_n / 1e6))
+                    except BaseException:
+                        _undrawn["on"] = False
+                        print("web: could not drop undrawn textures", _tb.format_exc())
                 if _pf["last"] is not None:
                     _pf["dts"].append((_t0 - _pf["last"]) * 1000.0)
                 _pf["last"] = _t0
@@ -1213,26 +1294,26 @@ async def main():
                 _sf["n"] += 1
                 if _sf["n"] <= 3 or _sf["n"] % 100 == 0:
                     print("web: STEP FAILED (%d so far)" % _sf["n"])
-                    print(traceback.format_exc())
+                    print(_tb.format_exc())
                 await _aio.sleep(0)
             # The browser runner may execute ToontownStart as __main__, which can disturb this module's import globals.
             # Keep these bridges on builtins so reconnects cannot kill the frame pump with NameError.
             try:
-                _ui_bridge = getattr(builtins, "_tta_webui_module", None)
+                _ui_bridge = getattr(_builtins, "_tta_webui_module", None)
                 if _ui_bridge is not None:
                     _ui_bridge.poll()
             except BaseException:
-                if not getattr(builtins, "_tta_webui_poll_error_logged", False):
-                    builtins._tta_webui_poll_error_logged = True
-                    print("web: UI bridge poll failed", traceback.format_exc())
+                if not getattr(_builtins, "_tta_webui_poll_error_logged", False):
+                    _builtins._tta_webui_poll_error_logged = True
+                    print("web: UI bridge poll failed", _tb.format_exc())
             try:
-                _audio_bridge = getattr(builtins, "_tta_webaudio_module", None)
+                _audio_bridge = getattr(_builtins, "_tta_webaudio_module", None)
                 if _audio_bridge is not None:
                     _audio_bridge.tick()
             except BaseException:
-                if not getattr(builtins, "_tta_webaudio_tick_error_logged", False):
-                    builtins._tta_webaudio_tick_error_logged = True
-                    print("web: audio bridge tick failed", traceback.format_exc())
+                if not getattr(_builtins, "_tta_webaudio_tick_error_logged", False):
+                    _builtins._tta_webaudio_tick_error_logged = True
+                    print("web: audio bridge tick failed", _tb.format_exc())
             frames += 1
             if frames % 20 == 0:
                 _frame_sync_size(b)
@@ -1240,15 +1321,15 @@ async def main():
                 _frame_debug_code()
             if frames == 30 and not started:
                 started = True
-                TTA.started()
+                _tta.started()
                 try:
-                    _install_perf_probes(b)
-                    if bool(getattr(TTA, "perfOn", False)):       # (test sessions only: timing every task costs a little)
+                    _install_probes(b)
+                    if bool(getattr(_tta, "perfOn", False)):       # (test sessions only: timing every task costs a little)
                         _instrument_tasks(b)
                 except BaseException:
-                    print("web: perf probes failed", traceback.format_exc())
+                    print("web: perf probes failed", _tb.format_exc())
             if frames == 300:
-                _frame_free_leftovers()
+                _frame_free_leftovers(True)
             if frames % 600 == 0:
                 print("web: frames", frames)
             if len(_pf["dts"]) >= 300:
@@ -1265,9 +1346,9 @@ async def main():
                 print(_line)
                 _tt.clear()
                 _pf["dts"], _pf["steps"] = [], []
-                if _PERF["slow"] or _PERF["gc"]:
-                    print("web: hitches in that window: loads", _PERF["slow"][-8:], "| gc", _PERF["gc"][-6:])
-                    _PERF["slow"], _PERF["gc"] = [], []
+                if _perf["slow"] or _perf["gc"]:
+                    print("web: hitches in that window: loads", _perf["slow"][-8:], "| gc", _perf["gc"][-6:])
+                    _perf["slow"], _perf["gc"] = [], []
         await _aio.sleep(0)
 
 
