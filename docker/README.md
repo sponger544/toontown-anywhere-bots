@@ -123,6 +123,11 @@ bot processes re-read it when it changes, so an edit applies without a restart:
 | **World cap** | The total across every district (1–2000). Divided between the districts that count |
 | **Bot spawning** | `Always` — split by what is requested · `Auto` — split by who is online · `Idle` — as Auto, but stops when nobody is on · `Off` — no bot spawns |
 
+> **Recommended: a world cap of 600, and no district above 300.** Both are accepted at higher values (600 per district, 2000 for
+> the world), but past that the odd things start. Each district's bot process is single-threaded and the three compete for the
+> CPU; a district fills at 15 logins a second, so 600 in one district takes the best part of a minute and leaves the streets
+> crowded. 600 across three districts is the default for that reason.
+
 `Auto` and `Idle` read the panel's own `online-<district>.json` files to find out who is where, because a bot process
 only sees its own district. An unoccupied district spawns nothing under either.
 

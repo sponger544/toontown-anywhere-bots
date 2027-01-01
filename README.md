@@ -93,6 +93,11 @@ processes re-read that file when it changes, so an edit applies without a restar
 | **World cap** | The total across every district (1–2000), divided between the districts that count |
 | **Bot spawning** | `Always` — split by what is requested · `Auto` — split by who is online · `Idle` — as Auto, but stops when nobody is on · `Off` — no bot spawns |
 
+> **Recommended: a world cap of 600, and no district above 300.** The panel accepts more — 600 per district, 2000 for the
+> world — but past that the odd things start: three single-threaded bot processes compete for the CPU, a district takes
+> tens of seconds to fill at 15 logins a second, and toons crowd the streets. 600 across three districts is the default
+> because it is where the streets look busy without the server or the client noticing.
+
 `Auto` and `Idle` read the panel's own `online-<district>.json` files to find out who is where, because a bot process only sees
 its own district. **An unoccupied district spawns nothing under either** — which is the point: one player in one district gets
 that district's full request while the other two stay empty.
