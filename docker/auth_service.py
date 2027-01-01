@@ -405,7 +405,7 @@ def mod_state(withLog=True):
     return {"now":int(time.time()),"districts":districts,"banned":banned,"log":log,"accountCount":len(users),"openReports":openReports,"waitingNames":len(waiting_names()),
             "ipBans":sorted(({"ip":k,**v} for k,v in ipbans().items()),key=lambda b:-b.get("time",0)),
             "bots":{"districts":bots_districts(),"cap":bots_cap(),"idle":bots_idle(),
-                    "status":bots_status()}}
+                    "occupied":sorted(occupied_districts()),"status":bots_status()}}
 def bots_status():
     """the bot AI's own report (<run>/bots-status.txt), so the panel can show what the counts did"""
     try:
@@ -478,9 +478,15 @@ CAP_MAX=2000          # the WORLD cap is a different thing -- it is divided betw
                       # larger number is meaningful. BOTS_MAX was applied to both, which silently
                       # clamped a world cap of 1000 to 600 with no word about it.
 BOTS_DEFAULT_CAP=600
-# IDLE: what the bot population does while nobody is on. "always" fills to the cap (the world is busy when you
-# log in), "auto" follows the PROGRESSION auto-switch (a real player online), "never" idles everything.
-IDLE_MODES=("always","auto","never")
+# SPAWN MODE: how the world cap is divided between the districts, and whether an empty district spawns at all.
+#   always -- split by what is REQUESTED (the districts switched on). Who is online is irrelevant.
+#   auto   -- split by the districts that are BOTH occupied and requested. Unoccupied spawns nothing.
+#   idle   -- the same split as auto, but the whole population stops when no player is online (__playing off).
+#   off    -- no bot spawns at all.
+# The keys are new on purpose: the old "auto" meant "idle when nobody is on" (now "idle"), and reusing the name
+# would have silently changed what a saved config meant. LEGACY maps the old value onto its new one.
+SPAWN_MODES=("always","auto","idle","off")
+LEGACY_MODES={"never":"off"}
 def bots_cfg():
     try: d=json.load(open(BOTS_DISTRICTS))
     except (OSError,ValueError,AttributeError): d={}
@@ -491,7 +497,33 @@ def bots_cap():
     except (TypeError,ValueError): return BOTS_DEFAULT_CAP
 def bots_idle():
     m=bots_cfg().get("idle","auto")
-    return m if m in IDLE_MODES else "auto"
+    m=LEGACY_MODES.get(m,m)
+    return m if m in SPAWN_MODES else "auto"
+def occupied_districts():
+    """Districts a real player is in, from the files the district AIs write (mod/online-<district>.json). Those
+    are the only cross-district view there is: a bot process sees its OWN district's players and nothing else,
+    because the other districts' bots are dropped from its views. So "who is where" has to be read, not known.
+
+    The count must exclude the BOTS: ModToolsAI lists every toon whose class says isPlayerControlled, which is
+    true of a bot too, so a naive count said every district was occupied whenever bots were running (200/200/200
+    with nobody on). A real player is one the accounts file knows -- the panel tags each toon with its account
+    name, and a bot has none."""
+    import glob
+    accounts=set()
+    try:
+        for u in (json.load(open(os.path.join(GAMEDB,"users.json"))) or {}).get("users",{}):
+            accounts.add(u)
+    except (OSError,ValueError,AttributeError,KeyError): pass
+    out=set()
+    for f in glob.glob(os.path.join(MOD,"online-*.json")):
+        if os.path.basename(f)=="online-all.json": continue
+        try: d=json.load(open(f))
+        except (OSError,ValueError): continue
+        name=d.get("district")
+        real=[t for t in (d.get("toons") or []) if not accounts or t.get("account")]
+        if name and real:
+            out.add(name)
+    return out
 def bots_districts():
     """what is in the file now: {district: {"count": int, "enabled": bool}} ({} when nobody has set it)"""
     try: d=json.load(open(BOTS_DISTRICTS)).get("districts")
@@ -517,7 +549,7 @@ def districts_write(req,by):
             except (TypeError,ValueError): return "The world cap is not a whole number.",None
             continue
         if key=="idle":
-            if str(v) not in IDLE_MODES: return "Unknown idle mode %r."%str(v),None
+            if LEGACY_MODES.get(str(v),str(v)) not in SPAWN_MODES: return "Unknown spawn mode %r."%str(v),None
             idle=str(v); continue
         name=key
         if not name or not isinstance(v,dict): continue

@@ -395,14 +395,17 @@ function renderBots() {
     // and the selector says what the population does while nobody is on. A selector rather than a checkbox
     // because "follow the auto-switch" is a real third behaviour, not the negation of the other two.
     '<div class="row" style="align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">' +
-    '<label class="sub" style="display:flex;gap:6px;align-items:center">When nobody is online' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center">Bot spawning' +
     '<select id="botIdle" style="width:auto">' +
-    [['always','fill to the cap'],['auto','follow the game (PROGRESSION)'],['never','idle everything']]
+    [['always','Always -- split by what is requested'],['auto','Auto -- split by who is online'],
+     ['idle','Idle -- as Auto, but stops when nobody is on'],['off','Off -- no bot spawns']]
       .map((o) => '<option value="' + o[0] + '"' + (idle === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
     '</select></label>' +
     '<label class="sub" style="display:flex;gap:6px;align-items:center">World cap' +
     '<input type="number" id="botCap" min="1" max="2000" step="1" value="' + cap + '" style="width:90px"> bots</label>' +
-    '<span class="sub" id="botCapHint">' + capHint(cap, names.length) + '</span></div>'
+    '<span class="sub" id="botCapHint">' +
+    capHint(cap, names.filter((x) => (cfg[x] || {}).enabled !== false).length, idle,
+            (state && state.bots && state.bots.occupied) || []) + '</span></div>'
     : '<p class="empty">No district has reported yet.</p>';
   // restore what the redraw destroyed: the caret, and the value being typed (a redraw mid-keystroke would
   // otherwise replace it with the saved one)
@@ -418,16 +421,23 @@ function renderBots() {
 // What the cap WORKS OUT TO, stated on screen. The rule is easy to state and hard to remember: the cap is
 // divided by the districts that are on, and when fewer than DISTRICTS are on and the cap is under half the
 // maximum, half the maximum is used instead -- so the pool stays high while staying under the cap.
-const CAP_MAX = 2000, DISTRICTS = 3;
-function capHint(cap, nOn) {
-  const n = Math.max(1, nOn || 1);
+const CAP_MAX = 2000, DISTRICTS = 3, CAP_FLOOR = 300;   // the floor is half the DEFAULT cap, not half CAP_MAX
+function capHint(cap, nOn, mode, occupied) {
+  const occ = (occupied || []).length;
+  // each mode divides by a different thing, so say which -- the mode names alone do not
+  if (mode === 'off') return 'no bot spawns';
+  if (mode === 'always') {
+    const each = Math.max(1, Math.floor(Math.max(1, cap) / Math.max(1, nOn || 1)));
+    return 'each requested district gets ' + each + ' (' + (nOn || 0) + ' requested)';
+  }
+  const n = Math.max(1, occ);
   let c = cap;
-  const floored = n < DISTRICTS && cap < CAP_MAX / 2;
-  if (floored) c = CAP_MAX / 2;
+  const floored = n < DISTRICTS && cap < CAP_FLOOR;
+  if (floored) c = CAP_FLOOR;
   const each = Math.max(1, Math.floor(c / n));
-  return floored
-    ? 'each district gets ' + each + ' (' + n + ' on; under half the max, so ' + (CAP_MAX / 2) + ' is used)'
-    : 'each district gets ' + each + ' (' + n + ' on)';
+  const tail = occ ? (' (' + occ + ' online' + (floored ? ', tiny cap so ' + CAP_FLOOR + ' is used' : '') + ')')
+                   : ' -- nobody is on, so the empty districts spawn nothing';
+  return 'each occupied district gets ' + each + tail;
 }
 function botsMatches(cfg) {
   let same = true;
@@ -462,14 +472,16 @@ function botsForm() {
   if (e.target.closest && e.target.closest('#botDistricts') && !botsDirty) {
     botsDirty = true; $('botsMsg').textContent = DIRTY_MSG;
   }
-  // the cap hint tracks the field, so the rule is visible while it is being edited rather than after a save
-  if (e.target && e.target.id === 'botCap') {
+  // the hint tracks BOTH fields, so what a mode does is visible while it is being chosen
+  if (e.target && (e.target.id === 'botCap' || e.target.id === 'botIdle')) {
     const hint = $('botCapHint');
     if (hint) {
-      const on = document.querySelectorAll('#botDistricts [data-boton]').length;
       let lit = 0;
       document.querySelectorAll('#botDistricts [data-boton]').forEach((cb) => { if (cb.checked) lit++ });
-      hint.textContent = capHint(Number(e.target.value) || 0, lit || on);
+      const mode = $('botIdle') ? $('botIdle').value : 'auto';
+      const capEl = $('botCap');
+      hint.textContent = capHint(Number(capEl && capEl.value) || 0, lit, mode,
+                                 (state && state.bots && state.bots.occupied) || []);
     }
   }
 }, true));

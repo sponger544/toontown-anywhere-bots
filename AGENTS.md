@@ -42,6 +42,46 @@ The build compiles Astron from source and takes several minutes; the three distr
 **`resources/` is not in the repo** — Disney's art/sound/DNA, mounted at `/ot/src/resources` (a symlink to
 `/usr/lib/toontown-classic-bots/resources` on this host). `run.sh` exits with a message if `phase_3` is missing.
 
+## The bots: one process per district, one world cap
+
+`docker/run.sh` starts **three bot processes** (`BotAIStart`), one per district, each owning exactly one district by
+`--district-id` / `--district-name`. That split exists because the bot tick is single-threaded and three districts'
+pools in one process shared one budget — enabling a second district made the player's own toons slower.
+
+**The `/mod` panel drives everything** (`/ot/data/bots-districts.json`, re-read by mtime, so an edit applies live):
+
+| Field | Meaning |
+|---|---|
+| `districts.<name>.count` | That district's requested population (validated 1–600) |
+| `districts.<name>.enabled` | Whether the district spawns at all |
+| `cap` | The **world** total, across every district (validated 1–2000) |
+| `idle` | The spawn mode — see below |
+
+`capShare()` = `cap ÷ (districts that count)`, then `min(quota, capShare)` per district. `CAP_FLOOR` (300 = half the
+*default* cap) rescues a deliberately tiny cap when fewer than 3 districts count; it must **not** fire at an ordinary
+cap, or it masks the split.
+
+**Spawn modes** (`idle` in the file; the keys were renamed so a saved config does not silently change meaning):
+
+| Mode | Divisor | Behaviour |
+|---|---|---|
+| `always` | districts *requested* | Splits by what is requested; who is online is irrelevant |
+| `auto` | districts **occupied ∩ requested** | An unoccupied district spawns nothing |
+| `idle` | as `auto` | Plus: the whole population stops when `__playing` is off |
+| `off` | — | No bot spawns |
+
+Occupancy is **read**, not known: a bot process sees its own district's players and nothing else, so it reads
+`/ot/data/mod/online-<district>.json` (written by each district AI). Those files list every toon the district holds —
+**including bots**, which answer `isPlayerControlled` too — so a real player is a toon with `avId < bot-do-id-floor`.
+
+**Three things that cost time to learn:**
+
+- **`bot-cap` is per process.** 1650 meant 4950 allowed world-wide; the panel's `cap` is the real total.
+- **The quota must be enforced every tick**, not only when the config changes. The release loop used to sit inside a
+  changed-only branch, so `capShare` read 0 and nothing was logged out.
+- **Released bots land in `counts[None]`**, the spare pool. Filling that group with no quota used `sum(a.max)` — the
+  whole world's target — so a switched-off district refilled anyway and the world blew its cap.
+
 ## Gotchas that have bitten us
 
 - **A `.dc` change alters the server hash.** Editing `etc/toon.dc` or `etc/otp.dc` changes the hash the client checks, so the
@@ -54,12 +94,28 @@ The build compiles Astron from source and takes several minutes; the three distr
   toon counts as "in battle" (this was the `/mod` panel's 263/263 bug).
 - **Astron's client protocol is little-endian**; the 2013 client's dc hash for `etc/toon.dc` + `etc/otp.dc` is `0x4041fa63`.
 - **BotAI needs `etc/Configrc.prc` loaded before the generated `docker-bots.prc`**, or it dies with `KeyError: 'FriendManager'`.
+- **`docker compose up --build` can serve a STALE image.** It reuses a cached `COPY` layer, so edited
+  `docker/auth_service.py`, `mod.html` or `run.sh` silently stay out. Use `build --no-cache`, then confirm with
+  `docker exec toontown-elsewhere md5sum /ot/auth_service.py` against the deploy checkout before debugging code.
+- **The browser caches the client pack.** nginx sent an `ETag` with no `Cache-Control`, so a deploy left the client
+  running the old bundle — "No districts available" and a white screen that a hard refresh fixed. `nginx.conf` now
+  sends `no-cache, must-revalidate` at the server block; a 304 still costs ~2 ms.
+- **Verify through the `/mod` panel, not `bots-status.json`.** The status file reports what a bot process *believes*;
+  `online-<district>.json` reports what the district AI actually holds. They disagreed for several rounds — the status
+  file said 200 per district while the panel showed every toon in one hood.
 - **The container image has no `ps` or `pgrep`.** Find a pid by scanning `/proc/*/cmdline`.
 - **Deploy-dir files are root-owned.** Editing `/opt/containers/toontown-elsewhere/**` usually needs `sudo`.
 
 ## Conventions
 
 - Keep commits small and working; the deploy dir is a sibling checkout, not a submodule — sync changed files across.
+- **Rollback points:** `known-good-before-occupancy-split` (world cap + idle selector, verified) and
+  `backup-pre-district-split` (before the per-district process split). Data snapshots live in
+  `/ot/data/backups/`: `known-good-before-occupancy.tgz`, `pre-district-split.tgz`. Restore both together — a git
+  rollback alone does not bring back the toons.
+- Diagnostics live in the status files (`/ot/data/run/<district>/bots-status.json`): `spawnMode`, `worldCap`,
+  `capShare`, `occupied`, `fillQuota`, `fillNeed`, plus `online-all.json` in `/ot/data/mod/`. Read those before
+  reasoning from code — "the cap isn't respected" took several rounds because the inputs were not visible.
 - `docker/data/` holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is gitignored; `docker/databases/`
   is the seed that gets copied onto first start. **Keep the two `accounts.json` mappings in step** — a stale seed entry made a
   returning player land on an empty account.

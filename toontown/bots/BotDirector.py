@@ -75,11 +75,17 @@ STYLE_RANK = {'grinder': 0, 'regular': 1, 'casual': 2}     # logins prefer grind
 # overrides it for tests; 0-550 is the range the panel validates on both sides (the original game's clients capped
 # at 500-600 toons, so a district may not ask for more than a client could ever show).
 BOTS_JSON_FILE = os.path.join('/ot', 'data', 'bots-districts.json')
+MOD_DIR = os.path.join('/ot', 'data', 'mod')        # the /mod panel: online-<district>.json says who is where
 MAX_DISTRICT_BOTS = 550
 WORLD_CAP_MAX = 2000     # the panel's WORLD cap ceiling (auth_service CAP_MAX); a district's own
                          # count is capped by MAX_DISTRICT_BOTS, the world cap is not
-DISTRICTS = 3            # how many districts run.sh starts; the cap split floors at half the maximum
+DISTRICTS = 3            # how many districts run.sh starts; the cap split floors at half the DEFAULT cap
                          # when fewer of them are on
+CAP_FLOOR = 300          # half the panel's default cap (600). The floor rescues a DELIBERATELY TINY cap --
+                         # 100 with one district on ran 100 toons where 300 fit -- so it is measured against
+                         # what the panel offers by default, not against CAP_MAX. Against CAP_MAX/2 = 1000 it
+                         # fired at every ordinary cap and masked the split: 2 districts asked for 300 each
+                         # and both got their full 400.
 PLACE_KINDS = ('fountain', 'gazebo', 'trolley', 'gagshop', 'hq', 'fishing', 'clothes', 'petshop', 'statue',
                'toonhall', 'bank', 'library', 'school', 'partygate', 'gametable', 'picnictable', 'golfkart',
                'racingpad', 'viewingpad', 'leaderboard', 'kartshop')
@@ -152,8 +158,8 @@ class BotDirector(DirectObject):
         # the panel's WORLD cap (bots-districts.json "cap"): the total across every district, which is what
         # makes "600 at most, ever" true. bot-cap above is per process and so was 3x what it claimed.
         self.worldCap = 0
-        # "idle": what the population does while nobody is online -- always / auto (follow PROGRESSION) / never
-        self.idleMode = 'auto'
+        # the panel's spawn mode: always / auto / idle / off (see _readWorldCfg)
+        self.spawnMode = 'auto'
         self.sent = 0
         self.runDir = config.GetString('bot-run-dir', '../run')
         self.botsJson = config.GetString('bot-districts-file', BOTS_JSON_FILE)   # SPLIT: the /mod panel's file
@@ -388,15 +394,24 @@ class BotDirector(DirectObject):
         thinned without restarting the process)."""
         if now - getattr(self, 'lastLimits', 0.0) < 2.0:
             return
-        before = dict(self.districtsCache)
-        self.districtCfg()                              # re-reads only when the file changed
-        self._readWorldCfg()                            # same file: the world cap and the idle mode
-        if self.districtsCache == before:
-            return
         self.lastLimits = now
-        self.__assignDistrict()
-        # the per-district counters changed shape, so the area ranges must be re-fit to the new district count
-        self.__rollTargets(repick=False)
+        # The quota depends on MORE than the counts: in auto/idle it also depends on WHO is online, and the
+        # divisor depends on the spawn mode. districtsCache holds only counts, so a player logging in -- or the
+        # mode changing -- left the limits untouched and 1092 bots stayed up under a cap of 600. Compare the
+        # EFFECTIVE quota instead, which is what the bots are actually held to.
+        beforeShare = (self.districtsCache, self.worldCap, self.spawnMode,
+                       tuple(sorted(self.occupiedNames())), self.ownDistrictId())
+        self.districtCfg()                              # re-reads only when the file changed
+        self._readWorldCfg()                            # same file: the world cap and the spawn mode
+        afterShare = (self.districtsCache, self.worldCap, self.spawnMode,
+                      tuple(sorted(self.occupiedNames())), self.ownDistrictId())
+        if beforeShare != afterShare:
+            self.__assignDistrict()
+            # the per-district counters changed shape, so the area ranges must be re-fit to the new district count
+            self.__rollTargets(repick=False)
+        # ENFORCE EVERY PASS, not only when the config changed. districtQuota reads 0 for a district the mode
+        # has switched off, but the release used to sit inside the changed-only branch -- so the number was
+        # right and nothing was logged out, which is why 1050 bots stayed up under a cap of 600 in BOTH modes.
         for districtId in list(self.districtOrder()):
             name = self.districtName(districtId)
             quota = self.districtQuota(districtId, name) or 0
@@ -407,8 +422,9 @@ class BotDirector(DirectObject):
                     self.__send(bot, None, 'district full')
                 bot.districtId = None
                 bot.districtName = ''
-            self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released)' % (
-                name, quota, len(over[quota:])))
+            if len(over) > quota:
+                self.notify.info('[TTBOTS] director: %s limited to %d bots (%d released)'
+                                 % (name, quota, len(over) - quota))
 
     def viewOf(self, zoneId):
         return self.views.get(zoneId)
@@ -935,24 +951,79 @@ class BotDirector(DirectObject):
         return v if share is None else min(v, share)
 
     def capShare(self):
-        """The WORLD cap split across the districts that are ON, or None when the panel set no cap.
+        """What THIS district may hold: the world cap divided by the districts that count, floored at half the
+        maximum when fewer than that are counting.
 
         bot-cap is read PER PROCESS, so 1650 meant 4950 allowed world-wide and the per-district quotas were the
-        only thing limiting anything. The panel's "cap" is the real total: divided by how many districts are on,
-        each process takes its share. One district on takes the whole cap -- which is the owner's own case: a
-        single busy district costs less than three half-full ones, because astrond arbitrates the traffic."""
+        only thing limiting anything -- that is how the world reached 1184 toons and the client's heartbeat
+        started timing out. The panel's "cap" is the real total.
+
+        WHICH districts count depends on the spawn mode:
+          always -- every district the panel switched ON, whoever is online
+          auto   -- only the districts a real player is in (and switched on); an empty district spawns nothing
+          idle   -- same divisor as auto; the difference is that the whole population stops with __playing off
+        Returns None when the panel set no cap, so bot-cap governs as before."""
         cap = self.worldCap
         if not cap:
             return None
-        on = [k for k, v in (self.districtCfgRaw() or {}).items() if v.get('enabled', True)]
-        n = max(1, len(on))
-        # OWNER'S RULE: with fewer districts on than the world holds, a low cap would waste the pool -- cap 100
-        # with one district on ran 100 toons where 1000 fit. Raising it to half the maximum keeps the pool high
-        # while staying under the cap, splits evenly, and removes the odd edge cases (cap 100 with three on is
-        # 33 each, which is what three districts sharing 100 means).
-        if n < DISTRICTS and cap < WORLD_CAP_MAX // 2:
-            cap = WORLD_CAP_MAX // 2
+        raw = self.districtCfgRaw() or {}
+        if self.spawnMode == 'always':
+            counting = [k for k, v in raw.items() if v.get('enabled', True)]
+        else:
+            # occupancy has to be READ: this process sees its own district's players and nothing else, so "who
+            # is where" comes from the files the district AIs write rather than from our own views.
+            occ = self.occupiedNames()
+            own = self.districtName(self.ownDistrictId())
+            counting = [k for k, v in raw.items()
+                        if v.get('enabled', True) and (k in occ or self.districtName(k) in occ)]
+            # THE DIVISOR IS THE WORLD'S, NOT THIS DISTRICT'S: counting only what this process is in would give
+            # every process the same share (all three saw Toon Valley occupied and each took 600). A district
+            # that is NOT occupied spawns nothing; one that IS gets the world's share divided by how many are.
+            if own not in occ:
+                return 0
+            n = max(1, len(counting))
+            if n < DISTRICTS and cap < CAP_FLOOR:
+                cap = CAP_FLOOR
+            return max(1, int(cap) // n) if cap >= n else 1
+        n = max(1, len(counting)) if counting else 1
+        # OWNER'S RULE: with fewer districts counting than the world holds, a TINY cap would waste the pool --
+        # cap 100 with one district on ran 100 toons where 300 fit. The floor lifts it to half the default cap,
+        # which keeps the pool high, splits evenly, and removes the odd edge cases. It must NOT fire at an
+        # ordinary cap: against half of CAP_MAX (1000) it fired at 600, so two occupied districts each took
+        # their full 400 request instead of splitting 300.
+        if n < DISTRICTS and cap < CAP_FLOOR:
+            cap = CAP_FLOOR
         return max(1, int(cap) // n) if cap >= n else 1
+
+    def occupiedNames(self):
+        """District NAMES a real player is in, read from the /mod panel's per-district files.
+
+        The files list every toon the district AI holds, and a bot answers isPlayerControlled too -- so a raw
+        count said all three districts were occupied whenever bots were running (200/200/200 with nobody on),
+        which would have split the cap three ways from a single player. Bots live at or above bot-do-id-floor
+        (100010000) -- the band run.sh reserves so a player is never handed one -- so a toon BELOW the floor is
+        a real client. Unreadable files mean "nobody on", the safe direction: the other reading would fill
+        every district from one player."""
+        try:
+            import glob
+            floor = config.GetInt('bot-do-id-floor', 100010000)
+            out = set()
+            for f in glob.glob(os.path.join(MOD_DIR, 'online-*.json')):
+                if os.path.basename(f) == 'online-all.json':
+                    continue
+                try:
+                    with open(f) as fh:
+                        d = json.load(fh)
+                except (OSError, ValueError):
+                    continue
+                name = d.get('district')
+                if not name:
+                    continue
+                if any((t.get('avId') or 0) < floor for t in (d.get('toons') or [])):
+                    out.add(name)
+            return out
+        except (OSError, ValueError):
+            return set()
 
     def districtCfgRaw(self):
         """{key: {"count": int, "enabled": bool}} as the panel wrote it -- the quota map drops the disabled
@@ -984,17 +1055,19 @@ class BotDirector(DirectObject):
         except (TypeError, ValueError):
             self.worldCap = 0
         mode = d.get('idle', 'auto')
-        self.idleMode = mode if mode in ('always', 'auto', 'never') else 'auto'
+        mode = {'never': 'off'}.get(mode, mode)      # the old "never" is now "off"
+        self.spawnMode = mode if mode in ('always', 'auto', 'idle', 'off') else 'auto'
 
     def idleAll(self):
-        """True when the population should idle: the panel said "never", or it said "auto" and PROGRESSION has
-        no real player online. "always" fills to the cap whatever -- the world is then busy the moment the
-        owner logs in instead of empty for the ~30 s a refill takes."""
-        if self.idleMode == 'always':
-            return False
-        if self.idleMode == 'never':
+        """True when NOTHING spawns. "off" is the only unconditional yes: it is the panel's "no bot spawns".
+        "idle" is "always, with __playing gating it" -- the same split as auto, but the whole population stops
+        when no real player is online. "always" fills whatever the request says; "auto" leaves an empty district
+        at zero through capShare rather than through here."""
+        if self.spawnMode == 'off':
             return True
-        return not self.playing
+        if self.spawnMode == 'idle':
+            return not self.playing
+        return False
 
     def districtCfg(self):
         """the panel's per-district config, re-read when the file changes (mtime). {key: quota} for the keys
@@ -1203,8 +1276,13 @@ class BotDirector(DirectObject):
             # SPLIT (option A): fill each district against its OWN counters, so the /mod panel's count for a
             # district is its population. Login/move budget is shared: each district draws from the same
             # per-tick allowance, spent in district order.
+            # The unassigned group is this process's SPARE pool, not a district: bots the release loop freed
+            # (districtId None) land under counts[None], and filling it with no quota used sum(a.max) -- the
+            # whole world's target -- so a district that had just been switched off refilled to 400 anyway, and
+            # the world blew its cap. Spares fill only up to what this district's share allows.
+            self.__lastCounts = counts
             for did in sorted(counts, key=lambda d: (d is None, d)):
-                self.__fill(now, counts[did], online, did)
+                self.__fill(now, counts[did], online, did if did is not None else self.ownDistrictId())
             self.__rotate(now, counts)
             self.__freeBots(now)
         self.__streetSample(now)
@@ -1501,6 +1579,20 @@ class BotDirector(DirectObject):
             # population lets the two be compared directly instead of inferred.
             'ownDistrict': self.districtName(self.ownDistrictId()) if self.ownDistrictId() else None,
             'ownDistrictId': self.ownDistrictId(),
+            # The world cap's inputs, so "why is this district at N" is answerable from the status file alone:
+            # the mode, the cap, who is on, and what THIS district's share came out as. Without these the
+            # cap-not-being-respected report could only be answered by reading code.
+            'spawnMode': self.spawnMode, 'worldCap': self.worldCap,
+            'capShare': self.capShare(),
+            'occupied': sorted(self.occupiedNames()),
+            # why the fill is or is not running: the quota it computed, and how far the areas are from target.
+            # "share says 600 but nothing spawns" could only be answered by reading code until this existed.
+            'fillQuota': self.districtQuota(self.ownDistrictId(), self.districtName(self.ownDistrictId())),
+            'fillTarget': sum(a.target for a in self.world.areas.values()),
+            'fillNeed': sum(1 for a in self.world.areas.values()
+                            if sum(c.get(a, 0) for c in getattr(self, '__lastCounts', {}).values())
+                            < a.target),
+            'enabled': self.enabled, 'idleAll': self.idleAll(), 'playing': self.playing,
             # SLOW MOTION: where the tick's time goes, so a rate that will not rise can be traced to a phase
             'prof': space.prof(),
             'dueServiced': self.dueServiced,

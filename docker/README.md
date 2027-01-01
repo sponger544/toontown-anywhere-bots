@@ -108,6 +108,28 @@ The server looks at the file again every few seconds, so a change reaches the ne
 (served as `/gameconfig.json`) when the page starts the game, so players pick the change up the next time they load the page. A missing file, or a
 missing or invalid setting, means the default. The web server serves this file to everyone, so keep secrets out of it.
 
+## The bots and the world cap
+
+Each district runs its **own bot process** (`BotAIStart`), so one district's pools cannot starve another's — the tick
+is single-threaded, and three districts' pools in one process shared one budget.
+
+The population is driven from the moderator panel (**Bots** tab), which writes `/ot/data/bots-districts.json`. The
+bot processes re-read it when it changes, so an edit applies without a restart:
+
+| Setting | What it does |
+|---|---|
+| a district's **number** | That district's requested population (1–600) |
+| a district's **box** | Whether it spawns at all |
+| **World cap** | The total across every district (1–2000). Divided between the districts that count |
+| **Bot spawning** | `Always` — split by what is requested · `Auto` — split by who is online · `Idle` — as Auto, but stops when nobody is on · `Off` — no bot spawns |
+
+`Auto` and `Idle` read the panel's own `online-<district>.json` files to find out who is where, because a bot process
+only sees its own district. An unoccupied district spawns nothing under either.
+
+To see what a district is actually doing, read `/ot/data/run/<district>/bots-status.json` — it carries
+`spawnMode`, `worldCap`, `capShare`, `occupied` and `fillQuota`, so "why is this district at N" is answerable from
+the file rather than from the code. `/ot/data/mod/online-all.json` gives every district's count in one place.
+
 ## Typed toon names
 
 When a player types a name, the server first judges it itself (`otp/login/NameJudge.py`) and rejects what can never be a name with the game's
