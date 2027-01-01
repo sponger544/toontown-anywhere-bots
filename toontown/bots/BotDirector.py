@@ -247,27 +247,6 @@ class BotDirector(DirectObject):
         self.pool.start()
         self.__rollTargets()
 
-    def __assignDistrict(self, districtId):
-        """SPLIT: which bots live in this district. Independent pools: each district gets its own quota of
-        the registry, and a bot that already has a district keeps it, so a district restart does not
-        migrate everyone. Without /ot/data/bots.json every district may hold the whole pool (old behaviour);
-        a district that is switched off, or whose quota is used up, gets nothing."""
-        name = self.districtName(districtId)
-        quota = self.districtQuota(districtId, name)
-        if not quota:
-            self.notify.info('[TTBOTS] director: %s runs no bots (quota 0)' % name)
-            return
-        have = sum(1 for b in self.bots.values() if b.districtId == districtId)
-        room = quota - have
-        if room <= 0:
-            return
-        take = [b for b in self.bots.values() if b.districtId is None][:room]
-        for bot in take:
-            bot.districtId = districtId
-            bot.districtName = name
-        self.notify.info('[TTBOTS] director: %s takes %d of its %d bots (%d already there)' % (
-            name, len(take), quota, have))
-
     def __mergedViews(self):
         """zoneId -> a live view for it, from any district. Zone ids repeat across districts, so the
         merged map is what the pre-split code (players, realPlayersNear, the audit) keeps reading."""

@@ -86,8 +86,9 @@ Occupancy is **read**, not known: a bot process sees its own district's players 
 
 Two more that produced confident wrong answers:
 
-- **`__assignDistrict` existed TWICE.** The quota-based one at ~251 was shadowed by a per-`avId` one at ~359, so the
-  first was dead code. Python allows the duplicate silently; only the second ever ran.
+- **`__assignDistrict` existed TWICE.** The quota-based one was shadowed by a per-`avId` one further down, so the
+  first never ran — Python allows a duplicate method name silently. The shadowing one handles both forms (no
+  argument = every unassigned bot, an avId = that bot), so the dead copy is now deleted.
 - **`docker compose up --build` served a stale image** more than once (cached `COPY` layer). Confirm with
   `docker exec toontown-elsewhere md5sum /ot/src/toontown/bots/BotDirector.py` before debugging code.
 
