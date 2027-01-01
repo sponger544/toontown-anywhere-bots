@@ -1,6 +1,7 @@
 # Toontown: Elsewhere
 
-**Play it: <http://openhands.lan:7382/>** (Toontown on iPhone, iPad, Android and PC, free, in your web browser)
+**Play it in a web browser** — iPhone, iPad, Android and PC, free. Locally it is
+<http://localhost:7382/>; put it behind a reverse proxy to serve it on your own domain.
 
 A fork of [Open Toontown](https://github.com/open-toontown/open-toontown), the code of Disney's Toontown Online (sv1.0.47.38), made to
 run the game in a web browser. This repository merges two projects:
@@ -45,6 +46,22 @@ and `data/logs/bots-toon_valley.log` (plus `bots-giggle_grove.log` and `bots-sil
 port 80 inside the container is published; do not publish Astron's own ports.
 
 To build the image yourself: `docker build -f docker/Dockerfile -t toontown-elsewhere .`
+
+### Serving it on your own domain
+
+The client works out its own address from the page it was loaded from, so a reverse proxy only has to forward everything —
+the `/ws` WebSocket upgrade included, which nginx inside the container already serves. There is no host to configure:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:7382;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;      # the game needs the WebSocket upgrade
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 3600s;                    # a long-idle toon should not be dropped
+}
+```
 
 More (mounts, staff accounts, sign-in, the bots, what is inside the image): [docker/README.md](docker/README.md).
 
