@@ -1,6 +1,5 @@
 # Toontown: Anywhere Bots
 
-<<<<<<< HEAD
 > **Credit where it's due.** This project is a complete merge of two creations:
 >
 > - **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** by **lPuffyy** — the browser client
@@ -14,22 +13,15 @@
 > **The two projects were merged completely by AI** — an AI agent (OpenHands) performed the full merge, the
 > conflict resolution and the integration work described below. **Humans were used only to test that the game
 > runs**: no human wrote or reviewed the merged code, line by line.
-=======
+
 **Play it in a web browser** — iPhone, iPad, Android and PC, free. Locally it is
-<http://localhost:7382/>; put it behind a reverse proxy to serve it on your own domain.
->>>>>>> elsewhere/master
+<http://localhost:7380/>; put it behind a reverse proxy to serve it on your own domain.
+
 
 ## What is this
 
-<<<<<<< HEAD
 A fork of [Open Toontown](https://github.com/open-toontown/open-toontown) made to run the game in a web browser.
 This repository merges the two projects above into one server, on branch `master`:
-=======
-- **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** — the base. The whole server in one Docker image and a
-  client that runs in a browser (Panda3D compiled to WASM).
-- **[toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots)** — the bot toons and the bot AI processes,
-  merged in so the streets have life in them.
->>>>>>> elsewhere/master
 
 - **[Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)** (lPuffyy) — **the base**. The whole server in one
   Docker image (Astron, UberDOG, districts, WebSocket bridge, sign-in service, nginx) and a client that runs in a
@@ -38,7 +30,6 @@ This repository merges the two projects above into one server, on branch `master
   `toontown/bots/` package (the ~420-toon pool and the bot AI process) was merged in whole, so the streets have life
   in them: the bots walk, socialize, battle, level up and play like real players.
 
-<<<<<<< HEAD
 ## What exactly changed in the merge
 
 Everything below is on `master`.
@@ -80,15 +71,6 @@ browser), Astron compatibility, the server-side friend manager, cross-district f
 page, fishing and quest fixes, and the removal of the Disney classic characters. Parts of the estate, house and
 catalog code are adapted from [Toontown Infinite](https://github.com/TT-Infinite-Archive/source) (AGPL-3.0, see
 [NOTICE.md](NOTICE.md)).
-=======
-- **A Docker image of the whole server**: Astron, the UberDOG, three districts, a bot AI process per district, a WebSocket bridge,
-  a sign-in service and nginx.
-- **[`otpy`](otpy)**: a pure-Python replacement for the compiled `libotp` and `libtoontown`, so the game runs on a plain Linux
-  server and in a browser.
-- Astron compatibility, a server-side friend manager, cross-district friends, invasions, the Districts page, fishing and quest fixes.
-- The Disney classic characters are removed.
-- Parts of the estate, house and catalog code are adapted from [Toontown Infinite](https://github.com/TT-Infinite-Archive/source) (AGPL-3.0, see [NOTICE.md](NOTICE.md)).
->>>>>>> elsewhere/master
 
 **Based on Toontown Infinite** — <https://github.com/TT-Infinite-Archive/source>
 
@@ -123,7 +105,7 @@ the `/ws` WebSocket upgrade included, which nginx inside the container already s
 
 ```nginx
 location / {
-    proxy_pass http://127.0.0.1:7382;
+    proxy_pass http://127.0.0.1:7380;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header Upgrade $http_upgrade;      # the game needs the WebSocket upgrade
@@ -189,12 +171,6 @@ work on top. See [LICENSE](LICENSE). Panda3D files in `docker/overlay` keep thei
 
 ## AI disclosure
 
-<<<<<<< HEAD
 The complete merge of the two base projects, and the integration work described above, was done by AI: an OpenHands
 agent performed it under the direction of the project owner, who tested that the game runs. Commits that include
 AI-written changes carry a `Co-Authored-By` line.
-=======
-Parts of this fork's code, tooling and documentation were written with the help of an AI agent working under the direction of the
-project owner, who reviews and tests the changes before they go live. Commits that include AI-written changes carry a
-`Co-authored-by` line naming the agent; older commits do not.
->>>>>>> elsewhere/master

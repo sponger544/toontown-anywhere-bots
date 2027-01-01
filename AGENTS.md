@@ -93,7 +93,7 @@ Two more that produced confident wrong answers:
   first never ran — Python allows a duplicate method name silently. The shadowing one handles both forms (no
   argument = every unassigned bot, an avId = that bot), so the dead copy is now deleted.
 - **`docker compose up --build` served a stale image** more than once (cached `COPY` layer). Confirm with
-  `docker exec toontown-elsewhere md5sum /ot/src/toontown/bots/BotDirector.py` before debugging code.
+  `docker exec toontown-anywhere-bots md5sum /ot/src/toontown/bots/BotDirector.py` before debugging code.
 
 **Measuring CPU here misled twice.** `/proc` jiffies over a window, divided wrongly, gave "29.5 cores of 16"
 (saturated) when the truth was 2.0 (13%) — and `loadavg 3.36/16 = 21%` agreed with the operator's Proxmox reading.
@@ -139,7 +139,7 @@ should share one md5.
 - **BotAI needs `etc/Configrc.prc` loaded before the generated `docker-bots.prc`**, or it dies with `KeyError: 'FriendManager'`.
 - **`docker compose up --build` can serve a STALE image.** It reuses a cached `COPY` layer, so edited
   `docker/auth_service.py`, `mod.html` or `run.sh` silently stay out. Use `build --no-cache`, then confirm with
-  `docker exec toontown-elsewhere md5sum /ot/auth_service.py` against the deploy checkout before debugging code.
+  `docker exec toontown-anywhere-bots md5sum /ot/auth_service.py` against the deploy checkout before debugging code.
 - **The browser caches the client pack.** nginx sent an `ETag` with no `Cache-Control`, so a deploy left the client
   running the old bundle — "No districts available" and a white screen that a hard refresh fixed. `nginx.conf` now
   sends `no-cache, must-revalidate` at the server block; a 304 still costs ~2 ms.
@@ -151,14 +151,8 @@ should share one md5.
 
 ## Conventions
 
-<<<<<<< HEAD
 - Keep commits small and working; a deploy directory, if one is made, is a sibling checkout, not a submodule —
   sync changed files across.
-- `data/` at the deploy root holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is not in
-  version control; `databases/` is the seed that gets copied onto the data volume on first start. **Keep the seed
-  `accounts.json` in step with reality** — a stale seed entry made a returning player land on an empty account.
-=======
-- Keep commits small and working; the deploy dir is a sibling checkout, not a submodule — sync changed files across.
 - **Rollback points:** `known-good-before-occupancy-split` (world cap + idle selector, verified) and
   `backup-pre-district-split` (before the per-district process split). Data snapshots live in
   `/ot/data/backups/`: `known-good-before-occupancy.tgz`, `pre-district-split.tgz`. Restore both together — a git
@@ -168,9 +162,8 @@ should share one md5.
   reasoning from code — "the cap isn't respected" took many rounds because the inputs were not visible. The
   exploratory probes (`fillCandidates`, `fillBudget`, `botStates`, `countsShape`, …) were removed once the cause was
   found; `arrivals`/`departures` (counted by reason) are the cheapest way to see a fill that sends but never lands.
-- `docker/data/` holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is gitignored; `docker/databases/`
-  is the seed that gets copied onto first start. **Keep the two `accounts.json` mappings in step** — a stale seed entry made a
-  returning player land on an empty account.
->>>>>>> elsewhere/master
+- `data/` at the deploy root holds live state (`accounts.json`, `astrondb/`, `logs/`, `backups/`) and is not in
+  version control; `databases/` is the seed that gets copied onto the data volume on first start. **Keep the seed
+  `accounts.json` in step with reality** — a stale seed entry made a returning player land on an empty account.
 - Secrets come from env vars only; never commit them.
 - Don't add documentation files for changes unless asked; update `README.md` / `docker/README.md` / this file instead.
