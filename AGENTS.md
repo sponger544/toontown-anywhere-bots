@@ -95,6 +95,32 @@ Two more that produced confident wrong answers:
 (saturated) when the truth was 2.0 (13%) — and `loadavg 3.36/16 = 21%` agreed with the operator's Proxmox reading.
 Cross-check a CPU number against `loadavg` before believing it.
 
+## Upstream
+
+`lPuffyy/toontown-anywhere` is the base and is still active. **There is no shared git ancestor** — our merge
+`2db8c7e` has no parents — so pulling upstream is a *file-level* compare, not `git merge`:
+
+```sh
+git clone --depth 60 https://github.com/lPuffyy/toontown-anywhere.git /tmp/up
+diff /tmp/up/web/game/main.py web/game/main.py      # and tta-ui.js, tta-audio.js, webaudio.py
+```
+
+**Taken at `45da364`** (upstream HEAD `3e2ebd1`, PR #65): WebGL context restore + post-restore draw verification,
+`pagehide` guarded with `!e.persisted`, undrawn-texture release with `allow-incomplete-render 0`, `tightMem`/`fmt16`
+for low-RAM iPhones, modifier keys released on blur, and the vorbis/music OOM cleanups. Of the 19 files upstream had
+moved, those four were the only ones that differed — `ops/`, `index.html`, `webui.py` and `patch_web.py` already matched.
+
+**Two artifacts must be rebuilt after a game-code change, and both go stale silently:**
+
+| Artifact | Rebuild | Carries |
+|---|---|---|
+| `web/root/_packs/_code.zip` | `python3 web/build_code_zip.py` (`--check` to diff) | the game tree the pygbag client boots from |
+| `web/root/game.tar.gz`, `web/_play/game.tar.gz` | re-tar from `web/game/` (no pygbag on this host) | `assets/main.py`, `assets/webaudio.py`, `hud.py`, `webui*.py`, `xmlshim.py` |
+
+`web/root/` and `web/_play/` hold **copies** of `tta-ui.js` / `tta-audio.js` that the page actually loads —
+`patch_web.py` only writes into `build/web`, so those copies must be synced by hand. All four `tta-ui.js` copies
+should share one md5.
+
 ## Gotchas that have bitten us
 
 - **A `.dc` change alters the server hash.** Editing `etc/toon.dc` or `etc/otp.dc` changes the hash the client checks, so the
