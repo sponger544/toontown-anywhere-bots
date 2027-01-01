@@ -1,7 +1,7 @@
 # Running the server in Docker
 
 This folder builds **one image that runs the whole Open Toontown server**: Astron (built from source), the UberDOG, three districts
-(Toon Valley, Giggle Grove, Silly Meadow), the ~420-bot pool (`toontown/bots/BotAIStart`), a WebSocket bridge for the browser
+(Toon Valley, Giggle Grove, Silly Meadow), a bot AI process per district (`toontown/bots/BotAIStart`), a WebSocket bridge for the browser
 client, a small sign-in service, nginx, and nightly backups. It is a fork of [Toontown: Anywhere](https://github.com/lPuffyy/toontown-anywhere)
 with the bots from [toontown-classic-bots](https://github.com/DaffyDabz/toontown-classic-bots) merged in.
 
@@ -43,7 +43,7 @@ docker compose up -d --build
 ```
 
 Wait about **two and a half minutes** (the three districts start one after another). Each of `data/logs/ai1.log` to `ai3.log`
-ends with `Done.` when its district is open, and `data/logs/bots.log` shows the ~420 bots logging in.
+ends with `Done.` when its district is open, and `data/logs/bots-toon_valley.log` (one per district) shows the bots logging in.
 
 | Mount | What it holds |
 |---|---|
@@ -107,6 +107,35 @@ Keep it free of keys nothing reads: a key no code looks up is invisible to anyon
 The server looks at the file again every few seconds, so a change reaches the next battle without a restart (a holiday change takes up to a minute, and players already in the game see it at once). The browser game reads the same file
 (served as `/gameconfig.json`) when the page starts the game, so players pick the change up the next time they load the page. A missing file, or a
 missing or invalid setting, means the default. The web server serves this file to everyone, so keep secrets out of it.
+
+## The bots and the world cap
+
+Each district runs its **own bot process** (`BotAIStart`), so one district's pools cannot starve another's — the tick
+is single-threaded, and three districts' pools in one process shared one budget.
+
+The population is driven from the moderator panel (**Bots** tab), which writes `/ot/data/bots-districts.json`. The
+bot processes re-read it when it changes, so an edit applies without a restart:
+
+| Setting | What it does |
+|---|---|
+| a district's **number** | That district's requested population (1–600) |
+| a district's **box** | Whether it spawns at all |
+| **World cap** | The total across every district (1–2000). Divided between the districts that count |
+| **Bot spawning** | `Always` — split by what is requested · `Auto` — split by who is online · `Idle` — as Auto, but stops when nobody is on · `Off` — no bot spawns |
+
+> **Recommended: a world cap of 600, and no district above 300.** Both are accepted at higher values (600 per district, 2000 for
+> the world), but past that the odd things start. Each district's bot process is single-threaded and the three compete for the
+> CPU; a district fills at 15 logins a second, so 600 in one district takes the best part of a minute and leaves the streets
+> crowded. 600 across three districts is the default for that reason.
+
+`Auto` and `Idle` read the panel's own `online-<district>.json` files to find out who is where, because a bot process
+only sees its own district. An unoccupied district spawns nothing under either.
+
+To see what a district is actually doing, read `/ot/data/run/<district>/bots-status.json` — it carries
+`spawnMode`, `worldCap`, `capShare`, `occupied`, `fillQuota` and `assigned`, so "why is this district at N" is
+answerable from the file rather than from the code. `/ot/data/mod/online-all.json` gives every district's count in one
+place, and `arrivals`/`departures` in the same status file count logins and logouts by reason — the quickest way to
+spot a district that is being asked to fill but not landing anyone.
 
 ## Typed toon names
 

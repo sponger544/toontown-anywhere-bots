@@ -45,7 +45,10 @@ DZ = 4.0                # ft apart in height = another floor (a bridge over a pa
 SETTLE_AFTER = 1.5      # s a clash lasts before the bot steps aside (a toon walking past is never stepped round)
 SETTLE_EVERY = 1.0      # s between one bot's clash checks
 KINDS = ('playground', 'street', 'coghq')
-INDEX_TTL = 0.5         # s the who-stands-where index is reused (a pick is added to it at once, see _claim)
+INDEX_AREA_TTL = 0.5    # s an area's who-stands-where index is reused (a pick is added at once, see _claim)
+# SLOW MOTION: the index used to be one global rebuild on this clock, so it cost O(every bot) -- 38% of the tick's
+# time at 1400 bots, and every bot's step invalidated every other area's entries. Areas are rebuilt independently
+# now, each on its own clock, and a step dirties only the area it happened in (space.dirtyArea).
 CELL = 5.0              # ft grid cells of the index (>= every keep-clear radius, so a 3 x 3 look covers it)
 BATTLE_TTL = 1.0        # s the battle spots are reused
 HIDDEN = ('board', 'boarding', 'seated', 'ride', 'hopoff')     # phases drawn on a trolley / in an elevator
@@ -56,8 +59,20 @@ STATS = {'picks': 0, 'moved': 0, 'kept': 0, 'arrivals': 0, 'points': 0, 'settles
 SETTLE = {'stroll': True, 'hangout': True, 'wander': True, 'facwait': True, 'lobbywait': True,
           'streetwalk': lambda act: getattr(act, 'visit', None) is None}
 
-_IDX = {'t': -1e9, 'areas': {}, 'grids': {}, 'battles': {}, 'bt': -1e9}
+_IDX = {'t': -1e9, 'areas': {}, 'grids': {}, 'battles': {}, 'bt': -1e9,
+        'at': {}, 'dirty': set(),      # SLOW MOTION: per-area rebuild clocks + the areas a step dirtied
+        'byArea': {}, 'byAt': -1e9}    # area id -> the bots standing there
 PROF = {}               # what this costs: name -> [calls, seconds] (<run>/bots-space.json every 30 s)
+
+
+def prof():
+    """The phase profile as plain data for the status file: name -> calls / total ms / mean ms / share of the
+    total. Share is what makes it actionable -- freeNode at half the time and index at two fifths of it is a
+    different fix to one where they are equal."""
+    total = sum(v[1] for v in PROF.values()) or 0.0
+    return {k: {'calls': v[0], 'ms': round(v[1] * 1000.0, 1), 'meanMs': round(v[1] * 1000.0 / max(v[0], 1), 3),
+                'share': round(100.0 * v[1] / total, 1)}
+            for k, v in sorted(PROF.items(), key=lambda kv: -kv[1][1])}
 
 
 def _now():
@@ -154,35 +169,70 @@ def _battlesNow(director, area):
 
 def index(director):
     """{area id: [Entry]} of every toon a client in that area sees standing ('stand': a bot with no walk left or a
-    real toon; 'battle': a toon at its battle spot), every walking bot ('walk') and where it will stop ('goal')."""
+    real toon; 'battle': a toon at its battle spot), every walking bot ('walk') and where it will stop ('goal').
+
+    SLOW MOTION: rebuilt per AREA, not globally. One global rebuild on one clock cost O(every bot), and every
+    bot's step invalidated every other area's entries -- 38% of the tick's time at 1400 bots. Each area now has its
+    own clock, and moving in one area dirties only that area (_claim)."""
     now = _now()
-    if now - _IDX['t'] < INDEX_TTL:
+    dirty = _IDX['dirty']
+    stale = [aid for aid, t in _IDX['at'].items() if now - t >= INDEX_AREA_TTL]
+    if not dirty and not stale:
         return _IDX['areas']
-    return _rebuild(director, now)
+    for aid in set(stale) | set(dirty):
+        if _rebuildArea(director, now, aid):
+            dirty.discard(aid)
+    _IDX['dirty'] = set()
+    return _IDX['areas']
 
 
-@_timed('index')
-def _rebuild(director, now):
-    world = director.world
-    areas = {}
-    inBattle = set()
+def _areaBots(director, aid):
+    """Bots standing in one area, from the by-area index rather than a scan of every bot: rebuilding an area must
+    not cost O(every bot) again, or the per-area change would only move the same work around."""
+    if _now() - _IDX['byAt'] >= INDEX_AREA_TTL:
+        refreshAreaBots(director)
+    idx = _IDX['byArea'].get(aid)
+    if idx is None:
+        idx = _rebuildAreaBots(director, aid)
+    return idx
 
-    def listOf(a):
-        lst = areas.get(a.id)
-        if lst is None:
-            lst = areas[a.id] = []
-            for bx, by, bz, spots in battles(director, a):
-                for avId, s in spots.items():
-                    inBattle.add(avId)
-                    lst.append(Entry(s[0], s[1], s[2], avId, director.bots.get(avId), 'battle'))
-        return lst
 
+def _rebuildAreaBots(director, aid):
+    out = [b for b in director.bots.values()
+           if b.state == 'present' and b.area is not None and b.area.id == aid]
+    _IDX['byArea'][aid] = out
+    return out
+
+
+def refreshAreaBots(director):
+    """Re-key the by-area index. Called when bots change area or come online -- not every tick."""
+    byArea = {}
     for b in director.bots.values():
-        a = b.area
-        if b.state != 'present' or a is None or a.kind not in KINDS or world.zoneToArea.get(b.zoneId) is not a:
+        if b.state != 'present' or b.area is None:
             continue
-        lst = listOf(a)
-        if b.avId in inBattle:
+        byArea.setdefault(b.area.id, []).append(b)
+    _IDX['byArea'].clear()
+    _IDX['byArea'].update(byArea)
+    _IDX['byAt'] = _now()
+
+
+def _rebuildArea(director, now, aid):
+    """Rebuild one area's entries. Returns False when the area is gone, so its stale entry is dropped."""
+    a = director.world.areas.get(aid)
+    world = director.world
+    if a is None or a.kind not in KINDS:
+        _IDX['areas'].pop(aid, None)
+        _IDX['grids'].pop(aid, None)
+        _IDX['at'].pop(aid, None)
+        return False
+    lst = []
+    inBattle = set()
+    for bx, by, bz, spots in battles(director, a):
+        for avId, s in spots.items():
+            inBattle.add(avId)
+            lst.append(Entry(s[0], s[1], s[2], avId, director.bots.get(avId), 'battle'))
+    for b in _areaBots(director, aid):
+        if b.avId in inBattle or world.zoneToArea.get(b.zoneId) is not a:
             continue
         act = b.activity
         if act is not None and getattr(act, 'phase', None) in HIDDEN:
@@ -194,26 +244,21 @@ def _rebuild(director, now):
             lst.append(Entry(g[0], g[1], g[2], b.avId, b, 'goal'))
         else:
             lst.append(Entry(p[0], p[1], p[2], b.avId, b, 'stand'))
-    for avId, zone in list(director.players.items()):
-        a = world.zoneToArea.get(zone)
-        if a is None or a.kind not in KINDS:
+    for avId, zone in director.players.items():
+        if zone is None or world.zoneToArea.get(zone) is not a:
             continue
         v = director.viewOf(zone)
         o = v.objects.get(avId) if v is not None else None
-        if o is None:
+        if o is None or avId in inBattle:
             continue
-        lst = listOf(a)
-        if avId not in inBattle:
-            lst.append(Entry(o.pos[0], o.pos[1], o.pos[2], avId, None, 'stand'))
-    grids = {}
-    for aid, lst in areas.items():
-        g = grids[aid] = {}
-        for e in lst:
-            g.setdefault(_cell(e.x, e.y), []).append(e)
-    _IDX['t'] = now
-    _IDX['areas'] = areas
-    _IDX['grids'] = grids
-    return areas
+        lst.append(Entry(o.pos[0], o.pos[1], o.pos[2], avId, None, 'stand'))
+    g = {}
+    for e in lst:
+        g.setdefault(_cell(e.x, e.y), []).append(e)
+    _IDX['areas'][aid] = lst
+    _IDX['grids'][aid] = g
+    _IDX['at'][aid] = now
+    return True
 
 
 def _near(director, area, x, y):
@@ -338,6 +383,12 @@ def clear(director, area, x, y, z, me=None):
     except Exception:
         director.error('space clear', traceback.format_exc())
         return True
+
+
+def dirtyArea(area):
+    """A bot moved or left: rebuild this area's index entries next lookup rather than waiting out INDEX_AREA_TTL."""
+    if area is not None:
+        _IDX['dirty'].add(area.id)
 
 
 def _claim(director, area, x, y, z, bot):

@@ -53,6 +53,11 @@ class BotAIRepository(ToontownInternalRepository):
         self.dclassOf = {}        # every doId ever seen -> dclass
         self.unknownTypes = set()
         self.districtView = None
+        # Every district is tracked, not just the first one to answer (SPLIT). The scalars below are
+        # kept in step with the FIRST known district so the pre-split code paths (and anything still
+        # reading air.districtId) keep working while the split lands; BotToon carries its own district.
+        self.districts = {}       # district doId -> {'name': str, 'time': float}
+        self.districtOrder = []   # doIds in the order they came up (stable, for the panel and logging)
         self.districtId = None
         self.districtName = ''
         self.botDirector = None
@@ -127,26 +132,37 @@ class BotAIRepository(ToontownInternalRepository):
     def __maybeDistrictName(self, obj, args):
         # ToonPresence.avatarOnline/Offline carry the district name (this fork replaced classic-bots'
         # TTFriendsManager with it); learn it from the district's setName field
-        if obj.doId == self.districtId and args:
-            self.districtName = args[0]
-            self.notify.info('[TTBOTS] district name is %r' % args[0])
+        if args and obj.doId in self.districts:
+            self.districts[obj.doId]['name'] = args[0]
+            if obj.doId == self.districtId:
+                self.districtName = args[0]
+            self.notify.info('[TTBOTS] district %s name is %r' % (obj.doId, args[0]))
 
     def __maybeDistrict(self, obj):
-        if self.districtId or obj.className != 'ToontownDistrict' or not obj.get('setAvailable', (0,))[0]:
+        if obj.className != 'ToontownDistrict' or not obj.get('setAvailable', (0,))[0]:
             return
-        self.districtId = obj.doId
-        name = obj.get('setName', ('?',))[0]
-        self.districtName = name
-        self.notify.info('[TTBOTS] district %s (%s) is up (%.1f s after connecting)' % (
-            obj.doId, name, __import__("time").time() - getattr(self, "districtAsked", 0.0)))
-        messenger.send('botai-district-up', [obj.doId])
+        if obj.doId not in self.districts:
+            name = obj.get('setName', ('?',))[0]
+            self.districts[obj.doId] = {'name': name, 'time': __import__("time").time()}
+            self.districtOrder.append(obj.doId)
+            self.notify.info('[TTBOTS] district %s (%s) is up (%.1f s after connecting)' % (
+                obj.doId, name, __import__("time").time() - getattr(self, "districtAsked", 0.0)))
+            if self.districtId is None:
+                self.districtId = obj.doId
+                self.districtName = name
+            messenger.send('botai-district-up', [obj.doId])
 
     def __districtGone(self, view, obj, deleted=False):
-        if view is self.districtView and obj.doId == self.districtId:
-            self.notify.warning('[TTBOTS] district %s went away' % obj.doId)
-            self.districtId = None
-            self.districtName = ''
-            messenger.send('botai-district-down')
+        if view is not self.districtView or obj.doId not in self.districts:
+            return
+        self.notify.warning('[TTBOTS] district %s went away' % obj.doId)
+        self.districts.pop(obj.doId, None)
+        self.districtOrder = [d for d in self.districtOrder if d != obj.doId]
+        if obj.doId == self.districtId:
+            # the scalars follow the first remaining district, so nothing reads a dead district
+            self.districtId = self.districtOrder[0] if self.districtOrder else None
+            self.districtName = self.districts.get(self.districtId, {}).get('name', '') if self.districtId else ''
+        messenger.send('botai-district-down', [obj.doId])
 
     # ---- views -----------------------------------------------------------------
     def openView(self, parentId, zoneId):
@@ -214,9 +230,9 @@ class BotAIRepository(ToontownInternalRepository):
         reg = self._registeredChannels
         lost = []
         for bot in director.bots.values():
-            if bot.state != 'present' or bot.zoneId is None or not self.districtId:
+            if bot.state != 'present' or bot.zoneId is None or not getattr(bot, 'districtId', None):
                 continue
-            v = self.views.get((self.districtId << 32) | bot.zoneId)
+            v = self.views.get((bot.districtId << 32) | bot.zoneId)
             if v is None or v.users <= 0 or v.channel not in reg:
                 lost.append((bot.avId, bot.zoneId))
         stale = [z for z, v in director.views.items() if self.views.get(v.channel) is not v]

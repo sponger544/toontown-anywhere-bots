@@ -61,7 +61,8 @@ ANSWERS = {1100: (1000, 1000, 305, 2, 1011, 1017), 1102: (1000, 508, 305, 304), 
            1103: (1000, 305), 1105: (1000, 3), 1106: (1000, 3), 1107: (1000, 3), 1108: (1000, 3), 1109: (1000, 2),
            1110: (1000, 3), 1111: (1000, 303), 1125: (1000, 3), 1126: (1000, 303), 600: (500,), 1009: (1000, 3)}
 CHAT_GAP = {'playground': 3.5, 'street': 8.0, 'interior': 6.0}     # s between two lines in one zone
-BOT_GAP = (25.0, 70.0)                                              # s between two lines of one bot
+BOT_GAP = (8.0, 25.0)                                              # s between two lines of one bot
+ANSWER_REACH = 45.0            # ft: how close a real player has to be for a bot to turn and answer him
 
 # ---- emotes (TTEmote.EmoteFunc indices; 12 Belly Flop and 14 Banana Peel fall over: never) --------
 EMOTE_W = {0: 5, 1: 4, 6: 3, 24: 3, 9: 2, 13: 1.5, 7: 1.5, 11: 1, 20: 1, 22: 1.5, 5: 1, 2: 0.3, 4: 0.2}
@@ -273,7 +274,7 @@ def answerReal(bot, speaker, msgId):
     """A REAL player said msgId near this bot: face him and answer (and wave at a greeting)."""
     if msgId in NO_ANSWER:
         return False
-    if (bot.pos - speaker.pos).length() > 30.0 or bot.path:
+    if (bot.pos - speaker.pos).length() > ANSWER_REACH or bot.path:
         return False
     if now_() < getattr(bot, '_lifeAnsweredUntil', 0.0):
         return False

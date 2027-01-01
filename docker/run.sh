@@ -24,6 +24,23 @@ nginx
 python -u /ot/auth_service.py > $L/auth.log 2>&1 &
 python -u /ot/wsbridge.py > $L/bridge.log 2>&1 &
 python -u /ot/discord_status.py > $L/discord.log 2>&1 &       # edits one Discord message with the number of toons playing (needs data/discord_webhook)
+# BOT STARTING-POINT FLOOR. Astron's database (dbId 4003) hands out doIds from ONE monotonic
+# cursor (astrondb/info.yaml's `next`), shared by the bot pool and real players. Raise the cursor
+# before the database starts so the bots' 4000 objects (2000 accounts + 2000 toons) are spent
+# against the LOW end of the id space and every real player's toon starts above them. This is a
+# starting point, NOT a reserved band: the pool keeps allocating from the one cursor as it fills,
+# so bots and players interleave above it. What the floor buys is headroom -- players can never be
+# handed an id the bots have not reached yet, so a real toon is never mistaken for a bot.
+# Idempotent -- an existing higher cursor is left alone.
+FLOOR=$(sed -n 's/^bot-do-id-floor[[:space:]]\+\([0-9]\+\).*$/\1/p' /ot/src/etc/Configrc.prc | head -1)
+if [ -n "$FLOOR" ] && [ -f /ot/data/astrondb/info.yaml ]; then
+  CUR=$(sed -n 's/^[[:space:]]*next:[[:space:]]*\([0-9]\+\).*$/\1/p' /ot/data/astrondb/info.yaml | head -1)
+  CUR=${CUR:-0}
+  if [ "$CUR" -lt "$FLOOR" ]; then
+    echo "next: $FLOOR" > /ot/data/astrondb/info.yaml
+    echo "bot doId guard: reserved the band below $FLOOR for the bot pool (cursor was $CUR)"
+  fi
+fi
 # point Astron's database at the data volume so toons and accounts survive container rebuilds
 sed 's#directory: ../databases/astrondb#directory: /ot/data/astrondb#' /ot/src/astron/config/astrond-linux.yml > /ot/src/astron/config/astrond-run.yml
 cd /ot/src/astron/linux && chmod +x astrond && ./astrond --loglevel info ../config/astrond-run.yml > $L/astron.log 2>&1 &
@@ -41,14 +58,42 @@ A2=$!
 sleep 15
 python -u -m toontown.ai.AIStart --base-channel 403000000 $COMMON --district-name "Silly Meadow" etc/Configrc.prc etc/live.prc > $L/ai3.log 2>&1 &
 A3=$!
-# the bot AI logs its ~420 bot toons in through the server like players (see docker/README.md "The bots");
+# the bot AI logs its pool of bot toons in through the server like players (see docker/README.md "The bots");
 # it must start after the districts are up, on the bot pool's own channel range (404000000).
 sleep 30
-python -u -m toontown.bots.BotAIStart --base-channel 404000000 $COMMON etc/Configrc.prc etc/live.prc > $L/bots.log 2>&1 &
-BOTS=$!
+# PROGRESS: the one-time reset of the pool to its TIER_MIX bands waits for a backup to exist, so it can
+# be undone. Take that backup here (the mark is written once; the nightly loop below keeps 14 days after).
+if [ ! -f /ot/data/run/bots-progress-backup.ok ] && [ ! -f /ot/data/backups/pre-progress.tgz ]; then
+  tar czf /ot/data/backups/pre-progress.tgz -C /ot/data astrondb -C /ot/data users.json bots.json 2>/dev/null &&
+    echo "progress backup taken: /ot/data/backups/pre-progress.tgz"
+fi
+[ -f /ot/data/backups/pre-progress.tgz ] && touch /ot/data/run/bots-progress-backup.ok
+# SPLIT: one bot process per DISTRICT. The bot tick is single-threaded, so three districts' pools in one
+# process shared one budget and the district a player stood in was starved by the other two -- enabling a
+# second district made his own toons slower. Each process owns one district, its own slice of the pool's
+# registry keys, its own status file and its own log.
+BOTS=""
+i=0
+for DN in "Toon Valley" "Giggle Grove" "Silly Meadow"; do
+  i=$((i + 1))
+  SLUG=$(echo "$DN" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '_' | sed 's/^_//; s/_$//')
+  # SPLIT: the district's do id, which its main AI runs at 400000000 + i*1000000 + 1 (Toon Valley 401000001,
+  # Giggle Grove 402000001, Silly Meadow 403000001 -- the +1 is the district's own DO, the base is its AI).
+  # Passing it removes the name lookup: a process's repository only learns the districts its one district view
+  # reports, so matching by NAME left two of the three serving Toon Valley's id and logging 1186 toons into it.
+  python -u -m toontown.bots.BotAIStart --base-channel $((404000000 + i * 1000000)) \
+    --district "$DN" --district-id $((400000000 + i * 1000000 + 1)) \
+    --district-name "$DN" --shard $i --shards 3 \
+    $COMMON etc/Configrc.prc etc/live.prc > $L/bots-$SLUG.log 2>&1 &
+  BOTS="$BOTS $!"
+  sleep 10
+done
 # nightly backup of the toons and users, keeping 14 days
 ( while true; do sleep 86400; tar czf /ot/data/backups/auto-$(date +%Y%m%d-%H%M).tgz -C /ot/data astrondb -C /ot/data users.json 2>/dev/null; ls -1t /ot/data/backups/auto-*.tgz | tail -n +15 | xargs -r rm -f; done ) &
-# if the UberDOG, a district or the bot AI dies, exit so Docker restarts everything
-while kill -0 $UD 2>/dev/null && kill -0 $A1 2>/dev/null && kill -0 $A2 2>/dev/null && kill -0 $A3 2>/dev/null && kill -0 $BOTS 2>/dev/null; do sleep 20; done
+# if the UberDOG, a district or any bot AI dies, exit so Docker restarts everything
+while kill -0 $UD 2>/dev/null && kill -0 $A1 2>/dev/null && kill -0 $A2 2>/dev/null && kill -0 $A3 2>/dev/null; do
+  for b in $BOTS; do kill -0 $b 2>/dev/null || break 2; done
+  sleep 20
+done
 echo "a game process died; exiting so the container restarts" >&2
 exit 1

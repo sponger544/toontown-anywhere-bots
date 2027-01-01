@@ -24,8 +24,8 @@ from toontown.bots import progress_pool
 from toontown.toon import ToonDNA
 from toontown.toonbase import ToontownBattleGlobals as TBG, ToontownGlobals
 
-POOL_SIZE = 480     # POP: counted-as-seen targets need ~15% more toons (the ones in shops, trolley games)
-                    # PROGRESSION: 421-480 are fresh toons, so 420 progress besides the 60 crew (301-360)
+POOL_SIZE = 2000    # the orchestrator's bench: the original clients capped at 500-600 toons on screen, and
+                    # three districts may ask for 550 each, so the pool must outsize any one district's quota
 # home-hood split of the pool (TTC is the busiest place in the game)
 HOME_SPLIT = ((BotWorld.TTC, 80), (BotWorld.DD, 45), (BotWorld.DG, 45), (BotWorld.MML, 45),
               (BotWorld.BR, 45), (BotWorld.DDL, 40))
@@ -121,7 +121,18 @@ class BotPool:
         self.air = air
         self.path = config.GetString('bot-registry-file', 'astron/databases/bots.json')
         self.size = config.GetInt('bot-pool-size', POOL_SIZE)
+        # SPLIT: one process per district, each with its own registry file -- but they share ONE doId band, so
+        # each takes a disjoint slice of the keys (bot-0001.. for district 1) or all three would create the
+        # same bots. `bot-pool-shard`/`bot-pool-shards` come from BotAIStart's --district/--shards.
+        self.shard = config.GetInt('bot-pool-shard', 1)
+        self.shards = max(1, config.GetInt('bot-pool-shards', 1))
+        if self.shards > 1:
+            self.size = max(1, self.size // self.shards)
         self.perSec = config.GetFloat('bot-create-per-sec', 4.0)
+        # How many creates may be outstanding at once. The DB answers asynchronously, so this -- not
+        # perSec -- is what actually caps fill rate; a 3000-bot pool needs it raised or the band
+        # takes the better part of an hour to fill and players land inside it while it does.
+        self.inFlightMax = config.GetInt('bot-create-in-flight', 4)
         self.registry = {}
         self.specs = []                 # every bot, by key order
         self.pending = []               # keys still to create in the DB
@@ -130,11 +141,35 @@ class BotPool:
         self.errors = 0
         self.onReady = None             # callback(spec) when a bot has an account + toon
 
+    def keyWindow(self):
+        """[first, last] the registry keys this shard owns -- inclusive at both ends, so each per-district
+        process creates a disjoint set out of the one shared doId band. Unsharded it is the whole pool
+        (2..size) -- the original behaviour.
+
+        Shard 1 starts at 2 because bot-0001 is LUCKY, the one bot every shard shares (it already exists in the
+        DB and must not be recreated)."""
+        if self.shards <= 1:
+            return 2, self.size
+        first = 2 + (self.shard - 1) * self.size
+        return first, first + self.size - 1
+
     # ---- the pool, same every start ---------------------------------------------
     def load(self):
         if os.path.exists(self.path):
             with open(self.path) as f:
                 self.registry = json.load(f)
+            # SHRINK: a smaller bot-pool-size leaves the extra keys behind (bot-2001.. when the pool went
+            # 3000 -> 2000). They are never read again, but they bloat the registry and the /mod read of
+            # it, so drop anything past the pool. Their DB objects stay -- ids are never reused.
+            lo, hi = self.keyWindow()
+            extra = [k for k in self.registry
+                     if k != LUCKY['key'] and not (lo <= progress_pool.keyNumber(k) <= hi)]
+            if extra:
+                for k in extra:
+                    del self.registry[k]
+                self.save()
+                self.notify.info('[TTBOTS] pool: dropped %d registry entries past the %d-bot pool'
+                                 % (len(extra), self.size))
         self.specs = self.__makeSpecs()
         self.pending = [s['key'] for s in self.specs if not self.registry.get(s['key'], {}).get('avId')]
         self.notify.info('[TTBOTS] pool: %d bots, %d in the DB, %d to create' % (
@@ -162,7 +197,10 @@ class BotPool:
         for e in self.registry.values():
             if e.get('name'):
                 used.add(e['name'])
-        for i in range(2, self.size + 1):
+        # SPLIT: shard 1 owns bot-0002.., shard 2 owns the next block, and so on -- disjoint keys, so the
+        # per-district processes create different bots out of the one shared doId band.
+        first, last = self.keyWindow()
+        for i in range(first, last + 1):
             key = 'bot-%04d' % i
             seed = 1000 + i
             rng = random.Random(seed)
@@ -190,8 +228,18 @@ class BotPool:
                 random.setstate(state)
                 used.add(name)
             crew = progress_pool.isCrew(key)
+            # TIER MIX: a bot's band comes from its key, not from "whatever is left". Without this every
+            # new toon is a fresh level-1 (tier 0) and the pool is a wall of beginners.
+            band = progress_pool.tierFor(key, seed)
+            if band is not None:
+                tier = band
             if not crew and not entry.get('avId'):
-                home, tier = BotWorld.TTC, 0     # PROGRESSION: a toon made from now on is a fresh level-1 toon
+                home = BotWorld.TTC
+                if tier == 0:
+                    tier = 0         # PROGRESSION: a fresh level-1 toon starts in TTC
+                else:
+                    # a banded bot is created already part-way up: give it the hood that tier lives in
+                    home = progress_pool.homeForTier(tier)
             specs.append({'key': key, 'name': name, 'seed': seed, 'gender': gender,
                           'home': entry.get('home', home), 'tier': entry.get('tier', tier),
                           'crew': crew, 'style': entry.get('style') or progress_pool.styleFor(seed)})
@@ -231,7 +279,7 @@ class BotPool:
             self.notify.info('[TTBOTS] pool: every bot is in the DB (%d created this start, %d errors)'
                              % (self.created, self.errors))
             return task.done
-        if len(self.inFlight) >= 4:
+        if len(self.inFlight) >= self.inFlightMax:
             return task.again
         key = self.pending.pop(0)
         spec = next(s for s in self.specs if s['key'] == key)
@@ -274,11 +322,16 @@ class BotPool:
             fields.update(makeStats(spec['home'], spec['tier'], random.Random(spec['seed'] * 31)))
             hooks = CREATE_HOOKS
         else:
-            # PROGRESSION (owner 4a): a progressing toon is born a fresh level-1 toon: no stamped stats, no suit,
-            # no Cog HQ loadout (CREATE_HOOKS are the crew's)
-            fields.update(progress_pool.freshFields(self.air.dclassesByName['DistributedToon']))
+            # PROGRESSION (owner 4a) + TIER MIX: a progressing toon is born at its band -- a fresh
+            # level-1 for the tier-0 share, and the band's own laff / gags / pouch above it. CREATE_HOOKS
+            # are the crew's.
+            tier = progress_pool.tierFor(spec['key'], spec['seed'])
+            fields.update(progress_pool.seedFields(self.air, spec['key'], spec['seed']))
+            if tier:
+                spec['home'] = progress_pool.homeForTier(tier)
+                spec['tier'] = tier
             fields['setTutorialAck'] = (1,)
-            progress_pool.markFresh(reg)
+            progress_pool.markFresh(reg, spec['key'], spec['seed'])
             hooks = ()
         for fn in hooks:                        # P8c: later phases add to a new toon (cog suits, HQ loadouts)
             try:

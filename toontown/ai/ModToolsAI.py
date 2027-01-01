@@ -102,9 +102,36 @@ class ModToolsAI:
             with open(path + '.tmp', 'w') as f:
                 json.dump(data, f)
             os.replace(path + '.tmp', path)
+            self.__writeSpread(toons)
         except Exception:
             self.notify.warning('could not write the online list: %s' % traceback.format_exc())
         return task.again
+
+    def __writeSpread(self, toons):
+        """online-all.json: every district's toons in one file. The per-district files answer "how many are in
+        THIS district", which is what the /mod panel shows -- but the bug that put every toon in Toon Valley was
+        only visible by comparing the three, so the comparison gets written rather than reconstructed by hand.
+        Each entry carries the same count the district's own file has, so a mismatch between a district and the
+        bot process that fills it is a single diff away."""
+        try:
+            out = {}
+            for f in sorted(os.listdir(self.dir)):
+                if not (f.startswith('online-') and f.endswith('.json') and f != 'online-all.json'):
+                    continue
+                try:
+                    with open(os.path.join(self.dir, f)) as fh:
+                        d = json.load(fh)
+                except (OSError, ValueError):
+                    continue
+                name = d.get('district') or f[7:-5]
+                out[name] = {'updated': d.get('updated'), 'toons': len(d.get('toons') or [])}
+            out['updated'] = int(time.time())
+            tmp = os.path.join(self.dir, 'online-all.json.tmp')
+            with open(tmp, 'w') as fh:
+                json.dump(out, fh)
+            os.replace(tmp, os.path.join(self.dir, 'online-all.json'))
+        except Exception:
+            self.notify.warning('could not write the spread: %s' % traceback.format_exc())
 
     def __poll(self, task):
         try:

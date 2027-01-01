@@ -101,7 +101,7 @@ class Hangout(_Life):
                 return False
             return True
         if not self.stayUntil:
-            self.stayUntil = now + random.uniform(25.0, 100.0)
+            self.stayUntil = now + random.uniform(15.0, 55.0)
             self.nextThing = now + random.uniform(1.0, 4.0)
             self.label = 'idle'
             self.__faceGroup()

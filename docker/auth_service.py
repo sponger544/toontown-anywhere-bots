@@ -387,7 +387,9 @@ def mod_state(withLog=True):
     accounts=game_db()["owner"]
     districts=[]
     for f in sorted(os.listdir(MOD)) if os.path.isdir(MOD) else []:
-        if not (f.startswith("online-") and f.endswith(".json")): continue
+        # online-all.json is the cross-district summary ModToolsAI writes, not a district: without this it is
+        # listed as a fourth district named None with no toons, which is what emptied the panel.
+        if not (f.startswith("online-") and f.endswith(".json")) or f == "online-all.json": continue
         try: d=json.load(open(os.path.join(MOD,f)))
         except Exception: continue
         d["stale"]=time.time()-d.get("updated",0)>30
@@ -401,7 +403,17 @@ def mod_state(withLog=True):
     try: openReports=mod_reports()["open"]
     except Exception: openReports=0
     return {"now":int(time.time()),"districts":districts,"banned":banned,"log":log,"accountCount":len(users),"openReports":openReports,"waitingNames":len(waiting_names()),
-            "ipBans":sorted(({"ip":k,**v} for k,v in ipbans().items()),key=lambda b:-b.get("time",0))}
+            "ipBans":sorted(({"ip":k,**v} for k,v in ipbans().items()),key=lambda b:-b.get("time",0)),
+            "bots":{"districts":bots_districts(),"cap":bots_cap(),"idle":bots_idle(),
+                    "occupied":sorted(occupied_districts()),"status":bots_status()}}
+def bots_status():
+    """the bot AI's own report (<run>/bots-status.txt), so the panel can show what the counts did"""
+    try:
+        for p in ("/ot/data/run/bots-status.txt","../run/bots-status.txt"):
+            line=open(p,encoding="utf8",errors="replace").readline().strip()
+            if line: return line
+    except OSError: pass
+    return ""
 def mod_command(action,avId,text,by,**extra):
     os.makedirs(os.path.join(MOD,"cmd"),exist_ok=True); os.makedirs(os.path.join(MOD,"done"),exist_ok=True)
     now=time.time()
@@ -456,6 +468,111 @@ def update_ask(kind,by):
         with open(request+".new","w") as f: json.dump({"kind":kind,"by":by,"time":int(time.time())},f)
         os.replace(request+".new",request)
     mod_audit(by,"started a %s"%("full server update" if kind=="full" else "pack rebuild")); return None,{}
+# ---- the bots' per-district pools. The bot AI re-reads BOTS_DISTRICTS (mtime) on its own director tick, so a
+# count or a checkbox only needs a restart when the POOL itself changes (the bot process reads it once at start).
+BOTS_DISTRICTS="/ot/data/bots-districts.json"
+RUN_DIR="/ot/data/run"
+RUN_SWITCH=os.path.join(RUN_DIR,"bots.enabled")
+BOTS_MAX=600          # a district's own count: the original game's clients capped at ~600 toons
+CAP_MAX=2000          # the WORLD cap is a different thing -- it is divided between districts, so a
+                      # larger number is meaningful. BOTS_MAX was applied to both, which silently
+                      # clamped a world cap of 1000 to 600 with no word about it.
+BOTS_DEFAULT_CAP=600
+# SPAWN MODE: how the world cap is divided between the districts, and whether an empty district spawns at all.
+#   always -- split by what is REQUESTED (the districts switched on). Who is online is irrelevant.
+#   auto   -- split by the districts that are BOTH occupied and requested. Unoccupied spawns nothing.
+#   idle   -- the same split as auto, but the whole population stops when no player is online (__playing off).
+#   off    -- no bot spawns at all.
+# The keys are new on purpose: the old "auto" meant "idle when nobody is on" (now "idle"), and reusing the name
+# would have silently changed what a saved config meant. LEGACY maps the old value onto its new one.
+SPAWN_MODES=("always","auto","idle","off")
+LEGACY_MODES={"never":"off"}
+def bots_cfg():
+    try: d=json.load(open(BOTS_DISTRICTS))
+    except (OSError,ValueError,AttributeError): d={}
+    if not isinstance(d,dict): d={}
+    return d
+def bots_cap():
+    try: return max(1,min(CAP_MAX,int(bots_cfg().get("cap",BOTS_DEFAULT_CAP))))
+    except (TypeError,ValueError): return BOTS_DEFAULT_CAP
+def bots_idle():
+    m=bots_cfg().get("idle","auto")
+    m=LEGACY_MODES.get(m,m)
+    return m if m in SPAWN_MODES else "auto"
+def occupied_districts():
+    """Districts a real player is in, from the files the district AIs write (mod/online-<district>.json). Those
+    are the only cross-district view there is: a bot process sees its OWN district's players and nothing else,
+    because the other districts' bots are dropped from its views. So "who is where" has to be read, not known.
+
+    The count must exclude the BOTS: ModToolsAI lists every toon whose class says isPlayerControlled, which is
+    true of a bot too, so a naive count said every district was occupied whenever bots were running (200/200/200
+    with nobody on). A real player is one the accounts file knows -- the panel tags each toon with its account
+    name, and a bot has none."""
+    import glob
+    accounts=set()
+    try:
+        for u in (json.load(open(os.path.join(GAMEDB,"users.json"))) or {}).get("users",{}):
+            accounts.add(u)
+    except (OSError,ValueError,AttributeError,KeyError): pass
+    out=set()
+    for f in glob.glob(os.path.join(MOD,"online-*.json")):
+        if os.path.basename(f)=="online-all.json": continue
+        try: d=json.load(open(f))
+        except (OSError,ValueError): continue
+        name=d.get("district")
+        real=[t for t in (d.get("toons") or []) if not accounts or t.get("account")]
+        if name and real:
+            out.add(name)
+    return out
+def bots_districts():
+    """what is in the file now: {district: {"count": int, "enabled": bool}} ({} when nobody has set it)"""
+    try: d=json.load(open(BOTS_DISTRICTS)).get("districts")
+    except (OSError,ValueError,AttributeError): return {}
+    return d if isinstance(d,dict) else {}
+def districts_write(req,by):
+    """save the panel's per-district counts and switches. Counts are 1-600 ints; a district absent from
+    the reply is dropped, which is how an unchecked box switches a district's bots off.
+    The bot AI re-reads the file by mtime, so saving applies without a restart; the ON/OFF file is written
+    too, because that is the switch the bot process already watches.
+
+    "cap" is the WORLD total -- 600 bots at most, ever, across every district -- so astrond arbitrates a known
+    load instead of 3 x bot-cap. "idle" says what the population does while nobody is on: always / auto (follow
+    the PROGRESSION auto-switch) / never."""
+    if not isinstance(req,dict): return "Nothing to save.",None
+    out={}
+    cap=BOTS_DEFAULT_CAP
+    idle=None
+    for k,v in req.items():
+        key=str(k).strip()[:60]
+        if key=="cap":
+            try: cap=max(1,min(CAP_MAX,int(v)))
+            except (TypeError,ValueError): return "The world cap is not a whole number.",None
+            continue
+        if key=="idle":
+            if LEGACY_MODES.get(str(v),str(v)) not in SPAWN_MODES: return "Unknown spawn mode %r."%str(v),None
+            idle=str(v); continue
+        name=key
+        if not name or not isinstance(v,dict): continue
+        try: count=max(1,min(BOTS_MAX,int(v.get("count",1))))
+        except (TypeError,ValueError): return "The number of bots in %s is not a whole number."%name,None
+        out[name]={"count":count,"enabled":bool(v.get("enabled"))}
+    anyOn=any(v["enabled"] and v["count"]>0 for v in out.values())
+    payload={"districts":out,"cap":cap}
+    if idle is not None: payload["idle"]=idle
+    with LOCK:
+        tmp=BOTS_DISTRICTS+".tmp"
+        with open(tmp,"w") as f: json.dump(payload,f)
+        os.replace(tmp,BOTS_DISTRICTS)
+        with open(RUN_SWITCH+".tmp","w") as f: f.write("on\n" if anyOn else "off\n")
+        os.replace(RUN_SWITCH+".tmp",RUN_SWITCH)
+    mod_audit(by,"bot districts: cap %d idle=%s: "%(cap, idle or bots_idle())
+              +", ".join("%s=%d%s"%(k,v["count"],"" if v["enabled"] else " off") for k,v in out.items()) or "empty")
+    return None,{"saved":out,"cap":cap,"idle":idle}
+def restart_bots(by):
+    """recycle the bot AI process: it holds the pool, so a new count in a district that is already running
+    needs the process gone. The districts keep running, so players are not disconnected."""
+    cid=mod_command("restartbots",0,"",by)
+    mod_audit(by,"restarted the bots"); return None,{"id":cid}
 # words the moderators add to the chat word list. The login reply hands them to each client (AstronLoginManagerUD), which adds
 # them to the list it shipped with, so a word works from a player's next sign-in without a new pack or a restart.
 WORDS_MAX=1000
@@ -606,6 +723,8 @@ def mod_action(req,by):
         mod_audit(by,"note on %s: %s"%(name,text)); return None,{}
     if action=="edit": return mod_edit(req,by)
     if action=="update": return update_ask(str(req.get("kind","")),by)
+    if action=="districts": return districts_write(req.get("districts"),by)
+    if action=="restartbots": return restart_bots(by)
     if action in ("resolve","reopen"):
         rid=str(req.get("id",""))
         with LOCK:

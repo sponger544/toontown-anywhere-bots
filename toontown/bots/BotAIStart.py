@@ -3,6 +3,10 @@ never in the game AI. Start it after the main AI (README.md, Run / Play).
 
     python -m toontown.bots.BotAIStart --base-channel 402000000 --max-channels 999999 \
         --stateserver 4002 --messagedirector-ip 127.0.0.1:7199 [prc ...]
+
+One process drives every district by default. --district names one, and then this process owns only that
+district's bots (docker/run.sh runs one per district): the bot tick is single-threaded, so three districts'
+pools in one process shared one budget and the district a player was in was starved by the other two.
 """
 from panda3d.core import *
 import builtins
@@ -13,6 +17,15 @@ parser = argparse.ArgumentParser(description='Open Toontown - bot AI server')
 parser.add_argument('--base-channel', default='402000000', help='First channel of the bot AI range.')
 parser.add_argument('--max-channels', default='999999', help='Size of the bot AI channel range.')
 parser.add_argument('--stateserver', default='4002', help='Control channel of the State Server.')
+parser.add_argument('--district', help='Only serve this district (match by name, or by its do id). Each '
+                                       'district gets its own process, pool registry and status file.')
+parser.add_argument('--district-id', type=int, help='The district\'s do id (401000001 and friends). Preferred '
+                                                    'over the name: a process only learns the districts its one '
+                                                    'district view reports, so a name match can miss.')
+parser.add_argument('--district-name', help='The district\'s display name, as the /mod panel keys its counts.')
+parser.add_argument('--shard', type=int, default=0, help='1-based: which block of the bot pool this process '
+                                                         'creates (disjoint registry keys). 0 = unsharded.')
+parser.add_argument('--shards', type=int, default=1, help='How many bot processes share the pool.')
 # 7199 = the message director port in astron/config/astrond.yml (the author's own server used another port)
 parser.add_argument('--messagedirector-ip', default='127.0.0.1:7199', help='Message Director to connect to.')
 parser.add_argument('--eventlogger-ip', help='Astron Event Logger to log to.')
@@ -34,6 +47,22 @@ localConfig += 'collect-tcp 0\n'
 localConfig += 'ai-sleep 0.01\n'
 if args.eventlogger_ip:
     localConfig += 'eventlog-host %s\n' % args.eventlogger_ip
+# SPLIT: one process per district means the pool registry, the status file and the progress file have to be
+# per district too -- three processes writing bots.json would clobber each other (BotPool.save writes the
+# WHOLE registry), and so would three writing bots-status.json.
+if args.district:
+    slug = (args.district or '').strip()
+    slug = ''.join(c if c.isalnum() else '_' for c in slug).strip('_').lower()
+    localConfig += 'bot-district %s\n' % args.district
+    if args.district_name:
+        # the panel keys its counts by NAME, so the quota lookup needs one even when the id is authoritative
+        localConfig += 'bot-district-name %s\n' % args.district_name
+    if args.district_id:
+        localConfig += 'bot-district-id %d\n' % args.district_id
+    localConfig += 'bot-registry-file /ot/data/bots-%s.json\n' % slug
+    localConfig += 'bot-run-dir /ot/data/run/%s\n' % slug
+if args.shard:
+    localConfig += 'bot-pool-shard %d\nbot-pool-shards %d\n' % (args.shard, max(1, args.shards))
 loadPrcFileData('Bot AI Args Config', localConfig)
 
 

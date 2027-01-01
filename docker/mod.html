@@ -110,7 +110,7 @@ button.big { padding: 11px 14px; font-size: 1rem; width: 100% }
   <div id="main" hidden style="display:grid;gap:14px">
     <nav class="tabs" id="tabs">
       <button data-tab="online" class="on">Online</button><button data-tab="reports">Reports <span class="badge" id="repBadge" hidden></span></button>
-      <button data-tab="names">Names <span class="badge" id="nameBadge" hidden></span></button><button data-tab="chat">Chat</button><button data-tab="accounts">Accounts</button><button data-tab="push">Events</button><button data-tab="bans">Bans &amp; activity</button><button data-tab="server">Server</button>
+      <button data-tab="names">Names <span class="badge" id="nameBadge" hidden></span></button><button data-tab="chat">Chat</button><button data-tab="accounts">Accounts</button><button data-tab="push">Events</button><button data-tab="bans">Bans &amp; activity</button><button data-tab="bots">Bots</button><button data-tab="server">Server</button>
     </nav>
     <div class="row">
       <div class="stats" id="stats"></div>
@@ -204,6 +204,23 @@ button.big { padding: 11px 14px; font-size: 1rem; width: 100% }
       </section>
     </div>
 
+    <div data-pane="bots" hidden style="display:grid;gap:14px">
+      <section class="card">
+        <h2>Bots per district</h2>
+        <p class="sub" style="margin:0 0 8px">Each district runs its own pool of bots, so a district you turn off stays empty while the others carry on. 0 to 550 bots each. Changing a number or a box takes effect when the bots are restarted.</p>
+        <div id="botDistricts"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="botsSave">Save</button>
+          <button class="danger" id="botsRestart">Restart bots</button>
+          <span id="botsMsg" class="sub"></span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>What the bots are doing</h2>
+        <p class="sub" id="botsState" style="margin:0">Loading...</p>
+      </section>
+    </div>
+
     <div data-pane="server" hidden style="display:grid;gap:14px">
       <section class="card">
         <h2>Rebuild packs</h2>
@@ -282,7 +299,7 @@ async function refresh() {
   // the other tabs and the open toon refresh every other beat (4 s), and only when nothing is half-typed, so a refresh never eats what you are doing
   if (++slow % 2) return;
   const typing = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.note !== undefined;
-  if (tab === 'accounts' || tab === 'names' || tab === 'server' || tab === 'push' || tab === 'chat' || (tab === 'reports' && !typing && ![...document.querySelectorAll('[data-note]')].some((i) => i.value))) refreshTab();
+  if (tab === 'accounts' || tab === 'names' || tab === 'server' || tab === 'push' || tab === 'chat' || tab === 'bots' || (tab === 'reports' && !typing && ![...document.querySelectorAll('[data-note]')].some((i) => i.value))) refreshTab();
   if (tab === 'toon' && toonId && toonQuiet()) loadToon(true);
 }
 // nothing in the toon's page is focused, changed, or picked: safe to redraw it with fresh numbers
@@ -325,8 +342,8 @@ function setTab(name) {
   tab = name;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== name });
-  $('filter').placeholder = { online: 'Search toon, account or place', reports: 'Search toon, account or reason', accounts: 'Search account or toon', push: 'Search', bans: 'Search', toon: 'Search', chat: 'Search', server: 'Search', names: 'Search' }[name];
-  $('filter').hidden = name === 'chat' || name === 'server' || name === 'names';
+  $('filter').placeholder = { online: 'Search toon, account or place', reports: 'Search toon, account or reason', accounts: 'Search account or toon', push: 'Search', bans: 'Search', toon: 'Search', chat: 'Search', server: 'Search', names: 'Search', bots: 'Search' }[name];
+  $('filter').hidden = name === 'chat' || name === 'server' || name === 'names' || name === 'bots';
   refreshTab();
 }
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -336,11 +353,166 @@ async function refreshTab() {
     if (tab === 'accounts') { accounts = await api('accounts'); renderAccounts() }
     if (tab === 'push') { pushInfo = await api('push'); renderPush() }
     if (tab === 'server') renderUpdate(await api('update'));
+    if (tab === 'bots') renderBots();
     if (tab === 'names') renderNames((await api('names')).names);
     if (tab === 'chat') renderWords((await api('words')).words);
     if (tab === 'chat' && (!chat || chatLiveOn())) loadChat({ quiet: !!chat });
   } catch (e) {}
 }
+// ---- the bots' per-district pools. Every district is its own pool: a number and a box each, saved to
+// /ot/data/bots-districts.json, which the bot AI reads when it (re)starts.
+// The panel refreshes every couple of seconds and this pane redraws from the SAVED file, so a half-typed
+// count or a just-clicked box would be thrown away. The redraw is skipped while you are editing (the same
+// rule the toon view uses), and an unsaved edit is announced so it does not look saved when it is not.
+let botsDirty = false;
+const DIRTY_MSG = 'Not saved yet -- press Save.';
+function renderBots() {
+  const cfg = (state && state.bots && state.bots.districts) || {};
+  const live = (state && state.districts) || [];
+  const cap = (state && state.bots && state.bots.cap) || 600;
+  const idle = (state && state.bots && state.bots.idle) || 'auto';
+  $('botsState').textContent = (state && state.bots && state.bots.status) || 'The bots have not reported yet.';
+  const box = $('botDistricts');
+  if (botsDirty && botsMatches(cfg)) {           // the saved file caught up with what is on screen
+    botsDirty = false;
+    if ($('botsMsg').textContent === DIRTY_MSG) $('botsMsg').textContent = '';
+  }
+  if (botsDirty && $('botDistricts').innerHTML) return;   // mid-edit: keep what is on screen
+  // A redraw replaces the whole pane's innerHTML, so the field that had focus is destroyed and the caret goes
+  // with it -- which is how typing a world cap lost both the value and the focus. Put them back.
+  const act = document.activeElement;
+  const keep = act && act.id ? { id: act.id, sel: act.selectionStart, send: act.selectionEnd } : null;
+  const names = live.map((d) => d.district);
+  Object.keys(cfg).forEach((n) => { if (names.indexOf(n) < 0) names.push(n) });
+  box.innerHTML = names.length ? names.map((n) => {
+    const c = cfg[n] || { count: 0, enabled: true };
+    return '<div class="row" style="align-items:center;margin-bottom:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-boton="' + esc(n) + '"' +
+      (c.enabled ? ' checked' : '') + '> <b>' + esc(n) + '</b></label>' +
+      '<input type="number" min="1" max="600" step="1" data-botn="' + esc(n) + '" value="' + (c.count || 0) + '" style="width:90px">' +
+      '<span class="sub">bots</span></div>';
+  }).join('') +
+    // WORLD CAP and the IDLE selector: the cap is the total across every district (astrond arbitrates it),
+    // and the selector says what the population does while nobody is on. A selector rather than a checkbox
+    // because "follow the auto-switch" is a real third behaviour, not the negation of the other two.
+    '<div class="row" style="align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center">Bot spawning' +
+    '<select id="botIdle" style="width:auto">' +
+    [['always','Always -- split by what is requested'],['auto','Auto -- split by who is online'],
+     ['idle','Idle -- as Auto, but stops when nobody is on'],['off','Off -- no bot spawns']]
+      .map((o) => '<option value="' + o[0] + '"' + (idle === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+    '</select></label>' +
+    '<label class="sub" style="display:flex;gap:6px;align-items:center">World cap' +
+    '<input type="number" id="botCap" min="1" max="2000" step="1" value="' + cap + '" style="width:90px"> bots</label>' +
+    '<span class="sub" id="botCapHint">' +
+    capHint(cap, names.filter((x) => (cfg[x] || {}).enabled !== false).length, idle,
+            (state && state.bots && state.bots.occupied) || []) + '</span></div>'
+    : '<p class="empty">No district has reported yet.</p>';
+  // restore what the redraw destroyed: the caret, and the value being typed (a redraw mid-keystroke would
+  // otherwise replace it with the saved one)
+  if (keep) {
+    const el = $(keep.id);
+    if (el) {
+      el.focus();
+      try { if (el.setSelectionRange && keep.sel != null) el.setSelectionRange(keep.sel, keep.send) } catch (e) {}
+    }
+  }
+}
+// does the pane show exactly what is saved? then a redraw is harmless
+// What the cap WORKS OUT TO, stated on screen. The rule is easy to state and hard to remember: the cap is
+// divided by the districts that are on, and when fewer than DISTRICTS are on and the cap is under half the
+// maximum, half the maximum is used instead -- so the pool stays high while staying under the cap.
+const CAP_MAX = 2000, DISTRICTS = 3, CAP_FLOOR = 300;   // the floor is half the DEFAULT cap, not half CAP_MAX
+function capHint(cap, nOn, mode, occupied) {
+  const occ = (occupied || []).length;
+  // each mode divides by a different thing, so say which -- the mode names alone do not
+  if (mode === 'off') return 'no bot spawns';
+  if (mode === 'always') {
+    const each = Math.max(1, Math.floor(Math.max(1, cap) / Math.max(1, nOn || 1)));
+    return 'each requested district gets ' + each + ' (' + (nOn || 0) + ' requested)';
+  }
+  const n = Math.max(1, occ);
+  let c = cap;
+  const floored = n < DISTRICTS && cap < CAP_FLOOR;
+  if (floored) c = CAP_FLOOR;
+  const each = Math.max(1, Math.floor(c / n));
+  const tail = occ ? (' (' + occ + ' online' + (floored ? ', tiny cap so ' + CAP_FLOOR + ' is used' : '') + ')')
+                   : ' -- nobody is on, so the empty districts spawn nothing';
+  return 'each occupied district gets ' + each + tail;
+}
+function botsMatches(cfg) {
+  let same = true;
+  document.querySelectorAll('#botDistricts [data-botn]').forEach((el) => {
+    const c = cfg[el.dataset.botn] || {};
+    if (String(el.value) !== String(c.count == null ? 0 : c.count)) same = false;
+  });
+  document.querySelectorAll('#botDistricts [data-boton]').forEach((cb) => {
+    const c = cfg[cb.dataset.boton] || {};
+    if (cb.checked !== (c.enabled !== false)) same = false;
+  });
+  // the world cap and the idle selector are part of "is this what is saved" too: without them an edited cap
+  // looked unchanged, the pane redrew from the saved file and threw the typing away (and stole the focus).
+  const b = (state && state.bots) || {};
+  const capEl = $('botCap'), idleEl = $('botIdle');
+  if (capEl && String(capEl.value) !== String(b.cap == null ? 600 : b.cap)) same = false;
+  if (idleEl && idleEl.value !== (b.idle || 'auto')) same = false;
+  return same;
+}
+function botsForm() {
+  const out = {};
+  document.querySelectorAll('[data-boton]').forEach((cb) => {
+    const n = cb.dataset.boton, el = document.querySelector('[data-botn="' + CSS.escape(n) + '"]');
+    out[n] = { enabled: cb.checked, count: el ? el.value : 0 };
+  });
+  const cap = $('botCap'), idle = $('botIdle');
+  if (cap) out.cap = cap.value;
+  if (idle) out.idle = idle.value;
+  return out;
+}
+['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => {
+  if (e.target.closest && e.target.closest('#botDistricts') && !botsDirty) {
+    botsDirty = true; $('botsMsg').textContent = DIRTY_MSG;
+  }
+  // the hint tracks BOTH fields, so what a mode does is visible while it is being chosen
+  if (e.target && (e.target.id === 'botCap' || e.target.id === 'botIdle')) {
+    const hint = $('botCapHint');
+    if (hint) {
+      let lit = 0;
+      document.querySelectorAll('#botDistricts [data-boton]').forEach((cb) => { if (cb.checked) lit++ });
+      const mode = $('botIdle') ? $('botIdle').value : 'auto';
+      const capEl = $('botCap');
+      hint.textContent = capHint(Number(capEl && capEl.value) || 0, lit, mode,
+                                 (state && state.bots && state.bots.occupied) || []);
+    }
+  }
+}, true));
+$('botsSave').addEventListener('click', async () => {
+  const form = botsForm(), msg = $('botsMsg');
+  for (const n in form) {                       // the same 1-600 range the server enforces
+    if (n === 'cap' || n === 'idle') continue;
+    const v = Number(form[n].count);
+    if (!Number.isInteger(v) || v < 1 || v > 600) { msg.textContent = 'Bots in ' + n + ' must be a whole number from 1 to 600.'; return }
+    form[n].count = v;
+  }
+  if (form.cap != null) {                       // the WORLD cap has its own range: it is divided between
+    const c = Number(form.cap);                 // districts, so 1000 is meaningful where a district's 600 is not
+    if (!Number.isInteger(c) || c < 1 || c > 2000) { msg.textContent = 'The world cap must be a whole number from 1 to 2000.'; return }
+    form.cap = c;
+  }
+  $('botsSave').disabled = true;
+  try { await api('action', { action: 'districts', districts: form }); botsDirty = false; msg.textContent = 'Saved.' }
+  catch (e) { msg.textContent = e.message }
+  $('botsSave').disabled = false;
+  refresh();
+});
+$('botsRestart').addEventListener('click', async () => {
+  if (!confirm('Restart the bots now? The pools come back with the numbers above.')) return;
+  $('botsRestart').disabled = true; $('botsMsg').textContent = 'Restarting...';
+  try { await api('action', { action: 'restartbots' }); $('botsMsg').textContent = 'Restart asked for.' }
+  catch (e) { $('botsMsg').textContent = e.message }
+  $('botsRestart').disabled = false;
+  refresh();
+});
+
 // ---- updates started from here. A script on the game's host does the work; the panel only asks and shows how it went
 function renderUpdate(u) {
   const s = u.status, running = u.pending || (s && s.state === 'running');

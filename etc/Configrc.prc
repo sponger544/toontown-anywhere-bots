@@ -126,13 +126,28 @@ catalog-instant-delivery 0
 
 # Bots (toontown-classic-bots): the bot AI is its own process (see docker/run.sh), on its own channel range
 want-bot-toons 1
-bot-cap 420
-bot-pool-size 480
-bot-create-per-sec 4.0
-bot-logins-per-sec 5
-bot-moves-per-sec 3
-bot-rotate-every 2.0
+# The pool is the orchestrator's bench; each district's quota is capped at 550 (the original game's clients
+# showed at most 500-600 toons). Three districts at 550 = 1650, so the pool is sized above that.
+bot-cap 1650
+bot-pool-size 2000
+bot-create-per-sec 20.0
+bot-create-in-flight 16
+# The fill budget: logins/moves a director pass may place. These were 5/3, which let the rotate/over-max
+# churn (~2 logouts/s) eat most of the login slots, so `online` plateaued near 140 instead of the ~1450
+# target. Raised so fill clearly outruns churn; the tick stays cheap (avg ~10 ms, p99 ~90 ms).
+bot-logins-per-sec 15
+bot-moves-per-sec 8
+bot-rotate-every 5.0
 bot-registry-file /ot/data/bots.json
 bot-run-dir /ot/data/run
+# The doId floor the bot pool starts allocating from. Astron's database (dbId 4003) hands out
+# doIds from ONE monotonic cursor shared by bots AND real toons. A bot's channel is built from its
+# own doIds ((accountId << 32) | avId) and BotDirector keys both self.bots and self.players by
+# doId, so a real toon sharing an id with a bot is a player the director reads as a bot -- whose
+# chats then go nowhere. docker/run.sh raises the cursor to this floor before anything allocates:
+# the bots' 6000 objects are spent low and players start above them. It is a starting point, not a
+# reserved band -- both still draw from the one cursor, so they interleave above it.
+# 2000 bots x 2 ids (account + toon) = 4000; the floor leaves a round 10000 of headroom.
+bot-do-id-floor 100010000
 halloween-all-october 0
 
