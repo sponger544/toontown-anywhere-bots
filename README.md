@@ -13,6 +13,9 @@
 > **The two projects were merged completely by AI** — an AI agent (OpenHands) performed the full merge, the
 > conflict resolution and the integration work described below. **Humans were used only to test that the game
 > runs**: no human wrote or reviewed the merged code, line by line.
+**Play it in a web browser** — iPhone, iPad, Android and PC, free. Locally it is
+<http://localhost:7380/>; put it behind a reverse proxy to serve it on your own domain.
+
 
 **Play it in a web browser** — iPhone, iPad, Android and PC, free. Locally it is
 <http://localhost:7380/>; put it behind a reverse proxy to serve it on your own domain.
@@ -97,6 +100,22 @@ and `data/logs/bots-toon_valley.log` (plus `bots-giggle_grove.log` and `bots-sil
 port 80 inside the container is published; do not publish Astron's own ports.
 
 To build the image yourself: `docker build -f docker/Dockerfile -t toontown-anywhere-bots .`
+
+### Serving it on your own domain
+
+The client works out its own address from the page it was loaded from, so a reverse proxy only has to forward everything —
+the `/ws` WebSocket upgrade included, which nginx inside the container already serves. There is no host to configure:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:7380;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;      # the game needs the WebSocket upgrade
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 3600s;                    # a long-idle toon should not be dropped
+}
+```
 
 ### Serving it on your own domain
 
